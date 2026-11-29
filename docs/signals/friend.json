@@ -21,7 +21,8 @@
   "INJ|1795488810000": 1795489253323,
   "VVV|1795754779000": 1795755655541,
   "NIGHT|1795868192000": 1795869042066,
-  "PARTI|1795913180000": 1795914049008
+  "PARTI|1795913180000": 1795914049008,
+  "XRP|1795949183000": 1795950048010
  },
  "items": [
   {
@@ -109,9 +110,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.09706,
+   "lastPrice": 0.09673,
    "status": "open",
-   "unrealizedR": 0.104,
+   "unrealizedR": 0.116,
    "breakeven": false,
    "partialDone": false
   },
@@ -128,9 +129,9 @@
    "tp": 32.97248,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 42.94,
+   "lastPrice": 42.91,
    "status": "open",
-   "unrealizedR": -0.329,
+   "unrealizedR": -0.324,
    "breakeven": false,
    "partialDone": false
   },
@@ -147,13 +148,29 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.98,
+   "lastPrice": 5.99,
    "status": "open",
-   "unrealizedR": 0.127,
+   "unrealizedR": 0.121,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "XRP|1795949183000",
+   "coin": "XRP",
+   "symbol": "XRP/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 0.9148,
+   "stop": 1.0393486,
+   "tp": 0.7122999999999998,
+   "openTime": 1795949183000,
+   "seenAt": 1795950048010,
+   "lastPrice": 0.9164,
+   "status": "open"
   }
  ],
- "updatedAt": 1795949133954,
+ "updatedAt": 1795950048010,
  "src": "r50-4h"
 }
