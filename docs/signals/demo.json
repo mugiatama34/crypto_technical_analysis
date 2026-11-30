@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796076476909,
+ "updatedAt": 1796077381824,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5329,14 +5329,41 @@
      "qty": 47218.6,
      "price": 0.5275,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796049315440
+     "status": "Filled",
+     "cumExecQty": 47218.6,
+     "avgPrice": 0.5275,
+     "updatedAt": 1796077042943
+    },
+    "T1": {
+     "link": "bd-7850dcaa333ec024-T1",
+     "at": 1796077381824,
+     "qty": 23609.3,
+     "price": 0.5212,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-7850dcaa333ec024-T2",
+     "at": 1796077381824,
+     "qty": 11804.6,
+     "price": 0.4987,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-7850dcaa333ec024-T3",
+     "at": 1796077381824,
+     "qty": 11804.7,
+     "price": 0.4862,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796077381824,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "FILUSDT",
    "mult": 1,
    "inst": {
@@ -5344,7 +5371,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.5275,
@@ -5360,7 +5387,31 @@
    "riskUsd": 911.319,
    "riskTarget": 911.32,
    "leverage": 18,
-   "lastAtCreate": 0.5158
+   "lastAtCreate": 0.5158,
+   "fill": {
+    "price": 0.5275,
+    "qty": 47218.6,
+    "at": 1796077042943,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.5212,
+     "qty": 23609.3
+    },
+    {
+     "tag": "T2",
+     "price": 0.4987,
+     "qty": 11804.6
+    },
+    {
+     "tag": "T3",
+     "price": 0.4862,
+     "qty": 11804.7
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -7326,6 +7377,15 @@
    "ev": "kapanış",
    "R": 0.136,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1796077381824,
+   "id": "FIL|4H|short|38|1796049048793",
+   "symbol": "FILUSDT",
+   "ev": "dolum",
+   "price": 0.5275,
+   "qty": 47218.6,
+   "paper": "waiting"
   }
  ],
  "lastError": null
