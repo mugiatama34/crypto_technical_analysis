@@ -346,11 +346,14 @@ export function capLists() {
 /** Canlıya eşit (13.11) birleşimlerinin adları. Denetçinin aradığı live4h sonekleriyle BİTMEZ (expectedOf karışmasın). */
 export const LIVE_NAME_A = 'canlıya eşit: long puan ≥ 65 · short kuralı · cooldown 6/12s · 3 kademe + stop erken hedefe %1.2 · sıra 1H · veri yoksa elenir';
 export const LIVE_NAME_B = 'canlıya eşit: long puan ≥ 65 · short kuralı · cooldown 6/12s · erken %1.2 %80 (eski) · sıra 1H · veri yoksa elenir';
+/** Bugünkü canlı Variables'a birebir (30.11): KNIFE_GUARD=0 (20.11'den beri) + MAX_OPEN_SAME=10 (24.11'den beri). Denetçinin ilk tercihi. */
+export const LIVE_NAME_C = 'canlıya eşit (bugün): bıçak koruması yok · aynı yönde ≤ 10 açık · long puan ≥ 65 · short kuralı · cooldown 6/12s · 3 kademe + stop erken hedefe %1.2 · sıra 1H · veri yoksa elenir';
 /**
  * Canlıya eşit birleşimler: live4h filtreleri (bıçak koruması, hafta sonu, yalnız limit, yalnız 4H, üst TF eğilimi aynı yön — seri
  * yoksa elenir) + canlı TF/yön kuralı (liveCheck: long puan ≥ 65; short puan ≥ 75 + MTF + ADX ≥ 30 yön uyumlu + EMA200 + BTC günlük
  * rejimi) + canlı bekleme süresi (liveCooldown; long 6 s, short 12 s, yalnız gönderilenler tüketir). Gerçek sıra (1H). A: bugünkü
- * canlı çıkış (3 kademe + TP1 sonrası stop erken hedefe, %1,2), B: eski %80 düzeni (karşılaştırma).
+ * canlı çıkış (3 kademe + TP1 sonrası stop erken hedefe, %1,2), B: eski %80 düzeni (karşılaştırma), C: bugünkü Variables (bıçak koruması
+ * yok + aynı yönde ≤ 10 açık; denetçinin beklenti satırı).
  */
 export function liveVariants() {
   const { guard, wk, lim, only4h, man, hw } = parts();
@@ -358,6 +361,7 @@ export function liveVariants() {
   return [
     { ...merge([guard, wk, lim, only4h, hw, { name: '', ...live, tp1Pct: 1.2, tp1Portion: 0.5, keepTp2: true, midTp: true, midPortion: 0.25, midStopToTp1: true }]), name: LIVE_NAME_A },
     { ...merge([guard, wk, lim, only4h, man, hw, { name: '', ...live }]), name: LIVE_NAME_B },
+    { ...merge([wk, lim, only4h, hw, { name: '', ...live, tp1Pct: 1.2, tp1Portion: 0.5, keepTp2: true, midTp: true, midPortion: 0.25, midStopToTp1: true, maxOpenSameDir: 10 }]), name: LIVE_NAME_C },
   ];
 }
 

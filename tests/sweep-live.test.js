@@ -2,7 +2,7 @@
 // plan dosyası ek alanları (mtfBt, cd) ve mevcut live4h satır adlarının değişmediği.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { liveRuleOf, liveCheck, liveCooldown, passes, dirSplit, merge, capLists, targetedLists, liveVariants, LIVE_NAME_A, LIVE_NAME_B } from '../backtest/sweep.mjs';
+import { liveRuleOf, liveCheck, liveCooldown, passes, dirSplit, merge, capLists, targetedLists, liveVariants, LIVE_NAME_A, LIVE_NAME_B, LIVE_NAME_C } from '../backtest/sweep.mjs';
 import { mtfAt, simulateWithExtras, cooldownSkippedOf } from '../backtest/plans.js';
 import { simulateSeries, BT_DEFAULTS } from '../backtest/engine.js';
 import { expectedOf } from '../bot/review/metrics.js';
@@ -113,16 +113,21 @@ test('mevcut live4h satır adları değişmedi; canlıya eşit adları ayrı ve 
   assert.ok(C.includes('hafta sonu hariç + yalnız limit giriş + yalnız 4H + elle yönetim: +%1,2 fiyatta %80 kapat, kalan başabaş → TP2 + üst TF eğilimi aynı yön + bıçak koruması yok · sıra 1H'));
   assert.equal(C.length, 49); assert.equal(T.length, 10);
   const L = liveVariants();
-  assert.deepEqual(L.map((v) => v.name), [LIVE_NAME_A, LIVE_NAME_B]);
+  assert.deepEqual(L.map((v) => v.name), [LIVE_NAME_A, LIVE_NAME_B, LIVE_NAME_C]);
   for (const v of L) {
-    assert.ok(v.name.startsWith('canlıya eşit: ')); assert.equal(v.live, true); assert.equal(v.htfStrict, true); assert.equal(v.fillBarTp, 'lower');
+    assert.ok(v.name.startsWith('canlıya eşit')); assert.equal(v.live, true); assert.equal(v.htfStrict, true); assert.equal(v.fillBarTp, 'lower');
     assert.ok(!v.name.endsWith('3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H') && !v.name.endsWith('dolum mumunda sıra 1H ile'));
     assert.ok(!C.includes(v.name));
   }
   assert.equal(L[0].tp1Portion, 0.5); assert.equal(L[0].midStopToTp1, true); assert.equal(L[1].tp1Portion, 0.8); assert.ok(!L[1].midTp);
+  // C: bugünkü Variables — bıçak koruması yok, aynı yönde ≤ 10 açık, A ile aynı çıkış
+  assert.ok(!L[2].knifeGuard); assert.equal(L[2].maxOpenSameDir, 10); for (const k of ['tp1Pct', 'tp1Portion', 'midPortion', 'midStopToTp1', 'htfTrend', 'tfs']) assert.deepEqual(L[2][k], L[0][k]);
   // Denetçi: canlıya eşit satırları önde olsa da live4h satırını seçer
   const row = (name) => ({ targeted: true, name, train: { n: 1, avgR: 0 }, valid: { n: 1, avgR: 0 } });
-  assert.equal(expectedOf({ results: [...L.map((v) => row(v.name)), row(`${pre} + 3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H`)] }).name, `${pre} + 3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H`);
+  assert.equal(expectedOf({ results: [...L.slice(0, 2).map((v) => row(v.name)), row(`${pre} + 3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H`)] }).name, `${pre} + 3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H`);
+  const eC = expectedOf({ results: [row(`${pre} + 3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H`), ...L.map((v) => ({ ...row(v.name), ...v, name: v.name }))] });
+  assert.equal(eC.name, LIVE_NAME_C); assert.equal(eC.realistic, true);
+  assert.deepEqual(eC.setup, { knifeGuard: false, earlyPct: 1.2, earlyPortion: 0.5, midPortion: 0.25, midStop: 'early', maxOpenSame: 10, liveRules: true, tfs: L[2].tfs, htfTrend: L[2].htfTrend });
 });
 
 // 1H fixture serisi (backtest.test.js ile aynı) ve ondan toplanan 4H serisi

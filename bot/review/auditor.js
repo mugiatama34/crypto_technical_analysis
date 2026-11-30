@@ -25,7 +25,9 @@ anormallikleri ve veri sorunlarını (dolum yok, hata, takip tutarsızlığı) b
 Veriyi okurken bil:
 - metrics.dataSince / dataDays: geçmiş bu tarihte başlar; dataDays < 30 ise d7 ve d30 aynı olur, bu normaldir.
 - metrics.rules.since: AKTİF kural seti bu andan beri geçerli. Öncesi (legacyRules) eski rejimdir: farklı TF'ler (15m/1H açık), eski
-  yönetim; beklentiyle KIYASLANMAZ, yalnız bağlam. Beklenti (expected) yalnız rules.since sonrası 4H sinyallere uygulanır
+  yönetim; beklentiyle KIYASLANMAZ, yalnız bağlam. Beklentinin düzenini expected.setup'tan oku (bıçak koruması, erken hedef payları, aynı yönde açık
+  sınırı, canlı TF/yön kuralı); expected.name birleşim adıdır, ezilmiş taban adımlarını (ör. "%80 kapat") taşıyabilir, onunla uyumsuzluk bildirme.
+  setup ortamdan (config) gerçekten farklıysa bunu bildir. Beklenti (expected) yalnız rules.since sonrası 4H sinyallere uygulanır
   (currentRules). Eski rejimden kalan açık sinyaller takipte kalır (legacyOpen); bu bir hata değildir.
 - Kayıt alanları zamanla eklendi: htfTrend/approachAtr/early alanı null ise "kayıt o tarihte yoktu" demektir, "filtre uygulanmadı" değil.
   Erken kâr (early) sayacı yalnız rules.since sonrası 4H dolumlarında artabilir; hafta sonu yeni sinyal yoktur.

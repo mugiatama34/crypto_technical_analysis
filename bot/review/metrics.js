@@ -46,11 +46,22 @@ export function momentumSummary(m) {
   return { variant: m.variant, rank: m.params?.rank, hedge: m.hedge, equity: m.equity, pnlPct: m.pnlPct, altNetExposure: m.netExposure, hedgeNotional: m.hedgeNotional ?? 0, netAfterHedge: hedgeLeg ? +((m.netExposure ?? 0) + (hedgeLeg.direction === 'long' ? 1 : -1) * hedgeLeg.notional).toFixed(2) : m.netExposure, note: 'altNetExposure alt pozisyonların net yönü; hedge bacağı ters BTC; netAfterHedge ≈ 0 beklenir. trades yalnız kapanan alt pozisyonları sayar (haftalık yeniden dengeleme).', positions: (m.positions || []).filter((p) => !p.hedge).length, btcPct: m.btc?.pct ?? null, lastRebalance: m.lastRebalance, trades: m.stats?.trades ?? 0, avgPct: m.stats?.avgPct ?? null };
 }
 
+/** Satırın gerçek parametreleri (ad yanıltabilir: birleşim adı ezilen taban adımlarını da taşır). */
+export function setupOf(v) {
+  return {
+    knifeGuard: !!v.knifeGuard, earlyPct: v.tp1Pct ?? null, earlyPortion: v.tp1Portion ?? null,
+    midPortion: v.midTp ? (v.midPortion ?? 0.25) : null, midStop: v.midTp ? (v.midStopToTp1 ? 'early' : 'be') : null,
+    maxOpenSame: v.maxOpenSameDir ?? null, liveRules: !!v.live, tfs: v.tfs ?? null, htfTrend: v.htfTrend ?? null,
+  };
+}
+
 /** Beklenti: taramadaki 4H düzeni satırı (varsa) → karşılaştırma için eğitim/doğrulama R ve kazanma. */
 export function expectedOf(sweep) {
   const rs = sweep?.results;
   const sfxA = '3 kademe + TP1 sonrası stop erken hedefe: erken %1.2 · sıra 1H', sfxB = 'dolum mumunda sıra 1H ile';
-  let v = rs?.find((r) => r.targeted && r.name.endsWith(sfxA)), realistic = true;
+  // Önce bugünkü canlı Variables'a birebir satır (bıçak koruması yok + ≤ 10 açık + canlı TF/yön kuralı); yoksa eski live4h satırları.
+  let v = rs?.find((r) => r.targeted && r.name.startsWith('canlıya eşit (bugün):')), realistic = true;
+  if (!v) v = rs?.find((r) => r.targeted && r.name.endsWith(sfxA));
   if (!v) v = rs?.find((r) => r.targeted && r.name.endsWith(sfxB));
   if (!v) {
     realistic = false;
@@ -59,12 +70,12 @@ export function expectedOf(sweep) {
   if (!v) return null;
   const tf4 = v.byTf?.valid?.['4H'];
   return {
-    name: v.name, valid: { n: v.valid.n, avgR: v.valid.avgR, winRate: v.valid.winRate }, tf4h: tf4 ? { n: tf4.n, avgR: tf4.avgR, winRate: tf4.winRate } : null, hedgedValid4h: v.hedgedByTf?.valid?.['4H']?.avgR ?? null,
+    name: v.name, setup: setupOf(v), valid: { n: v.valid.n, avgR: v.valid.avgR, winRate: v.valid.winRate }, tf4h: tf4 ? { n: tf4.n, avgR: tf4.avgR, winRate: tf4.winRate } : null, hedgedValid4h: v.hedgedByTf?.valid?.['4H']?.avgR ?? null,
     train: { n: v.train?.n, avgR: v.train?.avgR, winRate: v.train?.winRate },
     pf: { train: v.train?.profitFactor, valid: v.valid?.profitFactor },
     hedged: { train: v.hedged?.train?.avgR ?? null, valid: v.hedged?.valid?.avgR ?? null },
     realistic,
-    note: 'eğitim/doğrulama iki dilim; realistic=false ise dolum mumu iyimser sayılmıştır. Beklenti pozitif kenar demek değildir: iki dilimde de ≈ 0 ya da eksi olabilir.',
+    note: 'eğitim/doğrulama iki dilim; realistic=false ise dolum mumu iyimser sayılmıştır. Beklenti pozitif kenar demek değildir: iki dilimde de ≈ 0 ya da eksi olabilir. Düzeni setup alanından oku: ad, sonradan ezilen taban adımlarını (ör. "%80 kapat") taşıyabilir.',
   };
 }
 
