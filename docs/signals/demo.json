@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796048372950,
+ "updatedAt": 1796049312150,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5293,6 +5293,58 @@
     "minutes": -4
    },
    "stopLevel": 0.023761
+  },
+  "FIL|4H|short|38|1796049048793": {
+   "id": "FIL|4H|short|38|1796049048793",
+   "coin": "FIL",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796049048793,
+   "createdAt": 1796049312150,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.5275,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-7850dcaa333ec024-E",
+     "at": 1796049312150,
+     "qty": 47218.6,
+     "price": 0.5275,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "FILUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.5275,
+    "stop": 0.5468,
+    "tp1": 0.4987,
+    "tp2": 0.4862,
+    "early": 0.5212,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 47218.6,
+   "riskUsd": 911.319,
+   "riskTarget": 911.32,
+   "leverage": 18,
+   "lastAtCreate": 0.5158
   }
  },
  "insts": {
@@ -5826,6 +5878,20 @@
     "minQty": 10,
     "minNotional": 5,
     "maxLev": 50
+   }
+  },
+  "FIL": {
+   "at": 1796049312150,
+   "inst": {
+    "coin": "FIL",
+    "symbol": "FILUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.0001",
+    "qtyStep": "0.1",
+    "minQty": 0.1,
+    "minNotional": 5,
+    "maxLev": 25
    }
   }
  },
@@ -7226,6 +7292,16 @@
    "ev": "stop",
    "price": 0.023761,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1796049312150,
+   "id": "FIL|4H|short|38|1796049048793",
+   "symbol": "FILUSDT",
+   "ev": "emir",
+   "qty": 47218.6,
+   "entry": 0.5275,
+   "stop": 0.5468,
+   "lev": 18
   }
  ],
  "lastError": null
