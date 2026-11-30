@@ -476,3 +476,14 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - `MAX_OPEN_SAME=10` kullanıcı tarafından Variables'a girildi (24.11 12:42 UTC; `gh variable list` ile doğrulandı). Testler 651 / 648 geçti (1 bilinen `levels`, 2 todo).
 - Ölçülmeyen: ABD veri açıklama saatleri (08:30 NY) takvimi; kullanıcı isterse ayrı ön kayıt.
 
+
+## 30.11.2026 (yerel oturum) — denetçinin beklenti satırı bugünkü canlı düzene birebir
+- Durum (24–30.11): `MAX_OPEN_SAME=10`'dan beri 12 sinyal / 10 kapanış (8 erken kâr, 2 stop), −0,73R (n küçük). Ajanlar Temkinli 304,8 $ (4 işlem) / Agresif 298,5 $ (14), `reviews` 0.
+  Momentum +%2,0, maks. düşüş %1,3; sonraki dengeleme 07.12. Araştırmacı 29.11: `btcTrend=with` sonuçsuz (n 73), öneri yok.
+- Denetçinin 30.11 uyarısı ("expected %80, ortam %50/%25") **addan kaynaklanıyordu**: birleşim adı ezilen taban adımını ("elle yönetim %80") taşıyor, parametreler canlı
+  3 kademeydi. Gerçek farklar: satırda bıçak koruması açıktı (canlıda 20.11'den beri kapalı), aynı yönde ≤ 10 sınırı ve canlı TF/yön kuralı yoktu.
+- Eklendi: tarama satırı `LIVE_NAME_C` "canlıya eşit (bugün)" (bıçak koruması yok + ≤ 10 açık + canlı kurallar + 3 kademe); `expectedOf` önce onu seçer ve
+  düzeni `setup` alanında verir; denetçi istemi addan değil `setup`'tan okur. Tarama koşusu 46508682153 (8 ay, bölünme aynı):
+  **eğ n 161 +0,003R (PF 1,01) / doğr n 190 −0,017R (PF 0,94), hedge'li −0,023 / −0,092R → kenar yok** (önceki "canlıya eşit" A: −0,034 / −0,060R). A ↔ C farkı iki
+  değişikliği birden içerir (bıçak + sınır), ayrıştırılmadı; tek tarama, karar dayanağı değil. Testler 651 / 648 geçti (1 bilinen `levels`, 2 todo).
+- Bekleyen: sonraki denetim (01.12 06:00 UTC) yeni satırı kullanmalı, uyarı kalkmalı → "devam edelim"de `review.json` `latest.findings` bak. Demo env'e `TELEGRAM_*` (kullanıcı).
