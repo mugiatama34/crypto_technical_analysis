@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796040228835,
+ "updatedAt": 1796041132793,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5168,6 +5168,58 @@
    "leverage": 15,
    "lastAtCreate": 0.8414,
    "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  "SENT|4H|long|20|1796040928459": {
+   "id": "SENT|4H|long|20|1796040928459",
+   "coin": "SENT",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1796040928459,
+   "createdAt": 1796041132793,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0237614,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-571a8172a6be93ec-E",
+     "at": 1796041132793,
+     "qty": 974730,
+     "price": 0.023761,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "SENTUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.000001",
+    "qtyStep": "10",
+    "minQty": 10
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.023761,
+    "stop": 0.022828,
+    "tp1": 0.02516,
+    "tp2": 0.028373,
+    "early": 0.024046,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 974730,
+   "riskUsd": 909.4231,
+   "riskTarget": 909.43,
+   "leverage": 16,
+   "lastAtCreate": 0.024024
   }
  },
  "insts": {
@@ -5687,6 +5739,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 20
+   }
+  },
+  "SENT": {
+   "at": 1796041132793,
+   "inst": {
+    "coin": "SENT",
+    "symbol": "SENTUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.000001",
+    "qtyStep": "10",
+    "minQty": 10,
+    "minNotional": 5,
+    "maxLev": 50
    }
   }
  },
@@ -7060,6 +7126,16 @@
    "symbol": "DGAIUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  {
+   "at": 1796041132793,
+   "id": "SENT|4H|long|20|1796040928459",
+   "symbol": "SENTUSDT",
+   "ev": "emir",
+   "qty": 974730,
+   "entry": 0.023761,
+   "stop": 0.022828,
+   "lev": 16
   }
  ],
  "lastError": null
