@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796041132793,
+ "updatedAt": 1796042038115,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5178,9 +5178,9 @@
    "sentAt": 1796040928459,
    "createdAt": 1796041132793,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.0237614,
-    "filledAt": null,
+    "filledAt": 1796041800000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -5191,6 +5191,31 @@
      "at": 1796041132793,
      "qty": 974730,
      "price": 0.023761,
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 974730,
+     "avgPrice": 0.023761,
+     "updatedAt": 1796042025426
+    },
+    "T1": {
+     "link": "bd-571a8172a6be93ec-T1",
+     "at": 1796042038115,
+     "qty": 487360,
+     "price": 0.024046,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-571a8172a6be93ec-T2",
+     "at": 1796042038115,
+     "qty": 243680,
+     "price": 0.02516,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-571a8172a6be93ec-T3",
+     "at": 1796042038115,
+     "qty": 243690,
+     "price": 0.028373,
      "type": "Limit"
     }
    },
@@ -5203,7 +5228,7 @@
     "qtyStep": "10",
     "minQty": 10
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 0.023761,
@@ -5219,7 +5244,36 @@
    "riskUsd": 909.4231,
    "riskTarget": 909.43,
    "leverage": 16,
-   "lastAtCreate": 0.024024
+   "lastAtCreate": 0.024024,
+   "fill": {
+    "price": 0.023761,
+    "qty": 974730,
+    "at": 1796042025426,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.024046,
+     "qty": 487360
+    },
+    {
+     "tag": "T2",
+     "price": 0.02516,
+     "qty": 243680
+    },
+    {
+     "tag": "T3",
+     "price": 0.028373,
+     "qty": 243690
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1796042025426,
+    "paperAt": 1796041800000,
+    "minutes": -4
+   }
   }
  },
  "insts": {
@@ -7136,6 +7190,15 @@
    "entry": 0.023761,
    "stop": 0.022828,
    "lev": 16
+  },
+  {
+   "at": 1796042038115,
+   "id": "SENT|4H|long|20|1796040928459",
+   "symbol": "SENTUSDT",
+   "ev": "dolum",
+   "price": 0.023761,
+   "qty": 974730,
+   "paper": "active"
   }
  ],
  "lastError": null
