@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796077381824,
+ "updatedAt": 1796078286965,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5315,9 +5315,9 @@
    "sentAt": 1796049048793,
    "createdAt": 1796049312150,
    "paper": {
-    "status": "waiting",
+    "status": "early",
     "entry": 0.5275,
-    "filledAt": null,
+    "filledAt": 1796068800000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -5339,24 +5339,42 @@
      "at": 1796077381824,
      "qty": 23609.3,
      "price": 0.5212,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 23609.3,
+     "avgPrice": 0.5212,
+     "updatedAt": 1796077792923
     },
     "T2": {
      "link": "bd-7850dcaa333ec024-T2",
      "at": 1796077381824,
      "qty": 11804.6,
      "price": 0.4987,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796077383174
     },
     "T3": {
      "link": "bd-7850dcaa333ec024-T3",
      "at": 1796077381824,
      "qty": 11804.7,
      "price": 0.4862,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796077383390
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.5275,
+     "at": 1796078286965,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -5411,7 +5429,13 @@
      "qty": 11804.7
     }
    ],
-   "legFails": {}
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1796077042943,
+    "paperAt": 1796068800000,
+    "minutes": -137
+   },
+   "stopLevel": 0.5275
   }
  },
  "insts": {
@@ -7386,6 +7410,14 @@
    "price": 0.5275,
    "qty": 47218.6,
    "paper": "waiting"
+  },
+  {
+   "at": 1796078286965,
+   "id": "FIL|4H|short|38|1796049048793",
+   "symbol": "FILUSDT",
+   "ev": "stop",
+   "price": 0.5275,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
