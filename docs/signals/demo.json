@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796047468290,
+ "updatedAt": 1796048372950,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5178,7 +5178,7 @@
    "sentAt": 1796040928459,
    "createdAt": 1796041132793,
    "paper": {
-    "status": "active",
+    "status": "early",
     "entry": 0.0237614,
     "filledAt": 1796041800000,
     "confirmedAt": null,
@@ -5203,10 +5203,10 @@
      "qty": 487360,
      "price": 0.024046,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796042039285
+     "status": "Filled",
+     "cumExecQty": 487360,
+     "avgPrice": 0.024046,
+     "updatedAt": 1796047494264
     },
     "T2": {
      "link": "bd-571a8172a6be93ec-T2",
@@ -5231,7 +5231,13 @@
      "updatedAt": 1796042039936
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.023761,
+     "at": 1796048372950,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [],
    "symbol": "SENTUSDT",
    "mult": 1,
@@ -5285,7 +5291,8 @@
     "exchangeAt": 1796042025426,
     "paperAt": 1796041800000,
     "minutes": -4
-   }
+   },
+   "stopLevel": 0.023761
   }
  },
  "insts": {
@@ -7211,6 +7218,14 @@
    "price": 0.023761,
    "qty": 974730,
    "paper": "active"
+  },
+  {
+   "at": 1796048372950,
+   "id": "SENT|4H|long|20|1796040928459",
+   "symbol": "SENTUSDT",
+   "ev": "stop",
+   "price": 0.023761,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
