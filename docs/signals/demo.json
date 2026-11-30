@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796049312150,
+ "updatedAt": 1796050221732,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5178,12 +5178,12 @@
    "sentAt": 1796040928459,
    "createdAt": 1796041132793,
    "paper": {
-    "status": "early",
+    "status": "be",
     "entry": 0.0237614,
     "filledAt": 1796041800000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1796049930690,
+    "R": 0.15288847184986676
    },
    "orders": {
     "E": {
@@ -5214,10 +5214,10 @@
      "qty": 243680,
      "price": 0.02516,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796042039749
+     "updatedAt": 1796049565445
     },
     "T3": {
      "link": "bd-571a8172a6be93ec-T3",
@@ -5225,10 +5225,10 @@
      "qty": 243690,
      "price": 0.028373,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796042039936
+     "updatedAt": 1796049565445
     }
    },
    "stops": [
@@ -5246,7 +5246,7 @@
     "qtyStep": "10",
     "minQty": 10
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": 1,
     "entry": 0.023761,
@@ -5292,7 +5292,19 @@
     "paperAt": 1796041800000,
     "minutes": -4
    },
-   "stopLevel": 0.023761
+   "stopLevel": 0.023761,
+   "closed": {
+    "at": 1796050221732,
+    "pnl": 123.7309,
+    "pnlSrc": "closed-pnl",
+    "R": 0.136,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "be"
+   },
+   "paperDone": true
   },
   "FIL|4H|short|38|1796049048793": {
    "id": "FIL|4H|short|38|1796049048793",
@@ -5316,7 +5328,11 @@
      "at": 1796049312150,
      "qty": 47218.6,
      "price": 0.5275,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796049315440
     }
    },
    "stops": [],
@@ -7302,6 +7318,14 @@
    "entry": 0.5275,
    "stop": 0.5468,
    "lev": 18
+  },
+  {
+   "at": 1796050221732,
+   "id": "SENT|4H|long|20|1796040928459",
+   "symbol": "SENTUSDT",
+   "ev": "kapanış",
+   "R": 0.136,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
