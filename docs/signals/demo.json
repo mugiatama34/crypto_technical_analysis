@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796202560104,
+ "updatedAt": 1796203464567,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5658,14 +5658,41 @@
      "qty": 285000,
      "price": 0.2934,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796180848575
+     "status": "Filled",
+     "cumExecQty": 285000,
+     "avgPrice": 0.2934,
+     "updatedAt": 1796203205311
+    },
+    "T1": {
+     "link": "bd-e20f2e5f672a1851-T1",
+     "at": 1796203464567,
+     "qty": 142500,
+     "price": 0.2899,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-e20f2e5f672a1851-T2",
+     "at": 1796203464567,
+     "qty": 71250,
+     "price": 0.2888,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-e20f2e5f672a1851-T3",
+     "at": 1796203464567,
+     "qty": 71250,
+     "price": 0.2852,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796203464567,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "TRXUSDT",
    "mult": 1,
    "inst": {
@@ -5673,7 +5700,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.2934,
@@ -5689,7 +5716,31 @@
    "riskUsd": 912,
    "riskTarget": 912,
    "leverage": 20,
-   "lastAtCreate": 0.2896
+   "lastAtCreate": 0.2896,
+   "fill": {
+    "price": 0.2934,
+    "qty": 285000,
+    "at": 1796203205311,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.2899,
+     "qty": 142500
+    },
+    {
+     "tag": "T2",
+     "price": 0.2888,
+     "qty": 71250
+    },
+    {
+     "tag": "T3",
+     "price": 0.2852,
+     "qty": 71250
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -7773,6 +7824,15 @@
    "entry": 0.2934,
    "stop": 0.2966,
    "lev": 20
+  },
+  {
+   "at": 1796203464567,
+   "id": "TRX|4H|short|109|1796180452876",
+   "symbol": "TRXUSDT",
+   "ev": "dolum",
+   "price": 0.2934,
+   "qty": 285000,
+   "paper": "waiting"
   }
  ],
  "lastError": null
