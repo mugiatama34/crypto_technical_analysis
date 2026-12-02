@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796170901354,
+ "updatedAt": 1796171805757,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5567,6 +5567,28 @@
    "leverage": 14,
    "lastAtCreate": 0.8521,
    "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 10 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  "PI|4H|short|34|1796171440135": {
+   "id": "PI|4H|short|34|1796171440135",
+   "coin": "PI",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796171440135,
+   "createdAt": 1796171805757,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.04774,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "phase": "skipped",
+   "reason": "Bybit'te linear USDT sözleşmesi yok"
   }
  },
  "insts": {
@@ -6115,6 +6137,10 @@
     "minNotional": 5,
     "maxLev": 25
    }
+  },
+  "PI": {
+   "at": 1796171805757,
+   "inst": null
   }
  },
  "events": [
@@ -7598,6 +7624,13 @@
    "symbol": "DGAIUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 10 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  {
+   "at": 1796171805757,
+   "id": "PI|4H|short|34|1796171440135",
+   "symbol": null,
+   "ev": "atlandı",
+   "why": "Bybit'te linear USDT sözleşmesi yok"
   }
  ],
  "lastError": null
