@@ -112,9 +112,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.10491,
+   "lastPrice": 0.10547,
    "status": "open",
-   "unrealizedR": -0.176,
+   "unrealizedR": -0.196,
    "breakeven": false,
    "partialDone": false
   },
@@ -131,9 +131,9 @@
    "tp": 32.97248,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 42.46,
+   "lastPrice": 42.48,
    "status": "open",
-   "unrealizedR": -0.247,
+   "unrealizedR": -0.25,
    "breakeven": false,
    "partialDone": false
   },
@@ -150,9 +150,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.946,
+   "lastPrice": 5.959,
    "status": "open",
-   "unrealizedR": 0.149,
+   "unrealizedR": 0.14,
    "breakeven": false,
    "partialDone": false
   },
@@ -169,13 +169,13 @@
    "tp": 0.7122999999999998,
    "openTime": 1795949183000,
    "seenAt": 1795950048010,
-   "lastPrice": 0.9434,
+   "lastPrice": 0.9467,
    "status": "open",
-   "unrealizedR": -0.23,
+   "unrealizedR": -0.256,
    "breakeven": false,
    "partialDone": false
   }
  ],
- "updatedAt": 1796197532437,
+ "updatedAt": 1796198448517,
  "src": "r50-4h"
 }
