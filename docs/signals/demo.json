@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796176325979,
+ "updatedAt": 1796177229686,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5589,6 +5589,51 @@
    "deviations": [],
    "phase": "skipped",
    "reason": "Bybit'te linear USDT sözleşmesi yok"
+  },
+  "DGAI|4H|long|25|1796176859154": {
+   "id": "DGAI|4H|long|25|1796176859154",
+   "coin": "DGAI",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1796176859154,
+   "createdAt": 1796177229686,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.84274,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "DGAIUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "lv": {
+    "d": 1,
+    "entry": 0.8427,
+    "stop": 0.8016,
+    "tp1": 0.9043,
+    "tp2": 1.1192,
+    "early": 0.8528,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 22189,
+   "riskUsd": 911.9679,
+   "riskTarget": 912,
+   "leverage": 13,
+   "lastAtCreate": 0.8836,
+   "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 10 or below to increase the limit. Or manually increase the risk limit tier."
   }
  },
  "insts": {
@@ -7631,7 +7676,29 @@
    "symbol": null,
    "ev": "atlandı",
    "why": "Bybit'te linear USDT sözleşmesi yok"
+  },
+  {
+   "at": 1796177229686,
+   "id": "DGAI|4H|long|25|1796176859154",
+   "symbol": "DGAIUSDT",
+   "ev": "emir",
+   "qty": 22189,
+   "entry": 0.8427,
+   "stop": 0.8016,
+   "lev": 13
+  },
+  {
+   "at": 1796177229686,
+   "id": "DGAI|4H|long|25|1796176859154",
+   "symbol": "DGAIUSDT",
+   "ev": "atlandı",
+   "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 10 or below to increase the limit. Or manually increase the risk limit tier."
   }
  ],
- "lastError": null
+ "lastError": {
+  "key": "emir E reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Onl",
+  "at": 1796177229686,
+  "notifiedAt": 1796177229686,
+  "n": 1
+ }
 }
