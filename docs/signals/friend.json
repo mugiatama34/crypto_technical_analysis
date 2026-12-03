@@ -25,7 +25,8 @@
   "XRP|1795949183000": 1795950048010,
   "SPACE|1796055382000": 1796056241771,
   "YB|1796075187000": 1796076049569,
-  "AVAX|1796275904000": 1796276729846
+  "AVAX|1796275904000": 1796276729846,
+  "BTC|1796278592000": 1796279445595
  },
  "items": [
   {
@@ -113,9 +114,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.09986,
+   "lastPrice": 0.09845,
    "status": "open",
-   "unrealizedR": 0.004,
+   "unrealizedR": 0.055,
    "breakeven": false,
    "partialDone": false
   },
@@ -132,9 +133,9 @@
    "tp": 32.97248,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 40.26,
+   "lastPrice": 40,
    "status": "open",
-   "unrealizedR": 0.128,
+   "unrealizedR": 0.172,
    "breakeven": false,
    "partialDone": false
   },
@@ -151,9 +152,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.817,
+   "lastPrice": 5.752,
    "status": "open",
-   "unrealizedR": 0.231,
+   "unrealizedR": 0.272,
    "breakeven": false,
    "partialDone": false
   },
@@ -170,9 +171,9 @@
    "tp": 0.7122999999999998,
    "openTime": 1795949183000,
    "seenAt": 1795950048010,
-   "lastPrice": 0.9015,
+   "lastPrice": 0.8967,
    "status": "open",
-   "unrealizedR": 0.107,
+   "unrealizedR": 0.145,
    "breakeven": false,
    "partialDone": false
   },
@@ -200,8 +201,24 @@
    "pnl": 38.8372,
    "partial": false,
    "closeTime": 1796277715000
+  },
+  {
+   "id": "BTC|1796278592000",
+   "coin": "BTC",
+   "symbol": "BTC/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 56307,
+   "stop": 63153.5378,
+   "tp": 55929.031200000005,
+   "openTime": 1796278592000,
+   "seenAt": 1796279445595,
+   "lastPrice": 56307,
+   "status": "open"
   }
  ],
- "updatedAt": 1796278530297,
+ "updatedAt": 1796279445595,
  "src": "r50-4h"
 }
