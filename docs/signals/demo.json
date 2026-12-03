@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796308836542,
+ "updatedAt": 1796309741772,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5848,24 +5848,42 @@
      "at": 1796308836542,
      "qty": 1759.9,
      "price": 6.135,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 1759.9,
+     "avgPrice": 6.135,
+     "updatedAt": 1796309168352
     },
     "T2": {
      "link": "bd-c8f3827ddf532211-T2",
      "at": 1796308836542,
      "qty": 879.9,
      "price": 5.817,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796308838008
     },
     "T3": {
      "link": "bd-c8f3827ddf532211-T3",
      "at": 1796308836542,
      "qty": 880,
      "price": 5.556,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796308838240
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 6.209,
+     "at": 1796309741772,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "kagit_doldu_borsa_dolmadi",
@@ -5927,7 +5945,8 @@
     "exchangeAt": 1796308222982,
     "paperAt": 1796306400000,
     "minutes": -30
-   }
+   },
+   "stopLevel": 6.209
   }
  },
  "insts": {
@@ -8078,6 +8097,14 @@
    "qty": 3519.8,
    "paper": "active",
    "msg": "✅ AVAX short: Bybit demoda da doldu (6.209), OKX'ten ≈ 30 dk sonra."
+  },
+  {
+   "at": 1796309741772,
+   "id": "AVAX|4H|short|40|1796303730879",
+   "symbol": "AVAXUSDT",
+   "ev": "stop",
+   "price": 6.209,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
