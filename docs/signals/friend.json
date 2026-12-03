@@ -26,7 +26,8 @@
   "SPACE|1796055382000": 1796056241771,
   "YB|1796075187000": 1796076049569,
   "AVAX|1796275904000": 1796276729846,
-  "BTC|1796278592000": 1796279445595
+  "BTC|1796278592000": 1796279445595,
+  "FIL|1796283990000": 1796284849958
  },
  "items": [
   {
@@ -114,9 +115,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.09857,
+   "lastPrice": 0.0994,
    "status": "open",
-   "unrealizedR": 0.05,
+   "unrealizedR": 0.021,
    "breakeven": false,
    "partialDone": false
   },
@@ -133,9 +134,9 @@
    "tp": 32.97248,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 40.03,
+   "lastPrice": 40.2,
    "status": "open",
-   "unrealizedR": 0.167,
+   "unrealizedR": 0.138,
    "breakeven": false,
    "partialDone": false
   },
@@ -152,9 +153,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.865,
+   "lastPrice": 5.912,
    "status": "open",
-   "unrealizedR": 0.2,
+   "unrealizedR": 0.17,
    "breakeven": false,
    "partialDone": false
   },
@@ -171,9 +172,9 @@
    "tp": 0.7122999999999998,
    "openTime": 1795949183000,
    "seenAt": 1795950048010,
-   "lastPrice": 0.8916,
+   "lastPrice": 0.896,
    "status": "open",
-   "unrealizedR": 0.186,
+   "unrealizedR": 0.151,
    "breakeven": false,
    "partialDone": false
   },
@@ -216,12 +217,34 @@
    "openTime": 1796278592000,
    "seenAt": 1796279445595,
    "lastPrice": 56000,
-   "status": "open",
+   "status": "closed",
    "unrealizedR": 0.045,
    "breakeven": false,
-   "partialDone": false
+   "partialDone": false,
+   "exit": 55929.031200000005,
+   "result": "TP",
+   "r": 0.055,
+   "pnl": 5.5206,
+   "partial": false,
+   "closeTime": 1796283986000
+  },
+  {
+   "id": "FIL|1796283990000",
+   "coin": "FIL",
+   "symbol": "FIL/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 0.4888,
+   "stop": 0.5709568,
+   "tp": 0.42615680000000006,
+   "openTime": 1796283990000,
+   "seenAt": 1796284849958,
+   "lastPrice": 0.4888,
+   "status": "open"
   }
  ],
- "updatedAt": 1796283929342,
+ "updatedAt": 1796284849958,
  "src": "r50-4h"
 }
