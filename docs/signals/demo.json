@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796291655699,
+ "updatedAt": 1796292560148,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5782,6 +5782,28 @@
     ],
     "paperStatus": "early"
    }
+  },
+  "PI|4H|short|35|1796292049885": {
+   "id": "PI|4H|short|35|1796292049885",
+   "coin": "PI",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796292049885,
+   "createdAt": 1796292560148,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0479708,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "phase": "skipped",
+   "reason": "Bybit'te linear USDT sözleşmesi yok"
   }
  },
  "insts": {
@@ -6332,7 +6354,7 @@
    }
   },
   "PI": {
-   "at": 1796171805757,
+   "at": 1796292560148,
    "inst": null
   },
   "TRX": {
@@ -7898,6 +7920,13 @@
    "ev": "kapanış",
    "R": 1.117,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1796292560148,
+   "id": "PI|4H|short|35|1796292049885",
+   "symbol": null,
+   "ev": "atlandı",
+   "why": "Bybit'te linear USDT sözleşmesi yok"
   }
  ],
  "lastError": null
