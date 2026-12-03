@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796332360436,
+ "updatedAt": 1796333264822,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5983,14 +5983,41 @@
      "qty": 4640,
      "price": 5.484,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796314267055
+     "status": "Filled",
+     "cumExecQty": 4640,
+     "avgPrice": 5.484,
+     "updatedAt": 1796333065359
+    },
+    "T1": {
+     "link": "bd-5c8575c117b249d6-T1",
+     "at": 1796333264822,
+     "qty": 2320,
+     "price": 5.419,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-5c8575c117b249d6-T2",
+     "at": 1796333264822,
+     "qty": 1160,
+     "price": 5.187,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-5c8575c117b249d6-T3",
+     "at": 1796333264822,
+     "qty": 1160,
+     "price": 5.018,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796333264822,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "ETCUSDT",
    "mult": 1,
    "inst": {
@@ -5998,7 +6025,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 5.484,
@@ -6014,7 +6041,31 @@
    "riskUsd": 923.36,
    "riskTarget": 923.37,
    "leverage": 18,
-   "lastAtCreate": 5.405
+   "lastAtCreate": 5.405,
+   "fill": {
+    "price": 5.484,
+    "qty": 4640,
+    "at": 1796333065359,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 5.419,
+     "qty": 2320
+    },
+    {
+     "tag": "T2",
+     "price": 5.187,
+     "qty": 1160
+    },
+    {
+     "tag": "T3",
+     "price": 5.018,
+     "qty": 1160
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -8191,6 +8242,15 @@
    "entry": 5.484,
    "stop": 5.683,
    "lev": 18
+  },
+  {
+   "at": 1796333264822,
+   "id": "ETC|4H|short|38|1796313667562",
+   "symbol": "ETCUSDT",
+   "ev": "dolum",
+   "price": 5.484,
+   "qty": 4640,
+   "paper": "waiting"
   }
  ],
  "lastError": null
