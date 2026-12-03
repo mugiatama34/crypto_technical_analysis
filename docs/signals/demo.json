@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796274469211,
+ "updatedAt": 1796275373769,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5669,10 +5669,10 @@
      "qty": 142500,
      "price": 0.2899,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796203466045
+     "status": "Filled",
+     "cumExecQty": 142500,
+     "avgPrice": 0.2899,
+     "updatedAt": 1796275266770
     },
     "T2": {
      "link": "bd-e20f2e5f672a1851-T2",
@@ -5697,7 +5697,13 @@
      "updatedAt": 1796203466462
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.2934,
+     "at": 1796275373769,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -5757,7 +5763,8 @@
     "exchangeAt": 1796203205311,
     "paperAt": 1796198400000,
     "minutes": -80
-   }
+   },
+   "stopLevel": 0.2934
   }
  },
  "insts": {
@@ -7850,6 +7857,14 @@
    "price": 0.2934,
    "qty": 285000,
    "paper": "waiting"
+  },
+  {
+   "at": 1796275373769,
+   "id": "TRX|4H|short|109|1796180452876",
+   "symbol": "TRXUSDT",
+   "ev": "stop",
+   "price": 0.2934,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
