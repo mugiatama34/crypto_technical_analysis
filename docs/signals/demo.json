@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796307931573,
+ "updatedAt": 1796308836542,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5838,10 +5838,31 @@
      "qty": 3519.8,
      "price": 6.209,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796304314766
+     "status": "Filled",
+     "cumExecQty": 3519.8,
+     "avgPrice": 6.209,
+     "updatedAt": 1796308222982
+    },
+    "T1": {
+     "link": "bd-c8f3827ddf532211-T1",
+     "at": 1796308836542,
+     "qty": 1759.9,
+     "price": 6.135,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-c8f3827ddf532211-T2",
+     "at": 1796308836542,
+     "qty": 879.9,
+     "price": 5.817,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-c8f3827ddf532211-T3",
+     "at": 1796308836542,
+     "qty": 880,
+     "price": 5.556,
+     "type": "Limit"
     }
    },
    "stops": [],
@@ -5861,7 +5882,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 6.209,
@@ -5877,7 +5898,36 @@
    "riskUsd": 922.1876,
    "riskTarget": 922.19,
    "leverage": 15,
-   "lastAtCreate": 5.983
+   "lastAtCreate": 5.983,
+   "fill": {
+    "price": 6.209,
+    "qty": 3519.8,
+    "at": 1796308222982,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 6.135,
+     "qty": 1759.9
+    },
+    {
+     "tag": "T2",
+     "price": 5.817,
+     "qty": 879.9
+    },
+    {
+     "tag": "T3",
+     "price": 5.556,
+     "qty": 880
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1796308222982,
+    "paperAt": 1796306400000,
+    "minutes": -30
+   }
   }
  },
  "insts": {
@@ -8018,6 +8068,16 @@
    "symbol": "AVAXUSDT",
    "ev": "bybit_bekliyor",
    "msg": "⏳ AVAX short: OKX'te giriş doldu, Bybit demoda henüz dolmadı (giriş 6.209). Bybit son 6.147 · girişe 0.062 (%1.00) uzak. Emir bekliyor."
+  },
+  {
+   "at": 1796308836542,
+   "id": "AVAX|4H|short|40|1796303730879",
+   "symbol": "AVAXUSDT",
+   "ev": "dolum",
+   "price": 6.209,
+   "qty": 3519.8,
+   "paper": "active",
+   "msg": "✅ AVAX short: Bybit demoda da doldu (6.209), OKX'ten ≈ 30 dk sonra."
   }
  ],
  "lastError": null
