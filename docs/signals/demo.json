@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796303409464,
+ "updatedAt": 1796304313552,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5814,6 +5814,58 @@
    "deviations": [],
    "phase": "skipped",
    "reason": "Bybit'te linear USDT sözleşmesi yok"
+  },
+  "AVAX|4H|short|40|1796303730879": {
+   "id": "AVAX|4H|short|40|1796303730879",
+   "coin": "AVAX",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796303730879,
+   "createdAt": 1796304313552,
+   "paper": {
+    "status": "waiting",
+    "entry": 6.20898,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-c8f3827ddf532211-E",
+     "at": 1796304313552,
+     "qty": 3519.8,
+     "price": 6.209,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "AVAXUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 6.209,
+    "stop": 6.471,
+    "tp1": 5.817,
+    "tp2": 5.556,
+    "early": 6.135,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 3519.8,
+   "riskUsd": 922.1876,
+   "riskTarget": 922.19,
+   "leverage": 15,
+   "lastAtCreate": 5.983
   }
  },
  "insts": {
@@ -6126,7 +6178,7 @@
    }
   },
   "AVAX": {
-   "at": 1796092755136,
+   "at": 1796304313552,
    "inst": {
     "coin": "AVAX",
     "symbol": "AVAXUSDT",
@@ -7937,6 +7989,16 @@
    "symbol": null,
    "ev": "atlandı",
    "why": "Bybit'te linear USDT sözleşmesi yok"
+  },
+  {
+   "at": 1796304313552,
+   "id": "AVAX|4H|short|40|1796303730879",
+   "symbol": "AVAXUSDT",
+   "ev": "emir",
+   "qty": 3519.8,
+   "entry": 6.209,
+   "stop": 6.471,
+   "lev": 15
   }
  ],
  "lastError": null
