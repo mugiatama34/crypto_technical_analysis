@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796333264822,
+ "updatedAt": 1796334169997,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5969,9 +5969,9 @@
    "sentAt": 1796313667562,
    "createdAt": 1796314265866,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 5.484,
-    "filledAt": null,
+    "filledAt": 1796328000000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -5993,24 +5993,42 @@
      "at": 1796333264822,
      "qty": 2320,
      "price": 5.419,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 2320,
+     "avgPrice": 5.419,
+     "updatedAt": 1796333347982
     },
     "T2": {
      "link": "bd-5c8575c117b249d6-T2",
      "at": 1796333264822,
      "qty": 1160,
      "price": 5.187,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796333266197
     },
     "T3": {
      "link": "bd-5c8575c117b249d6-T3",
      "at": 1796333264822,
      "qty": 1160,
      "price": 5.018,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796333266381
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 5.484,
+     "at": 1796334169997,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -6065,7 +6083,13 @@
      "qty": 1160
     }
    ],
-   "legFails": {}
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1796333065359,
+    "paperAt": 1796328000000,
+    "minutes": -84
+   },
+   "stopLevel": 5.484
   }
  },
  "insts": {
@@ -8251,6 +8275,14 @@
    "price": 5.484,
    "qty": 4640,
    "paper": "waiting"
+  },
+  {
+   "at": 1796334169997,
+   "id": "ETC|4H|short|38|1796313667562",
+   "symbol": "ETCUSDT",
+   "ev": "stop",
+   "price": 5.484,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
