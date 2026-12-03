@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796313361670,
+ "updatedAt": 1796314265866,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5959,6 +5959,58 @@
     "paperStatus": "early"
    },
    "paperDone": true
+  },
+  "ETC|4H|short|38|1796313667562": {
+   "id": "ETC|4H|short|38|1796313667562",
+   "coin": "ETC",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796313667562,
+   "createdAt": 1796314265866,
+   "paper": {
+    "status": "waiting",
+    "entry": 5.484,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-5c8575c117b249d6-E",
+     "at": 1796314265866,
+     "qty": 4640,
+     "price": 5.484,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ETCUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 5.484,
+    "stop": 5.683,
+    "tp1": 5.187,
+    "tp2": 5.018,
+    "early": 5.419,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 4640,
+   "riskUsd": 923.36,
+   "riskTarget": 923.37,
+   "leverage": 18,
+   "lastAtCreate": 5.405
   }
  },
  "insts": {
@@ -6103,7 +6155,7 @@
    }
   },
   "ETC": {
-   "at": 1795128020039,
+   "at": 1796314265866,
    "inst": {
     "coin": "ETC",
     "symbol": "ETCUSDT",
@@ -8125,6 +8177,16 @@
    "ev": "kapanış",
    "R": 0.128,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1796314265866,
+   "id": "ETC|4H|short|38|1796313667562",
+   "symbol": "ETCUSDT",
+   "ev": "emir",
+   "qty": 4640,
+   "entry": 5.484,
+   "stop": 5.683,
+   "lev": 18
   }
  ],
  "lastError": null
