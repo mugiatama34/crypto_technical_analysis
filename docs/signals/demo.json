@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796298888674,
+ "updatedAt": 1796299792677,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5644,12 +5644,12 @@
    "sentAt": 1796180452876,
    "createdAt": 1796180846413,
    "paper": {
-    "status": "early",
+    "status": "done",
     "entry": 0.293398,
     "filledAt": 1796198400000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1796299254199,
+    "R": 1.601366111467006
    },
    "orders": {
     "E": {
@@ -5714,6 +5714,15 @@
      "kind": "borsa_doldu_kagit_bekliyor",
      "at": 1796203464567,
      "paper": "waiting"
+    },
+    {
+     "kind": "sonuc_farki",
+     "at": 1796299792677,
+     "exchangeR": 1.117,
+     "paperR": 1.601,
+     "diff": -0.484,
+     "paper": "done",
+     "exchange": "taşınmış stop"
     }
    ],
    "symbol": "TRXUSDT",
@@ -5781,7 +5790,8 @@
      "T2"
     ],
     "paperStatus": "early"
-   }
+   },
+   "paperDone": true
   },
   "PI|4H|short|35|1796292049885": {
    "id": "PI|4H|short|35|1796292049885",
