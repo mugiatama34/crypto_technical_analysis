@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796309741772,
+ "updatedAt": 1796310647166,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5824,7 +5824,7 @@
    "sentAt": 1796303730879,
    "createdAt": 1796304313552,
    "paper": {
-    "status": "active",
+    "status": "early",
     "entry": 6.20898,
     "filledAt": 1796306400000,
     "confirmedAt": null,
@@ -5860,10 +5860,10 @@
      "qty": 879.9,
      "price": 5.817,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796308838008
+     "updatedAt": 1796309799533
     },
     "T3": {
      "link": "bd-c8f3827ddf532211-T3",
@@ -5871,10 +5871,10 @@
      "qty": 880,
      "price": 5.556,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796308838240
+     "updatedAt": 1796309799533
     }
    },
    "stops": [
@@ -5900,7 +5900,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": -1,
     "entry": 6.209,
@@ -5946,7 +5946,18 @@
     "paperAt": 1796306400000,
     "minutes": -30
    },
-   "stopLevel": 6.209
+   "stopLevel": 6.209,
+   "closed": {
+    "at": 1796310647166,
+    "pnl": 118.1993,
+    "pnlSrc": "closed-pnl",
+    "R": 0.128,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "early"
+   }
   }
  },
  "insts": {
@@ -8105,6 +8116,14 @@
    "ev": "stop",
    "price": 6.209,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1796310647166,
+   "id": "AVAX|4H|short|40|1796303730879",
+   "symbol": "AVAXUSDT",
+   "ev": "kapanış",
+   "R": 0.128,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
