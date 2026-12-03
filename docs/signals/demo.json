@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796278993931,
+ "updatedAt": 1796279898687,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5691,10 +5691,10 @@
      "qty": 71250,
      "price": 0.2852,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796203466462
+     "updatedAt": 1796279636090
     }
    },
    "stops": [
@@ -5723,7 +5723,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": -1,
     "entry": 0.2934,
@@ -5769,7 +5769,19 @@
     "paperAt": 1796198400000,
     "minutes": -80
    },
-   "stopLevel": 0.2899
+   "stopLevel": 0.2899,
+   "closed": {
+    "at": 1796279898687,
+    "pnl": 1018.9207,
+    "pnlSrc": "closed-pnl",
+    "R": 1.117,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1",
+     "T2"
+    ],
+    "paperStatus": "early"
+   }
   }
  },
  "insts": {
@@ -7878,6 +7890,14 @@
    "ev": "stop",
    "price": 0.2899,
    "why": "TP1 (ara kademe) doldu → stop erken hedefe"
+  },
+  {
+   "at": 1796279898687,
+   "id": "TRX|4H|short|109|1796180452876",
+   "symbol": "TRXUSDT",
+   "ev": "kapanış",
+   "R": 1.117,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
