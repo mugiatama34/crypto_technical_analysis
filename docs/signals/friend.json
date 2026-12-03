@@ -24,7 +24,8 @@
   "PARTI|1795913180000": 1795914049008,
   "XRP|1795949183000": 1795950048010,
   "SPACE|1796055382000": 1796056241771,
-  "YB|1796075187000": 1796076049569
+  "YB|1796075187000": 1796076049569,
+  "AVAX|1796275904000": 1796276729846
  },
  "items": [
   {
@@ -112,9 +113,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.1042,
+   "lastPrice": 0.10184,
    "status": "open",
-   "unrealizedR": -0.151,
+   "unrealizedR": -0.067,
    "breakeven": false,
    "partialDone": false
   },
@@ -131,9 +132,9 @@
    "tp": 32.97248,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 41.14,
+   "lastPrice": 40.76,
    "status": "open",
-   "unrealizedR": -0.022,
+   "unrealizedR": 0.043,
    "breakeven": false,
    "partialDone": false
   },
@@ -150,9 +151,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 6.02,
+   "lastPrice": 5.889,
    "status": "open",
-   "unrealizedR": 0.101,
+   "unrealizedR": 0.185,
    "breakeven": false,
    "partialDone": false
   },
@@ -169,13 +170,29 @@
    "tp": 0.7122999999999998,
    "openTime": 1795949183000,
    "seenAt": 1795950048010,
-   "lastPrice": 0.9178,
+   "lastPrice": 0.9085,
    "status": "open",
-   "unrealizedR": -0.024,
+   "unrealizedR": 0.051,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "AVAX|1796275904000",
+   "coin": "AVAX",
+   "symbol": "AVAX/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 6.238,
+   "stop": 6.53331,
+   "tp": 6.12331,
+   "openTime": 1796275904000,
+   "seenAt": 1796276729846,
+   "lastPrice": 6.238,
+   "status": "open"
   }
  ],
- "updatedAt": 1796275845098,
+ "updatedAt": 1796276729846,
  "src": "r50-4h"
 }
