@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796307027199,
+ "updatedAt": 1796307931573,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5824,9 +5824,9 @@
    "sentAt": 1796303730879,
    "createdAt": 1796304313552,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 6.20898,
-    "filledAt": null,
+    "filledAt": 1796306400000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -5845,7 +5845,15 @@
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "kagit_doldu_borsa_dolmadi",
+     "at": 1796307931573,
+     "paper": "active",
+     "paperFilledAt": 1796306400000,
+     "last": 6.147
+    }
+   ],
    "symbol": "AVAXUSDT",
    "mult": 1,
    "inst": {
@@ -8003,6 +8011,13 @@
    "entry": 6.209,
    "stop": 6.471,
    "lev": 15
+  },
+  {
+   "at": 1796307931573,
+   "id": "AVAX|4H|short|40|1796303730879",
+   "symbol": "AVAXUSDT",
+   "ev": "bybit_bekliyor",
+   "msg": "⏳ AVAX short: OKX'te giriş doldu, Bybit demoda henüz dolmadı (giriş 6.209). Bybit son 6.147 · girişe 0.062 (%1.00) uzak. Emir bekliyor."
   }
  ],
  "lastError": null
