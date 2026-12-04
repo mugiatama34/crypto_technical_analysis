@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796386654840,
+ "updatedAt": 1796387559241,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6215,6 +6215,35 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1796362218518
+  },
+  "ADA|4H|short|29|1796387441999": {
+   "id": "ADA|4H|short|29|1796387441999",
+   "coin": "ADA",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796387441999,
+   "createdAt": 1796387559241,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.138634,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ADAUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "reason": "Bybit fiyatı 0.1405 girişin (0.1386) ötesinde: limit anında dolardı"
   }
  },
  "insts": {
@@ -6373,7 +6402,7 @@
    }
   },
   "ADA": {
-   "at": 1795214009502,
+   "at": 1796387559241,
    "inst": {
     "coin": "ADA",
     "symbol": "ADAUSDT",
@@ -8464,6 +8493,13 @@
    "ev": "stop",
    "price": 5.419,
    "why": "TP1 (ara kademe) doldu → stop erken hedefe"
+  },
+  {
+   "at": 1796387559241,
+   "id": "ADA|4H|short|29|1796387441999",
+   "symbol": "ADAUSDT",
+   "ev": "atlandı",
+   "why": "Bybit fiyatı 0.1405 girişin (0.1386) ötesinde: limit anında dolardı"
   }
  ],
  "lastError": null
