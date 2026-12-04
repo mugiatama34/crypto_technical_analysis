@@ -27,7 +27,8 @@
   "YB|1796075187000": 1796076049569,
   "AVAX|1796275904000": 1796276729846,
   "BTC|1796278592000": 1796279445595,
-  "FIL|1796283990000": 1796284849958
+  "FIL|1796283990000": 1796284849958,
+  "ALGO|1796378517000": 1796379330255
  },
  "items": [
   {
@@ -115,9 +116,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.09628,
+   "lastPrice": 0.09619,
    "status": "open",
-   "unrealizedR": 0.132,
+   "unrealizedR": 0.136,
    "breakeven": false,
    "partialDone": false
   },
@@ -134,9 +135,9 @@
    "tp": 32.97248,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 39.3,
+   "lastPrice": 39.21,
    "status": "open",
-   "unrealizedR": 0.291,
+   "unrealizedR": 0.307,
    "breakeven": false,
    "partialDone": false
   },
@@ -153,9 +154,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 6.177,
+   "lastPrice": 6.157,
    "status": "open",
-   "unrealizedR": 0.001,
+   "unrealizedR": 0.014,
    "breakeven": false,
    "partialDone": false
   },
@@ -172,9 +173,9 @@
    "tp": 0.7122999999999998,
    "openTime": 1795949183000,
    "seenAt": 1795950048010,
-   "lastPrice": 0.8175,
+   "lastPrice": 0.8139,
    "status": "open",
-   "unrealizedR": 0.781,
+   "unrealizedR": 0.81,
    "breakeven": false,
    "partialDone": false
   },
@@ -241,13 +242,13 @@
    "tp": 0.42615680000000006,
    "openTime": 1796283990000,
    "seenAt": 1796284849958,
-   "lastPrice": 0.4845,
+   "lastPrice": 0.4818,
    "status": "open",
-   "unrealizedR": 0.052,
+   "unrealizedR": 0.085,
    "breakeven": false,
    "partialDone": false
   }
  ],
- "updatedAt": 1796378449590,
+ "updatedAt": 1796379330255,
  "src": "r50-4h"
 }
