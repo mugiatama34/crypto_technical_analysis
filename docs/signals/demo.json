@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796361313080,
+ "updatedAt": 1796362218518,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6170,10 +6170,10 @@
      "qty": 611.75,
      "price": 33.77,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796357693163,
+     "updatedAt": 1796361314829,
      "cancelAt": 1796361313080
     }
    },
@@ -6186,7 +6186,7 @@
     "qtyStep": "0.01",
     "minQty": 0.01
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 33.77,
@@ -6203,7 +6203,9 @@
    "riskTarget": 929.86,
    "leverage": 14,
    "lastAtCreate": 31.73,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1796362218518
   }
  },
  "insts": {
@@ -8431,6 +8433,13 @@
    "entry": 33.77,
    "stop": 35.29,
    "lev": 14
+  },
+  {
+   "at": 1796362218518,
+   "id": "DASH|4H|short|27|1796356849910",
+   "symbol": "DASHUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
