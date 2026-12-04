@@ -117,9 +117,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08975,
+   "lastPrice": 0.08617,
    "status": "open",
-   "unrealizedR": 0.366,
+   "unrealizedR": 0.494,
    "breakeven": false,
    "partialDone": false
   },
@@ -137,10 +137,16 @@
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
    "lastPrice": 35.25,
-   "status": "open",
+   "status": "closed",
    "unrealizedR": 0.981,
    "breakeven": false,
-   "partialDone": false
+   "partialDone": false,
+   "exit": 32.97248,
+   "result": "TP",
+   "r": 1.369,
+   "pnl": 136.8643,
+   "partial": false,
+   "closeTime": 1796425319000
   },
   {
    "id": "INJ|1795488810000",
@@ -155,9 +161,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.377,
+   "lastPrice": 5.241,
    "status": "open",
-   "unrealizedR": 0.511,
+   "unrealizedR": 0.598,
    "breakeven": false,
    "partialDone": false
   },
@@ -175,10 +181,15 @@
    "openTime": 1795949183000,
    "seenAt": 1795950048010,
    "lastPrice": 0.7423,
-   "status": "open",
+   "status": "closed",
    "unrealizedR": 1.385,
    "breakeven": true,
-   "partialDone": false
+   "partialDone": false,
+   "exit": 0.7279770999999997,
+   "result": "PARTIAL_TP",
+   "r": 1.5,
+   "pnl": 75,
+   "closeTime": 1796425315000
   },
   {
    "id": "AVAX|1796275904000",
@@ -269,9 +280,15 @@
    "openTime": 1796424402000,
    "seenAt": 1796425249847,
    "lastPrice": 5.594,
-   "status": "open"
+   "status": "closed",
+   "exit": 5.216848000000001,
+   "result": "TP",
+   "r": 0.331,
+   "pnl": 33.1442,
+   "partial": false,
+   "closeTime": 1796425320000
   }
  ],
- "updatedAt": 1796425249847,
+ "updatedAt": 1796426134713,
  "src": "r50-4h"
 }
