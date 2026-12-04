@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796370363073,
+ "updatedAt": 1796371267818,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6005,10 +6005,10 @@
      "qty": 1160,
      "price": 5.187,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796333266197
+     "status": "Filled",
+     "cumExecQty": 1160,
+     "avgPrice": 5.187,
+     "updatedAt": 1796370629783
     },
     "T3": {
      "link": "bd-5c8575c117b249d6-T3",
@@ -6027,6 +6027,11 @@
      "price": 5.484,
      "at": 1796334169997,
      "why": "erken hedef doldu → stop girişe"
+    },
+    {
+     "price": 5.419,
+     "at": 1796371267818,
+     "why": "TP1 (ara kademe) doldu → stop erken hedefe"
     }
    ],
    "deviations": [
@@ -6089,7 +6094,7 @@
     "paperAt": 1796328000000,
     "minutes": -84
    },
-   "stopLevel": 5.484
+   "stopLevel": 5.419
   },
   "LTC|4H|short|36|1796346934541": {
    "id": "LTC|4H|short|36|1796346934541",
@@ -8451,6 +8456,14 @@
    "symbol": "LTCUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1796371267818,
+   "id": "ETC|4H|short|38|1796313667562",
+   "symbol": "ETCUSDT",
+   "ev": "stop",
+   "price": 5.419,
+   "why": "TP1 (ara kademe) doldu → stop erken hedefe"
   }
  ],
  "lastError": null
