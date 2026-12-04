@@ -29,7 +29,8 @@
   "BTC|1796278592000": 1796279445595,
   "FIL|1796283990000": 1796284849958,
   "ALGO|1796378517000": 1796379330255,
-  "AVAX|1796424402000": 1796425249847
+  "AVAX|1796424402000": 1796425249847,
+  "SUI|1796427106000": 1796427927779
  },
  "items": [
   {
@@ -117,9 +118,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08354,
+   "lastPrice": 0.08511,
    "status": "open",
-   "unrealizedR": 0.588,
+   "unrealizedR": 0.532,
    "breakeven": false,
    "partialDone": false
   },
@@ -161,9 +162,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.109,
+   "lastPrice": 5.163,
    "status": "open",
-   "unrealizedR": 0.682,
+   "unrealizedR": 0.648,
    "breakeven": false,
    "partialDone": false
   },
@@ -287,8 +288,24 @@
    "pnl": 33.1442,
    "partial": false,
    "closeTime": 1796425320000
+  },
+  {
+   "id": "SUI|1796427106000",
+   "coin": "SUI",
+   "symbol": "SUI/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 0.5516,
+   "stop": 0.7041404,
+   "tp": 0.5351016000000001,
+   "openTime": 1796427106000,
+   "seenAt": 1796427927779,
+   "lastPrice": 0.5516,
+   "status": "open"
   }
  ],
- "updatedAt": 1796427037971,
+ "updatedAt": 1796427927779,
  "src": "r50-4h"
 }
