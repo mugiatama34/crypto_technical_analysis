@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796364935100,
+ "updatedAt": 1796365840136,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6114,10 +6114,10 @@
      "qty": 966.3,
      "price": 40.8,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796347740165,
+     "updatedAt": 1796364936670,
      "cancelAt": 1796364935100
     }
    },
@@ -6130,7 +6130,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 40.8,
@@ -6147,7 +6147,9 @@
    "riskTarget": 927.66,
    "leverage": 20,
    "lastAtCreate": 40.32,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1796365840136
   },
   "DASH|4H|short|27|1796356849910": {
    "id": "DASH|4H|short|27|1796356849910",
@@ -8440,6 +8442,13 @@
    "at": 1796362218518,
    "id": "DASH|4H|short|27|1796356849910",
    "symbol": "DASHUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
+  },
+  {
+   "at": 1796365840136,
+   "id": "LTC|4H|short|36|1796346934541",
+   "symbol": "LTCUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
   }
