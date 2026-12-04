@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796404744154,
+ "updatedAt": 1796405649294,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -5969,12 +5969,12 @@
    "sentAt": 1796313667562,
    "createdAt": 1796314265866,
    "paper": {
-    "status": "early",
+    "status": "done",
     "entry": 5.484,
     "filledAt": 1796328000000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1796405453175,
+    "R": 1.1283634943038603
    },
    "orders": {
     "E": {
@@ -6016,10 +6016,10 @@
      "qty": 1160,
      "price": 5.018,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796333266381
+     "status": "Filled",
+     "cumExecQty": 1160,
+     "avgPrice": 5.018,
+     "updatedAt": 1796405442382
     }
    },
    "stops": [
@@ -6048,7 +6048,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": -1,
     "entry": 5.484,
@@ -6094,7 +6094,21 @@
     "paperAt": 1796328000000,
     "minutes": -84
    },
-   "stopLevel": 5.419
+   "stopLevel": 5.419,
+   "closed": {
+    "at": 1796405649294,
+    "pnl": 1026.4144,
+    "pnlSrc": "closed-pnl",
+    "R": 1.112,
+    "exitBy": "TP2",
+    "legs": [
+     "T1",
+     "T2",
+     "T3"
+    ],
+    "paperStatus": "done"
+   },
+   "paperDone": true
   },
   "LTC|4H|short|36|1796346934541": {
    "id": "LTC|4H|short|36|1796346934541",
@@ -8500,6 +8514,14 @@
    "symbol": "ADAUSDT",
    "ev": "atlandı",
    "why": "Bybit fiyatı 0.1405 girişin (0.1386) ötesinde: limit anında dolardı"
+  },
+  {
+   "at": 1796405649294,
+   "id": "ETC|4H|short|38|1796313667562",
+   "symbol": "ETCUSDT",
+   "ev": "kapanış",
+   "R": 1.112,
+   "exitBy": "TP2"
   }
  ],
  "lastError": null
