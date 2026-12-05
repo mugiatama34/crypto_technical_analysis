@@ -33,7 +33,8 @@
   "SUI|1796427106000": 1796427927779,
   "ETH|1796427991000": 1796428851931,
   "ACT|1796436119000": 1796436933691,
-  "PIEVERSE|1796452308000": 1796453127854
+  "PIEVERSE|1796452308000": 1796453127854,
+  "OKB|1796463113000": 1796463927646
  },
  "items": [
   {
@@ -121,9 +122,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08755,
+   "lastPrice": 0.08742,
    "status": "open",
-   "unrealizedR": 0.445,
+   "unrealizedR": 0.449,
    "breakeven": false,
    "partialDone": false
   },
@@ -165,9 +166,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 4.845,
+   "lastPrice": 4.829,
    "status": "open",
-   "unrealizedR": 0.851,
+   "unrealizedR": 0.861,
    "breakeven": false,
    "partialDone": false
   },
@@ -330,9 +331,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1402,
+   "lastPrice": 1391.4,
    "status": "open",
-   "unrealizedR": 0.073,
+   "unrealizedR": 0.101,
    "breakeven": false,
    "partialDone": false
   },
@@ -349,13 +350,29 @@
    "tp": 0.0022485639999999998,
    "openTime": 1796436119000,
    "seenAt": 1796436933691,
-   "lastPrice": 0.008998,
+   "lastPrice": 0.00902,
    "status": "open",
-   "unrealizedR": -0.472,
+   "unrealizedR": -0.483,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "OKB|1796463113000",
+   "coin": "OKB",
+   "symbol": "OKB/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 71.63,
+   "stop": 82.31371999999999,
+   "tp": 43.39372,
+   "openTime": 1796463113000,
+   "seenAt": 1796463927646,
+   "lastPrice": 71.63,
+   "status": "open"
   }
  ],
- "updatedAt": 1796463037780,
+ "updatedAt": 1796463927646,
  "src": "r50-4h"
 }
