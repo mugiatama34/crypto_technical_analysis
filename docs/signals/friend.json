@@ -119,9 +119,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08303,
+   "lastPrice": 0.08256,
    "status": "open",
-   "unrealizedR": 0.606,
+   "unrealizedR": 0.623,
    "breakeven": false,
    "partialDone": false
   },
@@ -163,9 +163,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 4.908,
+   "lastPrice": 4.852,
    "status": "open",
-   "unrealizedR": 0.81,
+   "unrealizedR": 0.846,
    "breakeven": false,
    "partialDone": false
   },
@@ -304,10 +304,16 @@
    "openTime": 1796427106000,
    "seenAt": 1796427927779,
    "lastPrice": 0.5432,
-   "status": "open",
+   "status": "closed",
    "unrealizedR": 0.055,
    "breakeven": false,
-   "partialDone": false
+   "partialDone": false,
+   "exit": 0.5351016000000001,
+   "result": "TP",
+   "r": 0.108,
+   "pnl": 10.8158,
+   "partial": false,
+   "closeTime": 1796435200000
   },
   {
    "id": "ETH|1796427991000",
@@ -322,13 +328,13 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1377.83,
+   "lastPrice": 1371.24,
    "status": "open",
-   "unrealizedR": 0.138,
+   "unrealizedR": 0.155,
    "breakeven": false,
    "partialDone": false
   }
  ],
- "updatedAt": 1796435128045,
+ "updatedAt": 1796436045454,
  "src": "r50-4h"
 }
