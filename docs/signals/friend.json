@@ -34,7 +34,8 @@
   "ETH|1796427991000": 1796428851931,
   "ACT|1796436119000": 1796436933691,
   "PIEVERSE|1796452308000": 1796453127854,
-  "OKB|1796463113000": 1796463927646
+  "OKB|1796463113000": 1796463927646,
+  "VVV|1796469397000": 1796470238177
  },
  "items": [
   {
@@ -122,9 +123,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08687,
+   "lastPrice": 0.08639,
    "status": "open",
-   "unrealizedR": 0.469,
+   "unrealizedR": 0.486,
    "breakeven": false,
    "partialDone": false
   },
@@ -166,9 +167,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 4.762,
+   "lastPrice": 4.769,
    "status": "open",
-   "unrealizedR": 0.904,
+   "unrealizedR": 0.899,
    "breakeven": false,
    "partialDone": false
   },
@@ -331,9 +332,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1397.56,
+   "lastPrice": 1400.72,
    "status": "open",
-   "unrealizedR": 0.085,
+   "unrealizedR": 0.077,
    "breakeven": false,
    "partialDone": false
   },
@@ -350,9 +351,9 @@
    "tp": 0.0022485639999999998,
    "openTime": 1796436119000,
    "seenAt": 1796436933691,
-   "lastPrice": 0.00894,
+   "lastPrice": 0.009072,
    "status": "open",
-   "unrealizedR": -0.443,
+   "unrealizedR": -0.509,
    "breakeven": false,
    "partialDone": false
   },
@@ -369,13 +370,29 @@
    "tp": 43.39372,
    "openTime": 1796463113000,
    "seenAt": 1796463927646,
-   "lastPrice": 70.46,
+   "lastPrice": 70.75,
    "status": "open",
-   "unrealizedR": 0.11,
+   "unrealizedR": 0.082,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "VVV|1796469397000",
+   "coin": "VVV",
+   "symbol": "VVV/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 22.915,
+   "stop": 29.785244,
+   "tp": 14.501244,
+   "openTime": 1796469397000,
+   "seenAt": 1796470238177,
+   "lastPrice": 22.915,
+   "status": "open"
   }
  ],
- "updatedAt": 1796469330023,
+ "updatedAt": 1796470238177,
  "src": "r50-4h"
 }
