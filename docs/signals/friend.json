@@ -30,7 +30,8 @@
   "FIL|1796283990000": 1796284849958,
   "ALGO|1796378517000": 1796379330255,
   "AVAX|1796424402000": 1796425249847,
-  "SUI|1796427106000": 1796427927779
+  "SUI|1796427106000": 1796427927779,
+  "ETH|1796427991000": 1796428851931
  },
  "items": [
   {
@@ -118,9 +119,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08511,
+   "lastPrice": 0.08527,
    "status": "open",
-   "unrealizedR": 0.532,
+   "unrealizedR": 0.526,
    "breakeven": false,
    "partialDone": false
   },
@@ -162,9 +163,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.163,
+   "lastPrice": 5.168,
    "status": "open",
-   "unrealizedR": 0.648,
+   "unrealizedR": 0.645,
    "breakeven": false,
    "partialDone": false
   },
@@ -302,10 +303,29 @@
    "tp": 0.5351016000000001,
    "openTime": 1796427106000,
    "seenAt": 1796427927779,
-   "lastPrice": 0.5516,
+   "lastPrice": 0.5566,
+   "status": "open",
+   "unrealizedR": -0.033,
+   "breakeven": false,
+   "partialDone": false
+  },
+  {
+   "id": "ETH|1796427991000",
+   "coin": "ETH",
+   "symbol": "ETH/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 1429.49,
+   "stop": 1804.8301800000002,
+   "tp": 1197.82872,
+   "openTime": 1796427991000,
+   "seenAt": 1796428851931,
+   "lastPrice": 1429.49,
    "status": "open"
   }
  ],
- "updatedAt": 1796427927779,
+ "updatedAt": 1796428851931,
  "src": "r50-4h"
 }
