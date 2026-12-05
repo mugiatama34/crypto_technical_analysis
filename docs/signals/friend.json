@@ -32,7 +32,8 @@
   "AVAX|1796424402000": 1796425249847,
   "SUI|1796427106000": 1796427927779,
   "ETH|1796427991000": 1796428851931,
-  "ACT|1796436119000": 1796436933691
+  "ACT|1796436119000": 1796436933691,
+  "PIEVERSE|1796452308000": 1796453127854
  },
  "items": [
   {
@@ -120,9 +121,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08953,
+   "lastPrice": 0.08892,
    "status": "open",
-   "unrealizedR": 0.374,
+   "unrealizedR": 0.396,
    "breakeven": false,
    "partialDone": false
   },
@@ -164,9 +165,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.039,
+   "lastPrice": 5.006,
    "status": "open",
-   "unrealizedR": 0.727,
+   "unrealizedR": 0.748,
    "breakeven": false,
    "partialDone": false
   },
@@ -329,9 +330,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1409.39,
+   "lastPrice": 1405.91,
    "status": "open",
-   "unrealizedR": 0.054,
+   "unrealizedR": 0.063,
    "breakeven": false,
    "partialDone": false
   },
@@ -348,13 +349,13 @@
    "tp": 0.0022485639999999998,
    "openTime": 1796436119000,
    "seenAt": 1796436933691,
-   "lastPrice": 0.009347,
+   "lastPrice": 0.009357,
    "status": "open",
-   "unrealizedR": -0.647,
+   "unrealizedR": -0.652,
    "breakeven": false,
    "partialDone": false
   }
  ],
- "updatedAt": 1796452239289,
+ "updatedAt": 1796453127854,
  "src": "r50-4h"
 }
