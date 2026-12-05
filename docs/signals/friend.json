@@ -31,7 +31,8 @@
   "ALGO|1796378517000": 1796379330255,
   "AVAX|1796424402000": 1796425249847,
   "SUI|1796427106000": 1796427927779,
-  "ETH|1796427991000": 1796428851931
+  "ETH|1796427991000": 1796428851931,
+  "ACT|1796436119000": 1796436933691
  },
  "items": [
   {
@@ -119,9 +120,9 @@
    "tp": 0.050369999999999984,
    "openTime": 1795488808000,
    "seenAt": 1795489253323,
-   "lastPrice": 0.08256,
+   "lastPrice": 0.08163,
    "status": "open",
-   "unrealizedR": 0.623,
+   "unrealizedR": 0.657,
    "breakeven": false,
    "partialDone": false
   },
@@ -163,9 +164,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 4.852,
+   "lastPrice": 4.832,
    "status": "open",
-   "unrealizedR": 0.846,
+   "unrealizedR": 0.859,
    "breakeven": false,
    "partialDone": false
   },
@@ -328,13 +329,29 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1371.24,
+   "lastPrice": 1363.21,
    "status": "open",
-   "unrealizedR": 0.155,
+   "unrealizedR": 0.177,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "ACT|1796436119000",
+   "coin": "ACT",
+   "symbol": "ACT/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 0.008055,
+   "stop": 0.010052564,
+   "tp": 0.0022485639999999998,
+   "openTime": 1796436119000,
+   "seenAt": 1796436933691,
+   "lastPrice": 0.008055,
+   "status": "open"
   }
  ],
- "updatedAt": 1796436045454,
+ "updatedAt": 1796436933691,
  "src": "r50-4h"
 }
