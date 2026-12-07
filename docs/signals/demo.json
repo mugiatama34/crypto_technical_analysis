@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796663712707,
+ "updatedAt": 1796664617162,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6363,6 +6363,58 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1796647729698
+  },
+  "SOL|4H|short|26|1796663731226": {
+   "id": "SOL|4H|short|26|1796663731226",
+   "coin": "SOL",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796663731226,
+   "createdAt": 1796664617162,
+   "paper": {
+    "status": "waiting",
+    "entry": 61.6749,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-ccf0a24004653c38-E",
+     "at": 1796664617162,
+     "qty": 366.1,
+     "price": 61.67,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "SOLUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.010",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 61.67,
+    "stop": 64.22,
+    "tp1": 57.87,
+    "tp2": 50.3,
+    "early": 60.94,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 366.1,
+   "riskUsd": 933.555,
+   "riskTarget": 933.63,
+   "leverage": 16,
+   "lastAtCreate": 60.07
   }
  },
  "insts": {
@@ -6451,7 +6503,7 @@
    }
   },
   "SOL": {
-   "at": 1794945937190,
+   "at": 1796664617162,
    "inst": {
     "coin": "SOL",
     "symbol": "SOLUSDT",
@@ -8675,6 +8727,16 @@
    "symbol": "MONUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1796664617162,
+   "id": "SOL|4H|short|26|1796663731226",
+   "symbol": "SOLUSDT",
+   "ev": "emir",
+   "qty": 366.1,
+   "entry": 61.67,
+   "stop": 64.22,
+   "lev": 16
   }
  ],
  "lastError": null
