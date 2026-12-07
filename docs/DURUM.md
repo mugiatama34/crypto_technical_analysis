@@ -487,3 +487,8 @@ kısa bir giriş eklenir. Eski girişler silinmez.
   **eğ n 161 +0,003R (PF 1,01) / doğr n 190 −0,017R (PF 0,94), hedge'li −0,023 / −0,092R → kenar yok** (önceki "canlıya eşit" A: −0,034 / −0,060R). A ↔ C farkı iki
   değişikliği birden içerir (bıçak + sınır), ayrıştırılmadı; tek tarama, karar dayanağı değil. Testler 651 / 648 geçti (1 bilinen `levels`, 2 todo).
 - Bekleyen: sonraki denetim (01.12 06:00 UTC) yeni satırı kullanmalı, uyarı kalkmalı → "devam edelim"de `review.json` `latest.findings` bak. Demo env'e `TELEGRAM_*` (kullanıcı).
+
+## 07.12.2026 (yerel) — arkadaşın botu, Top50 4H ikinci bakış
+- Ham veri (`data/r50-4h`, `r50u-4h` account_state.json) OKX 15m mumlarıyla doğrulandı: 118 giriş/çıkış gerçek. Kazanç BTC −%28 düşüşünden:
+  hedge'li R r50-4h +13,1 (short ≈ 0, long +12,8 / n 13), limitsiz −18,3. Komisyon modellenmiyor ama stop geniş (%13–15) → etkisi ≈ 0;
+  "+ komisyon" görünen alan fonlama. Sayfa bakiyesi kısmi kâr ayağını eksik yazıyor. Ayrıntı `bulgular.md` 07.12. Kod değişmedi.

@@ -91,3 +91,11 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
   **S2 (birincil) sonuçsuz:** dolumu killzone'da olan n 52 / 82 < 100; fark (diğer − killzone) eğ +0,110 / doğr −0,165R (yön değiştiriyor), %95 aralık [−0,22; +0,11] → işaret yok.
   Bilgi: Londra dolumları +0,14R (n 63), NY dolumları −0,15R (n 71); seçilmez. Başka pencere / saat denenmez; ABD veri saati (08:30 NY) takvimi ölçülmedi.
 
+
+## 07.12.2026 — arkadaşın botu, Top50 4H (ikinci bakış)
+- **klonnist/Hasanwavebot `r50-4h` (17.11–06.12, n 35) ve `r50u-4h` limitsiz (26.11–06.12, n 83).** Sayılar gerçek: 118 giriş ve çıkışın
+  hepsi OKX 15m mumunun içinde; 1R'ye ilk dokunuş SL'den önce 21/27 ve 66/79. Toplam +24,0R / +80,8R, ama aynı dönemde BTC 63,7 k → 46,0 k
+  (−%28). **BTC'ye göre hedge'li R:** r50-4h +13,1R (short +0,2 / 22, long +12,8 / 13), limitsiz −18,3R (short −21,2 / 75). Limitsizde
+  kazancın %65'i 3 günde (24/26/27.11). Stoplar geniş (medyan %13–15) → komisyon + kayma ≈ 0,01R/işlem, sonucu değiştirmez; sayfa komisyonu
+  modellemiyor, "+" görünen alan fonlama (net alınan ≈ 3–5 $). Sayfadaki bakiye kısmi kâr ayağını eksik yazıyor (Σpnl − bakiye = kısmi sayısı × 75 $).
+  Karar: **short tarafı kenar değil (BTC yönü)**; long n 13 → sonuçsuz. Yeni ölçüm yok.
