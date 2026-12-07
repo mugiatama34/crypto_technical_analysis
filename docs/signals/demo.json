@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796677284302,
+ "updatedAt": 1796678189122,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6454,10 +6454,10 @@
      "qty": 7.05,
      "price": 1449.97,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796668238790
+     "status": "Filled",
+     "cumExecQty": 7.05,
+     "avgPrice": 1449.97,
+     "updatedAt": 1796677915174
     },
     "T2": {
      "link": "bd-64a41883774fa922-T2",
@@ -6482,7 +6482,13 @@
      "updatedAt": 1796668239256
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 1467.58,
+     "at": 1796678189122,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -6542,7 +6548,8 @@
     "exchangeAt": 1796667391094,
     "paperAt": 1796667300000,
     "minutes": -2
-   }
+   },
+   "stopLevel": 1467.58
   },
   "ADA|4H|short|28|1796667331250": {
    "id": "ADA|4H|short|28|1796667331250",
@@ -8920,6 +8927,14 @@
    "symbol": "ADAUSDT",
    "ev": "atlandı",
    "why": "Bybit fiyatı 0.1306 girişin (0.1304) ötesinde: limit anında dolardı"
+  },
+  {
+   "at": 1796678189122,
+   "id": "ETH|4H|short|26|1796665536342",
+   "symbol": "ETHUSDT",
+   "ev": "stop",
+   "price": 1467.58,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
