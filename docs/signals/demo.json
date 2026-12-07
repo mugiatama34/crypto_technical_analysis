@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796665522298,
+ "updatedAt": 1796666426714,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6419,6 +6419,58 @@
    "riskTarget": 933.63,
    "leverage": 16,
    "lastAtCreate": 60.07
+  },
+  "ETH|4H|short|26|1796665536342": {
+   "id": "ETH|4H|short|26|1796665536342",
+   "coin": "ETH",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796665536342,
+   "createdAt": 1796666426714,
+   "paper": {
+    "status": "waiting",
+    "entry": 1467.58,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-64a41883774fa922-E",
+     "at": 1796666426714,
+     "qty": 14.1,
+     "price": 1467.58,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ETHUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.01",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 1467.58,
+    "stop": 1533.76,
+    "tp1": 1368.32,
+    "tp2": 1266.71,
+    "early": 1449.97,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 14.1,
+   "riskUsd": 933.138,
+   "riskTarget": 933.63,
+   "leverage": 14,
+   "lastAtCreate": 1449.7
   }
  },
  "insts": {
@@ -6535,7 +6587,7 @@
    }
   },
   "ETH": {
-   "at": 1794976757651,
+   "at": 1796666426714,
    "inst": {
     "coin": "ETH",
     "symbol": "ETHUSDT",
@@ -8741,6 +8793,16 @@
    "entry": 61.67,
    "stop": 64.22,
    "lev": 16
+  },
+  {
+   "at": 1796666426714,
+   "id": "ETH|4H|short|26|1796665536342",
+   "symbol": "ETHUSDT",
+   "ev": "emir",
+   "qty": 14.1,
+   "entry": 1467.58,
+   "stop": 1533.76,
+   "lev": 14
   }
  ],
  "lastError": null
