@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796667332219,
+ "updatedAt": 1796668236862,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6443,14 +6443,41 @@
      "qty": 14.1,
      "price": 1467.58,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796666428609
+     "status": "Filled",
+     "cumExecQty": 14.1,
+     "avgPrice": 1467.58,
+     "updatedAt": 1796667391094
+    },
+    "T1": {
+     "link": "bd-64a41883774fa922-T1",
+     "at": 1796668236862,
+     "qty": 7.05,
+     "price": 1449.97,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-64a41883774fa922-T2",
+     "at": 1796668236862,
+     "qty": 3.52,
+     "price": 1368.32,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-64a41883774fa922-T3",
+     "at": 1796668236862,
+     "qty": 3.53,
+     "price": 1266.71,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796668236862,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "ETHUSDT",
    "mult": 1,
    "inst": {
@@ -6458,7 +6485,7 @@
     "qtyStep": "0.01",
     "minQty": 0.01
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 1467.58,
@@ -6474,7 +6501,60 @@
    "riskUsd": 933.138,
    "riskTarget": 933.63,
    "leverage": 14,
-   "lastAtCreate": 1449.7
+   "lastAtCreate": 1449.7,
+   "fill": {
+    "price": 1467.58,
+    "qty": 14.1,
+    "at": 1796667391094,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 1449.97,
+     "qty": 7.05
+    },
+    {
+     "tag": "T2",
+     "price": 1368.32,
+     "qty": 3.52
+    },
+    {
+     "tag": "T3",
+     "price": 1266.71,
+     "qty": 3.53
+    }
+   ],
+   "legFails": {}
+  },
+  "ADA|4H|short|28|1796667331250": {
+   "id": "ADA|4H|short|28|1796667331250",
+   "coin": "ADA",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796667331250,
+   "createdAt": 1796668236862,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.130429,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ADAUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "reason": "Bybit fiyatı 0.1306 girişin (0.1304) ötesinde: limit anında dolardı"
   }
  },
  "insts": {
@@ -6633,7 +6713,7 @@
    }
   },
   "ADA": {
-   "at": 1796387559241,
+   "at": 1796668236862,
    "inst": {
     "coin": "ADA",
     "symbol": "ADAUSDT",
@@ -8807,6 +8887,22 @@
    "entry": 1467.58,
    "stop": 1533.76,
    "lev": 14
+  },
+  {
+   "at": 1796668236862,
+   "id": "ETH|4H|short|26|1796665536342",
+   "symbol": "ETHUSDT",
+   "ev": "dolum",
+   "price": 1467.58,
+   "qty": 14.1,
+   "paper": "waiting"
+  },
+  {
+   "at": 1796668236862,
+   "id": "ADA|4H|short|28|1796667331250",
+   "symbol": "ADAUSDT",
+   "ev": "atlandı",
+   "why": "Bybit fiyatı 0.1306 girişin (0.1304) ötesinde: limit anında dolardı"
   }
  ],
  "lastError": null
