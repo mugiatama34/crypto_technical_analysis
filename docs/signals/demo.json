@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796646824423,
+ "updatedAt": 1796647729698,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6327,10 +6327,10 @@
      "qty": 2456921,
      "price": 0.00771,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796602508787,
+     "updatedAt": 1796646826122,
      "cancelAt": 1796646824423
     }
    },
@@ -6343,7 +6343,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 0.00771,
@@ -6360,7 +6360,9 @@
    "riskTarget": 933.63,
    "leverage": 13,
    "lastAtCreate": 0.00744,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1796647729698
   }
  },
  "insts": {
@@ -8666,6 +8668,13 @@
    "entry": 0.00771,
    "stop": 0.00809,
    "lev": 13
+  },
+  {
+   "at": 1796647729698,
+   "id": "MON|4H|short|16|1796601649095",
+   "symbol": "MONUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
