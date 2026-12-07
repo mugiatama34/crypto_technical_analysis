@@ -26,6 +26,7 @@
 //   AGENT_RESET=<etiket> (ör. 2026-11-13): etiket değişince ajan hesapları arşivlenir (docs/agent/archive/<etiket>/) ve 300 $'a sıfırlanır; dersler/parametreler korunur
 //   AGENT_EXIT=1: ajanlar çıkışı kendisi seçer (erken hedef %/pay, TP1 payı, TP1 sonrası stop, iz süren stop, kısmi kapatma); botun EARLY_TP'si onlara uygulanmaz
 //   AGENT_SOURCE=all|measured|signals (measured: yalnız ölçülmüş kural adayları; signals: Telegram'ın canlı kurallarından geçen planlar, long + short, + ölçülmüş adaylar)
+//   HW_ALERT=1 HW_ALERT_TOP=50 HW_ALERT_MAX=8: arkadaşın EW botunun (Hasanwavebot) 4H girişleri için GİRİŞTEN ÖNCE uyarı (bot/hwalert.js; yalnız bildirim, kayıt docs/signals/hasanwave.json)
 //   BYBIT_DEMO=1 BYBIT_DEMO_KEY/SECRET BYBIT_DEMO_RISK=10: 4H planlarını Bybit DEMO hesabına emir olarak yansıt (docs/signals/demo.json)
 //   AGENT=1  AGENT_MODEL=claude-opus-5-5  AGENT_EVERY_MIN=15  AGENT_MIN_SCORE=60  AGENT_STATE_FILE=bot/agent-state.json
 import fs from 'node:fs';
@@ -47,6 +48,8 @@ import { applyRescore } from '../src/ui/signals-lib.js';
 import { signalChartSvg, setupDrawOf, stopContext, resultOf, renderPng, scenarioOf, panelOf } from './chart.js';
 import { fibAlerts, fibDigest } from './fibalert.js';
 import { FRIEND_SOURCES, FRIEND_SOURCE_DEFAULT, syncFriend, syncFriendLegacy, formatFriendOpen, formatFriendClose } from './friend.js';
+import { scanHasanWave, HW_LIMIT, HW_HTF_LIMIT } from '../src/scan/hasanwave.js';
+import { syncHw } from './hwalert.js';
 import { setBybitOverrides } from '../src/data/bybit-symbols.js';
 setBybitOverrides(process.env.BYBIT_MULT || ''); // Bybit çarpanlı sözleşme düzeltmeleri (JSON)
 import { featuresOf, modelProb } from '../backtest/features.js';
@@ -90,6 +93,10 @@ const CFG = {
   friendWave: env('FRIEND_WAVE', '0') === '1',
   // Aktarım kaynağı (bot/friend.js FRIEND_SOURCES anahtarı); boş / bilinmeyen → varsayılan
   friendSource: Object.hasOwn(FRIEND_SOURCES, env('FRIEND_SOURCE', '')) ? env('FRIEND_SOURCE', '') : FRIEND_SOURCE_DEFAULT,
+  // HW ön kurulum uyarısı (src/scan/hasanwave.js + bot/hwalert.js). Varsayılan kapalı: kapalıyken hiçbir davranış değişmez.
+  hwAlert: env('HW_ALERT', '0') === '1',
+  hwAlertTop: +env('HW_ALERT_TOP', 50), // hacme göre ilk N coin (arkadaşın r50 evreni)
+  hwAlertMax: +env('HW_ALERT_MAX', 8), // tur başına en fazla mesaj
   fibAlert: env('FIB_ALERT', '0') === '1',
   fibAlertTfs: env('FIB_ALERT_TFS', '15m,1H,4H').split(',').map((s) => s.trim()).filter(Boolean),
   fibAlertMax: +env('FIB_ALERT_MAX', 6),
@@ -314,6 +321,33 @@ async function main() {
       log(`Arkadaş sistemi [${CFG.friendSource}]: ${opened.length} yeni short, ${closed.length} kapanış, izlenen ${next.items.filter((x) => x.status === 'open').length}${prev ? '' : ' (ilk çalıştırma: mevcut pozisyonlar bildirilmedi)'}`);
       if (CFG.dry) log('DRY: friend.json yazılmadı'); else { fs.mkdirSync(path.dirname(ff), { recursive: true }); fs.writeFileSync(ff, JSON.stringify(next, null, 1)); }
     } catch (err) { log(`Arkadaş sistemi hatası: ${err.message}`); }
+  }
+
+  // 0c) HW ön kurulum uyarısı: arkadaşın EW botunun 4H girişleri, girişten ÖNCE (yalnız bildirim; kayıt docs/signals/hasanwave.json)
+  if (CFG.hwAlert) {
+    try {
+      const hf = path.join(path.dirname(CFG.historyFile), 'hasanwave.json');
+      let prev = null; try { prev = JSON.parse(fs.readFileSync(hf, 'utf8')); } catch { /* ilk çalıştırma */ }
+      const getC = async (coin, tf, n) => { const x = provider ? await provider.candles(instIdOf(coin), tf, n) : await getCandles(instIdOf(coin), TIMEFRAMES[tf], n); return (x.live ? [...x.candles, x.live] : x.candles).slice(-n); };
+      const results = []; let fetched = 0;
+      for (const c of (res.coins || []).slice(0, CFG.hwAlertTop)) {
+        try {
+          const row = byKey.get(`${c.coin}|4H`);
+          // Arkadaşın botu gibi son 300 mum (oluşan dahil); tarama satırı yoksa kendimiz çekeriz
+          const cs = row && !row.error && row.candles?.length ? (row.live ? [...row.candles, row.live] : row.candles).slice(-HW_LIMIT) : (fetched++, await getC(c.coin, '4H', HW_LIMIT));
+          if (cs.length < 30) continue;
+          const loose = scanHasanWave(c.coin, cs, null, { htfTrend: null });
+          if (!loose.pre.length && !loose.setups.length) continue;
+          fetched++;
+          results.push(scanHasanWave(c.coin, cs, await getC(c.coin, '1D', HW_HTF_LIMIT))); // üst TF: 1D, oluşan mum dahil son 60
+        } catch (err) { log(`HW ${c.coin}: ${err.message}`); }
+      }
+      const { next, messages, firstRun, skipped } = syncHw(prev, results, { now, max: CFG.hwAlertMax });
+      for (const m of messages) await notifySignal(m.text, state);
+      const cnt = (t) => messages.filter((m) => m.type === t).length;
+      log(`HW uyarısı (ilk ${CFG.hwAlertTop} coin, ${fetched} ek istek): ${results.reduce((a, r) => a + r.pre.length, 0)} ön kurulum, ${results.reduce((a, r) => a + r.setups.length, 0)} tetiklenmiş; mesaj hazır ${cnt('ready')} / güncel ${cnt('update')} / tetik ${cnt('trigger')}${skipped ? `, sınır yüzünden ${skipped} ertelendi` : ''}${firstRun ? ' (ilk çalıştırma: bildirim yok)' : ''}`);
+      if (CFG.dry) log('DRY: hasanwave.json yazılmadı'); else { fs.mkdirSync(path.dirname(hf), { recursive: true }); fs.writeFileSync(hf, JSON.stringify(next, null, 1)); }
+    } catch (err) { log(`HW uyarısı hatası: ${err.message}`); }
   }
 
   // 1) Açık planları güncelle. Durumda olmayan açık geçmiş kayıtları (önbellek kaybı) sessizce yeniden takibe alınır.

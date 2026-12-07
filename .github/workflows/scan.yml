@@ -100,6 +100,9 @@ jobs:
           MAX_OPEN_SAME: ${{ vars.MAX_OPEN_SAME }}
           FRIEND_WAVE: ${{ vars.FRIEND_WAVE }}
           FRIEND_SOURCE: ${{ vars.FRIEND_SOURCE }}
+          HW_ALERT: ${{ vars.HW_ALERT }}
+          HW_ALERT_TOP: ${{ vars.HW_ALERT_TOP }}
+          HW_ALERT_MAX: ${{ vars.HW_ALERT_MAX }}
           TIME_STOP: ${{ vars.TIME_STOP }}
           EARLY_TP: ${{ vars.EARLY_TP }}
           HTF_TREND: ${{ vars.HTF_TREND }}
@@ -139,6 +142,7 @@ jobs:
           git add docs/agent/archive 2>/dev/null || true
           git add docs/signals/demo.json 2>/dev/null || true # Bybit demo kaydı (BYBIT_DEMO=1 iken oluşur; ayrı satır: dosya yoksa diğerleri etkilenmez)
           git add docs/signals/friend.json 2>/dev/null || true # arkadaş sistemi aktarım kaydı (FRIEND_WAVE=1 iken oluşur)
+          git add docs/signals/hasanwave.json 2>/dev/null || true # HW ön kurulum uyarı kaydı (HW_ALERT=1 iken oluşur)
           git diff --cached --quiet && exit 0
           git commit -q -m "bot: ajan/sinyal geçmişi güncellemesi (run ${{ github.run_id }})"
           # 3 deneme; hepsi başarısızsa adım KIRMIZI biter (eskiden sleep'in 0 koduyla sessizce başarılı sayılıyordu)

@@ -492,3 +492,9 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Ham veri (`data/r50-4h`, `r50u-4h` account_state.json) OKX 15m mumlarıyla doğrulandı: 118 giriş/çıkış gerçek. Kazanç BTC −%28 düşüşünden:
   hedge'li R r50-4h +13,1 (short ≈ 0, long +12,8 / n 13), limitsiz −18,3. Komisyon modellenmiyor ama stop geniş (%13–15) → etkisi ≈ 0;
   "+ komisyon" görünen alan fonlama. Sayfa bakiyesi kısmi kâr ayağını eksik yazıyor. Ayrıntı `bulgular.md` 07.12. Kod değişmedi.
+- **HW ön kurulum uyarısı (aynı gün, kullanıcı isteği):** arkadaşın 4H giriş mantığı birebir JS'e taşındı (`src/scan/hasanwave.js`: ATR% ölçekli
+  zigzag, dalga 0-1-2 geri çekilme 0,5–0,886, dalga-1 iç yapı, 1D SMA50 yön süzgeci, stop p2 ± 0,382·W1, TP 1,272/1,618/2,0·W1; 4 dev
+  taranır) + `bot/hwalert.js` ("⏳ hazır" tetik seviyesiyle / "🔄 güncellendi" / "▶ tetiklendi"). Bayrak `HW_ALERT` (varsayılan 0) —
+  **kullanıcı Variables'ta açar**. Doğrulama: arkadaşın 15 açık işleminin 15'inde yön + TP + stop birebir. Sınır: arkadaşın öğrenen ajanı dev'i
+  rastgele seçtiği için 15 işlemin 10'unda kurulum girişten ≥ 15 dk önce zaten tetiklenmişti (gerçek "hazır" ön uyarısı 5'inde). Bilgi amaçlı;
+  bu aile ölçülmedi (yalnız canlı kayıt, BTC düşüşü). Testler 662 (660 geçti, 2 todo).
