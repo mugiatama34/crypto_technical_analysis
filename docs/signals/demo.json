@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796750753973,
+ "updatedAt": 1796751659227,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6387,10 +6387,10 @@
      "qty": 366.1,
      "price": 61.67,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796664618396,
+     "updatedAt": 1796750755562,
      "cancelAt": 1796750753973
     }
    },
@@ -6403,7 +6403,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 61.67,
@@ -6420,7 +6420,9 @@
    "riskTarget": 933.63,
    "leverage": 16,
    "lastAtCreate": 60.07,
-   "cancelWhy": "kâğıt expired"
+   "cancelWhy": "kâğıt expired",
+   "reason": "kâğıt expired",
+   "closedAt": 1796751659227
   },
   "ETH|4H|short|26|1796665536342": {
    "id": "ETH|4H|short|26|1796665536342",
@@ -9003,6 +9005,13 @@
    "entry": 4.798,
    "stop": 4.934,
    "lev": 20
+  },
+  {
+   "at": 1796751659227,
+   "id": "SOL|4H|short|26|1796663731226",
+   "symbol": "SOLUSDT",
+   "ev": "iptal",
+   "why": "kâğıt expired"
   }
  ],
  "lastError": null
