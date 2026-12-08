@@ -120,7 +120,7 @@
    "sl": 1.8521764,
    "updates": 0,
    "sentAt": 1796721329943,
-   "lastSeen": 1796746532168,
+   "lastSeen": 1796747441301,
    "silent": false
   },
   "VVV|BUY|1796414400000|1796659200000": {
@@ -164,7 +164,7 @@
    "sl": 0.1331718,
    "updates": 0,
    "sentAt": 1796733040861,
-   "lastSeen": 1796746532168,
+   "lastSeen": 1796747441301,
    "silent": false
   }
  },
@@ -191,7 +191,7 @@
    "coin": "HYPE",
    "direction": "SELL",
    "at": 1796655651223,
-   "lastSeen": 1796746532168,
+   "lastSeen": 1796747441301,
    "entry": 59.229,
    "sl": 68.169326,
    "tps": [
@@ -227,7 +227,7 @@
    "coin": "INJ",
    "direction": "SELL",
    "at": 1796659248142,
-   "lastSeen": 1796746532168,
+   "lastSeen": 1796747441301,
    "entry": 5.326,
    "sl": 6.381122,
    "tps": [
@@ -281,7 +281,7 @@
    "coin": "INJ",
    "direction": "SELL",
    "at": 1796715051249,
-   "lastSeen": 1796746532168,
+   "lastSeen": 1796747441301,
    "entry": 5.134,
    "sl": 5.550338,
    "tps": [
@@ -633,5 +633,5 @@
    "warned": false
   }
  ],
- "updatedAt": 1796746532168
+ "updatedAt": 1796747441301
 }
