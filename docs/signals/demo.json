@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796757093477,
+ "updatedAt": 1796757999303,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6674,10 +6674,10 @@
      "qty": 117235,
      "price": 0.1289,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796753473138
+     "status": "Filled",
+     "cumExecQty": 117235,
+     "avgPrice": 0.1289,
+     "updatedAt": 1796757922345
     },
     "T2": {
      "link": "bd-85c1288f216cdb52-T2",
@@ -6702,7 +6702,13 @@
      "updatedAt": 1796753473528
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.1304,
+     "at": 1796757999303,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -6762,7 +6768,8 @@
     "exchangeAt": 1796753173853,
     "paperAt": 1796752800000,
     "minutes": -6
-   }
+   },
+   "stopLevel": 0.1304
   }
  },
  "insts": {
@@ -9155,6 +9162,14 @@
    "price": 0.1304,
    "qty": 234470,
    "paper": "waiting"
+  },
+  {
+   "at": 1796757999303,
+   "id": "ADA|4H|short|34|1796751932395",
+   "symbol": "ADAUSDT",
+   "ev": "stop",
+   "price": 0.1304,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
