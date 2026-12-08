@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796757999303,
+ "updatedAt": 1796758905152,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6649,7 +6649,7 @@
    "sentAt": 1796751932395,
    "createdAt": 1796752565304,
    "paper": {
-    "status": "active",
+    "status": "early",
     "entry": 0.130429,
     "filledAt": 1796752800000,
     "confirmedAt": null,
