@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796751659227,
+ "updatedAt": 1796752565304,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6639,6 +6639,58 @@
    "riskTarget": 937.99,
    "leverage": 20,
    "lastAtCreate": 4.716
+  },
+  "ADA|4H|short|34|1796751932395": {
+   "id": "ADA|4H|short|34|1796751932395",
+   "coin": "ADA",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796751932395,
+   "createdAt": 1796752565304,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.130429,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-85c1288f216cdb52-E",
+     "at": 1796752565304,
+     "qty": 234470,
+     "price": 0.1304,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ADAUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.1304,
+    "stop": 0.1344,
+    "tp1": 0.1246,
+    "tp2": 0.1098,
+    "early": 0.1289,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 234470,
+   "riskUsd": 937.88,
+   "riskTarget": 937.88,
+   "leverage": 20,
+   "lastAtCreate": 0.1294
   }
  },
  "insts": {
@@ -9012,6 +9064,16 @@
    "symbol": "SOLUSDT",
    "ev": "iptal",
    "why": "kâğıt expired"
+  },
+  {
+   "at": 1796752565304,
+   "id": "ADA|4H|short|34|1796751932395",
+   "symbol": "ADAUSDT",
+   "ev": "emir",
+   "qty": 234470,
+   "entry": 0.1304,
+   "stop": 0.1344,
+   "lev": 20
   }
  ],
  "lastError": null
