@@ -54,7 +54,7 @@
    "sl": 6.381122,
    "updates": 0,
    "sentAt": 1796655651223,
-   "lastSeen": 1796715939930,
+   "lastSeen": 1796716851129,
    "silent": true
   },
   "ALGO|BUY|1796414400000|1796572800000": {
@@ -98,7 +98,7 @@
    "sl": 3.006914,
    "updates": 0,
    "sentAt": 1796675438682,
-   "lastSeen": 1796715939930,
+   "lastSeen": 1796716851129,
    "silent": false
   },
   "AVAX|SELL|1796630400000|1796688000000": {
@@ -118,7 +118,7 @@
    "coin": "ZEC",
    "direction": "SELL",
    "at": 1796655651223,
-   "lastSeen": 1796715939930,
+   "lastSeen": 1796716851129,
    "entry": 769.16,
    "sl": 961.0033999999999,
    "tps": [
@@ -136,7 +136,7 @@
    "coin": "HYPE",
    "direction": "SELL",
    "at": 1796655651223,
-   "lastSeen": 1796715939930,
+   "lastSeen": 1796716851129,
    "entry": 59.229,
    "sl": 68.169326,
    "tps": [
@@ -226,7 +226,7 @@
    "coin": "INJ",
    "direction": "SELL",
    "at": 1796715051249,
-   "lastSeen": 1796715939930,
+   "lastSeen": 1796716851129,
    "entry": 5.134,
    "sl": 5.550338,
    "tps": [
@@ -434,5 +434,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1796715939930
+ "updatedAt": 1796716851129
 }
