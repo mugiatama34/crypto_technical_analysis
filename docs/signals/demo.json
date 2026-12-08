@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796752565304,
+ "updatedAt": 1796753470979,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6662,11 +6662,42 @@
      "at": 1796752565304,
      "qty": 234470,
      "price": 0.1304,
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 234470,
+     "avgPrice": 0.1304,
+     "updatedAt": 1796753173853
+    },
+    "T1": {
+     "link": "bd-85c1288f216cdb52-T1",
+     "at": 1796753470979,
+     "qty": 117235,
+     "price": 0.1289,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-85c1288f216cdb52-T2",
+     "at": 1796753470979,
+     "qty": 58617,
+     "price": 0.1246,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-85c1288f216cdb52-T3",
+     "at": 1796753470979,
+     "qty": 58618,
+     "price": 0.1098,
      "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796753470979,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "ADAUSDT",
    "mult": 1,
    "inst": {
@@ -6674,7 +6705,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.1304,
@@ -6690,7 +6721,31 @@
    "riskUsd": 937.88,
    "riskTarget": 937.88,
    "leverage": 20,
-   "lastAtCreate": 0.1294
+   "lastAtCreate": 0.1294,
+   "fill": {
+    "price": 0.1304,
+    "qty": 234470,
+    "at": 1796753173853,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.1289,
+     "qty": 117235
+    },
+    {
+     "tag": "T2",
+     "price": 0.1246,
+     "qty": 58617
+    },
+    {
+     "tag": "T3",
+     "price": 0.1098,
+     "qty": 58618
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -9074,6 +9129,15 @@
    "entry": 0.1304,
    "stop": 0.1344,
    "lev": 20
+  },
+  {
+   "at": 1796753470979,
+   "id": "ADA|4H|short|34|1796751932395",
+   "symbol": "ADAUSDT",
+   "ev": "dolum",
+   "price": 0.1304,
+   "qty": 234470,
+   "paper": "waiting"
   }
  ],
  "lastError": null
