@@ -498,3 +498,6 @@ kısa bir giriş eklenir. Eski girişler silinmez.
   **kullanıcı Variables'ta açar**. Doğrulama: arkadaşın 15 açık işleminin 15'inde yön + TP + stop birebir. Sınır: arkadaşın öğrenen ajanı dev'i
   rastgele seçtiği için 15 işlemin 10'unda kurulum girişten ≥ 15 dk önce zaten tetiklenmişti (gerçek "hazır" ön uyarısı 5'inde). Bilgi amaçlı;
   bu aile ölçülmedi (yalnız canlı kayıt, BTC düşüşü). Testler 662 (660 geçti, 2 todo).
+
+### 08.12.2026 — HW uyarıları kişisel sohbete
+- Kullanıcı isteği: "HW kurulum hazır / güncellendi / tetiklendi" mesajları çok sık ve ortak kanalı dolduruyordu → `bot/run.mjs` artık bunları `TELEGRAM_CHAT_ID`'ye (sabah altın/BTC özetinin gittiği kişisel sohbet) gönderiyor; ortak sinyal kanalına (`TELEGRAM_SIGNAL_CHAT_ID`) gitmez. Variables değişmedi. Testler 660 / 662 geçti, 0 hata.

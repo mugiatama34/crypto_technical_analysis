@@ -26,7 +26,7 @@
 //   AGENT_RESET=<etiket> (ör. 2026-11-13): etiket değişince ajan hesapları arşivlenir (docs/agent/archive/<etiket>/) ve 300 $'a sıfırlanır; dersler/parametreler korunur
 //   AGENT_EXIT=1: ajanlar çıkışı kendisi seçer (erken hedef %/pay, TP1 payı, TP1 sonrası stop, iz süren stop, kısmi kapatma); botun EARLY_TP'si onlara uygulanmaz
 //   AGENT_SOURCE=all|measured|signals (measured: yalnız ölçülmüş kural adayları; signals: Telegram'ın canlı kurallarından geçen planlar, long + short, + ölçülmüş adaylar)
-//   HW_ALERT=1 HW_ALERT_TOP=50 HW_ALERT_MAX=8: arkadaşın EW botunun (Hasanwavebot) 4H girişleri için GİRİŞTEN ÖNCE uyarı (bot/hwalert.js; yalnız bildirim, kayıt docs/signals/hasanwave.json)
+//   HW_ALERT=1 HW_ALERT_TOP=50 HW_ALERT_MAX=8: arkadaşın EW botunun (Hasanwavebot) 4H girişleri için GİRİŞTEN ÖNCE uyarı (bot/hwalert.js; yalnız bildirim, kayıt docs/signals/hasanwave.json) · mesajlar kişisel sohbete (TELEGRAM_CHAT_ID), ortak kanala değil (08.12)
 //   BYBIT_DEMO=1 BYBIT_DEMO_KEY/SECRET BYBIT_DEMO_RISK=10: 4H planlarını Bybit DEMO hesabına emir olarak yansıt (docs/signals/demo.json)
 //   AGENT=1  AGENT_MODEL=claude-opus-5-5  AGENT_EVERY_MIN=15  AGENT_MIN_SCORE=60  AGENT_STATE_FILE=bot/agent-state.json
 import fs from 'node:fs';
@@ -343,7 +343,7 @@ async function main() {
         } catch (err) { log(`HW ${c.coin}: ${err.message}`); }
       }
       const { next, messages, firstRun, skipped } = syncHw(prev, results, { now, max: CFG.hwAlertMax });
-      for (const m of messages) await notifySignal(m.text, state);
+      for (const m of messages) await notify(m.text, state); // 08.12: kişisel sohbete (sabah özetiyle aynı TELEGRAM_CHAT_ID), ortak sinyal kanalına değil
       const cnt = (t) => messages.filter((m) => m.type === t).length;
       log(`HW uyarısı (ilk ${CFG.hwAlertTop} coin, ${fetched} ek istek): ${results.reduce((a, r) => a + r.pre.length, 0)} ön kurulum, ${results.reduce((a, r) => a + r.setups.length, 0)} tetiklenmiş; mesaj hazır ${cnt('ready')} / güncel ${cnt('update')} / tetik ${cnt('trigger')}${skipped ? `, sınır yüzünden ${skipped} ertelendi` : ''}${firstRun ? ' (ilk çalıştırma: bildirim yok)' : ''}`);
       if (CFG.dry) log('DRY: hasanwave.json yazılmadı'); else { fs.mkdirSync(path.dirname(hf), { recursive: true }); fs.writeFileSync(hf, JSON.stringify(next, null, 1)); }
