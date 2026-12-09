@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796856254111,
+ "updatedAt": 1796857162283,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7060,14 +7060,41 @@
      "qty": 4482.6,
      "price": 7.508,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796854441944
+     "status": "Filled",
+     "cumExecQty": 4482.6,
+     "avgPrice": 7.508,
+     "updatedAt": 1796856446475
+    },
+    "T1": {
+     "link": "bd-d2eea7d28c70ba6f-T1",
+     "at": 1796857162283,
+     "qty": 2241.3,
+     "price": 7.418,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-d2eea7d28c70ba6f-T2",
+     "at": 1796857162283,
+     "qty": 1120.6,
+     "price": 7.104,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-d2eea7d28c70ba6f-T3",
+     "at": 1796857162283,
+     "qty": 1120.7,
+     "price": 6.256,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796857162283,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "LINKUSDT",
    "mult": 1,
    "inst": {
@@ -7075,7 +7102,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 7.508,
@@ -7091,7 +7118,31 @@
    "riskUsd": 936.8634,
    "riskTarget": 936.88,
    "leverage": 20,
-   "lastAtCreate": 7.458
+   "lastAtCreate": 7.458,
+   "fill": {
+    "price": 7.508,
+    "qty": 4482.6,
+    "at": 1796856446475,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 7.418,
+     "qty": 2241.3
+    },
+    {
+     "tag": "T2",
+     "price": 7.104,
+     "qty": 1120.6
+    },
+    {
+     "tag": "T3",
+     "price": 6.256,
+     "qty": 1120.7
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -9597,6 +9648,15 @@
    "entry": 7.508,
    "stop": 7.717,
    "lev": 20
+  },
+  {
+   "at": 1796857162283,
+   "id": "LINK|4H|short|31|1796853659309",
+   "symbol": "LINKUSDT",
+   "ev": "dolum",
+   "price": 7.508,
+   "qty": 4482.6,
+   "paper": "waiting"
   }
  ],
  "lastError": null
