@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796812307285,
+ "updatedAt": 1796813213609,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6813,9 +6813,9 @@
    "sentAt": 1796808642313,
    "createdAt": 1796809592422,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.801358,
-    "filledAt": null,
+    "filledAt": 1796811300000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -6837,21 +6837,33 @@
      "at": 1796812307285,
      "qty": 13766.2,
      "price": 0.7918,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796812309307
     },
     "T2": {
      "link": "bd-ccb0973fbde17f2c-T2",
      "at": 1796812307285,
      "qty": 6883.1,
      "price": 0.7502,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796812309823
     },
     "T3": {
      "link": "bd-ccb0973fbde17f2c-T3",
      "at": 1796812307285,
      "qty": 6883.1,
      "price": 0.6456,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1796812310109
     }
    },
    "stops": [],
@@ -6909,7 +6921,64 @@
      "qty": 6883.1
     }
    ],
-   "legFails": {}
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1796811701939,
+    "paperAt": 1796811300000,
+    "minutes": -7
+   }
+  },
+  "GRAM|4H|short|32|1796812246006": {
+   "id": "GRAM|4H|short|32|1796812246006",
+   "coin": "GRAM",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796812246006,
+   "createdAt": 1796813213609,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.807184,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-16361e66723c7c57-E",
+     "at": 1796813213609,
+     "qty": 24731.5,
+     "price": 0.807,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "GRAMUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0010",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.807,
+    "stop": 0.845,
+    "tp1": 0.744,
+    "tp2": 0.616,
+    "early": 0.798,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 24731.5,
+   "riskUsd": 939.797,
+   "riskTarget": 939.8,
+   "leverage": 14,
+   "lastAtCreate": 0.764
   }
  },
  "insts": {
@@ -7517,6 +7586,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 75
+   }
+  },
+  "GRAM": {
+   "at": 1796813213609,
+   "inst": {
+    "coin": "GRAM",
+    "symbol": "GRAMUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.0010",
+    "qtyStep": "0.1",
+    "minQty": 0.1,
+    "minNotional": 5,
+    "maxLev": 50
    }
   }
  },
@@ -9357,6 +9440,16 @@
    "price": 0.8014,
    "qty": 27532.4,
    "paper": "waiting"
+  },
+  {
+   "at": 1796813213609,
+   "id": "GRAM|4H|short|32|1796812246006",
+   "symbol": "GRAMUSDT",
+   "ev": "emir",
+   "qty": 24731.5,
+   "entry": 0.807,
+   "stop": 0.845,
+   "lev": 14
   }
  ],
  "lastError": null
