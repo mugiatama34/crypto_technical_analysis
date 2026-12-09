@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796785157157,
+ "updatedAt": 1796786062309,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6607,10 +6607,10 @@
      "qty": 6896.9,
      "price": 4.798,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796742609101,
+     "updatedAt": 1796785158857,
      "cancelAt": 1796785157157
     }
    },
@@ -6623,7 +6623,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 4.798,
@@ -6640,7 +6640,9 @@
    "riskTarget": 937.99,
    "leverage": 20,
    "lastAtCreate": 4.716,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1796786062309
   },
   "ADA|4H|short|34|1796751932395": {
    "id": "ADA|4H|short|34|1796751932395",
@@ -9172,6 +9174,13 @@
    "ev": "stop",
    "price": 0.1304,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1796786062309,
+   "id": "ETC|4H|short|34|1796742052058",
+   "symbol": "ETCUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
