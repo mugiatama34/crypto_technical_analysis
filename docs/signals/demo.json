@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796811402551,
+ "updatedAt": 1796812307285,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6827,14 +6827,41 @@
      "qty": 27532.4,
      "price": 0.8014,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796809594404
+     "status": "Filled",
+     "cumExecQty": 27532.4,
+     "avgPrice": 0.8014,
+     "updatedAt": 1796811701939
+    },
+    "T1": {
+     "link": "bd-ccb0973fbde17f2c-T1",
+     "at": 1796812307285,
+     "qty": 13766.2,
+     "price": 0.7918,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-ccb0973fbde17f2c-T2",
+     "at": 1796812307285,
+     "qty": 6883.1,
+     "price": 0.7502,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-ccb0973fbde17f2c-T3",
+     "at": 1796812307285,
+     "qty": 6883.1,
+     "price": 0.6456,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1796812307285,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "XRPUSDT",
    "mult": 1,
    "inst": {
@@ -6842,7 +6869,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.8014,
@@ -6858,7 +6885,31 @@
    "riskUsd": 941.6081,
    "riskTarget": 941.61,
    "leverage": 15,
-   "lastAtCreate": 0.7956
+   "lastAtCreate": 0.7956,
+   "fill": {
+    "price": 0.8014,
+    "qty": 27532.4,
+    "at": 1796811701939,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.7918,
+     "qty": 13766.2
+    },
+    {
+     "tag": "T2",
+     "price": 0.7502,
+     "qty": 6883.1
+    },
+    {
+     "tag": "T3",
+     "price": 0.6456,
+     "qty": 6883.1
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -9297,6 +9348,15 @@
    "entry": 0.8014,
    "stop": 0.8356,
    "lev": 15
+  },
+  {
+   "at": 1796812307285,
+   "id": "XRP|4H|short|36|1796808642313",
+   "symbol": "XRPUSDT",
+   "ev": "dolum",
+   "price": 0.8014,
+   "qty": 27532.4,
+   "paper": "waiting"
   }
  ],
  "lastError": null
