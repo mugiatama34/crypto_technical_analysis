@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796786968592,
+ "updatedAt": 1796787873179,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6774,6 +6774,35 @@
     "minutes": -6
    },
    "stopLevel": 0.1304
+  },
+  "ASTER|4H|short|34|1796787037706": {
+   "id": "ASTER|4H|short|34|1796787037706",
+   "coin": "ASTER",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796787037706,
+   "createdAt": 1796787873179,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.3786,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ASTERUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "reason": "Bybit fiyatı 0.3849 girişin (0.3786) ötesinde: limit anında dolardı"
   }
  },
  "insts": {
@@ -7367,6 +7396,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 50
+   }
+  },
+  "ASTER": {
+   "at": 1796787873179,
+   "inst": {
+    "coin": "ASTER",
+    "symbol": "ASTERUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 75
    }
   }
  },
@@ -9181,6 +9224,13 @@
    "symbol": "ETCUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1796787873179,
+   "id": "ASTER|4H|short|34|1796787037706",
+   "symbol": "ASTERUSDT",
+   "ev": "atlandı",
+   "why": "Bybit fiyatı 0.3849 girişin (0.3786) ötesinde: limit anında dolardı"
   }
  ],
  "lastError": null
