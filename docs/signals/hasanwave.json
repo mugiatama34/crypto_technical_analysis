@@ -186,7 +186,7 @@
    "sl": 455.82112,
    "updates": 0,
    "sentAt": 1796760937632,
-   "lastSeen": 1796778053135,
+   "lastSeen": 1796778936136,
    "silent": false
   },
   "BTC|SELL|1796659200000|1796745600000": {
@@ -224,7 +224,7 @@
    "coin": "HYPE",
    "direction": "SELL",
    "at": 1796655651223,
-   "lastSeen": 1796778053135,
+   "lastSeen": 1796778936136,
    "entry": 59.229,
    "sl": 68.169326,
    "tps": [
@@ -868,5 +868,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1796778053135
+ "updatedAt": 1796778936136
 }
