@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796853533324,
+ "updatedAt": 1796854440155,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7036,6 +7036,58 @@
    "riskTarget": 939.8,
    "leverage": 14,
    "lastAtCreate": 0.764
+  },
+  "LINK|4H|short|31|1796853659309": {
+   "id": "LINK|4H|short|31|1796853659309",
+   "coin": "LINK",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796853659309,
+   "createdAt": 1796854440155,
+   "paper": {
+    "status": "waiting",
+    "entry": 7.50755,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-d2eea7d28c70ba6f-E",
+     "at": 1796854440155,
+     "qty": 4482.6,
+     "price": 7.508,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "LINKUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 7.508,
+    "stop": 7.717,
+    "tp1": 7.104,
+    "tp2": 6.256,
+    "early": 7.418,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 4482.6,
+   "riskUsd": 936.8634,
+   "riskTarget": 936.88,
+   "leverage": 20,
+   "lastAtCreate": 7.458
   }
  },
  "insts": {
@@ -7082,7 +7134,7 @@
    }
   },
   "LINK": {
-   "at": 1795061496185,
+   "at": 1796854440155,
    "inst": {
     "coin": "LINK",
     "symbol": "LINKUSDT",
@@ -9531,6 +9583,16 @@
    "ev": "kapanış",
    "R": 0.069,
    "exitBy": "piyasa (stop taşınamadı)"
+  },
+  {
+   "at": 1796854440155,
+   "id": "LINK|4H|short|31|1796853659309",
+   "symbol": "LINKUSDT",
+   "ev": "emir",
+   "qty": 4482.6,
+   "entry": 7.508,
+   "stop": 7.717,
+   "lev": 20
   }
  ],
  "lastError": null
