@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796819554635,
+ "updatedAt": 1796820461503,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6469,10 +6469,10 @@
      "qty": 3.52,
      "price": 1368.32,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796668238974
+     "updatedAt": 1796819888542
     },
     "T3": {
      "link": "bd-64a41883774fa922-T3",
@@ -6480,10 +6480,10 @@
      "qty": 3.53,
      "price": 1266.71,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796668239256
+     "updatedAt": 1796819888542
     }
    },
    "stops": [
@@ -6507,7 +6507,7 @@
     "qtyStep": "0.01",
     "minQty": 0.01
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": -1,
     "entry": 1467.58,
@@ -6553,7 +6553,19 @@
     "paperAt": 1796667300000,
     "minutes": -2
    },
-   "stopLevel": 1467.58
+   "stopLevel": 1467.58,
+   "closed": {
+    "at": 1796820461503,
+    "pnl": 106.4079,
+    "pnlSrc": "closed-pnl",
+    "R": 0.114,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "be"
+   },
+   "paperDone": true
   },
   "ADA|4H|short|28|1796667331250": {
    "id": "ADA|4H|short|28|1796667331250",
@@ -9454,6 +9466,14 @@
    "entry": 0.807,
    "stop": 0.845,
    "lev": 14
+  },
+  {
+   "at": 1796820461503,
+   "id": "ETH|4H|short|26|1796665536342",
+   "symbol": "ETHUSDT",
+   "ev": "kapanış",
+   "R": 0.114,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
