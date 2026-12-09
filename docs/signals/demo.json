@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796846220462,
+ "updatedAt": 1796847161437,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6873,10 +6873,10 @@
      "qty": 6883.1,
      "price": 0.7502,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796812309823
+     "updatedAt": 1796846223408
     },
     "T3": {
      "link": "bd-ccb0973fbde17f2c-T3",
@@ -6884,17 +6884,21 @@
      "qty": 6883.1,
      "price": 0.6456,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796812310109
+     "updatedAt": 1796846223408
     },
     "X1": {
      "link": "bd-ccb0973fbde17f2c-X1",
      "at": 1796846220462,
      "qty": 13766.2,
      "price": null,
-     "type": "Market"
+     "type": "Market",
+     "status": "Filled",
+     "cumExecQty": 13766.2,
+     "avgPrice": 0.8053,
+     "updatedAt": 1796846223408
     }
    },
    "stops": [],
@@ -6919,7 +6923,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": -1,
     "entry": 0.8014,
@@ -6964,6 +6968,17 @@
     "exchangeAt": 1796811701939,
     "paperAt": 1796811300000,
     "minutes": -7
+   },
+   "closed": {
+    "at": 1796847161437,
+    "pnl": 64.8347,
+    "pnlSrc": "closed-pnl",
+    "R": 0.069,
+    "exitBy": "piyasa (stop taşınamadı)",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "active"
    }
   },
   "GRAM|4H|short|32|1796812246006": {
@@ -9508,6 +9523,14 @@
    "ev": "kapanış",
    "R": 0.164,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1796847161437,
+   "id": "XRP|4H|short|36|1796808642313",
+   "symbol": "XRPUSDT",
+   "ev": "kapanış",
+   "R": 0.069,
+   "exitBy": "piyasa (stop taşınamadı)"
   }
  ],
  "lastError": null
