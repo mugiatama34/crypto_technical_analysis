@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796808687520,
+ "updatedAt": 1796809592422,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6803,6 +6803,58 @@
    },
    "phase": "skipped",
    "reason": "Bybit fiyatı 0.3849 girişin (0.3786) ötesinde: limit anında dolardı"
+  },
+  "XRP|4H|short|36|1796808642313": {
+   "id": "XRP|4H|short|36|1796808642313",
+   "coin": "XRP",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1796808642313,
+   "createdAt": 1796809592422,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.801358,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-ccb0973fbde17f2c-E",
+     "at": 1796809592422,
+     "qty": 27532.4,
+     "price": 0.8014,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "XRPUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.8014,
+    "stop": 0.8356,
+    "tp1": 0.7502,
+    "tp2": 0.6456,
+    "early": 0.7918,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 27532.4,
+   "riskUsd": 941.6081,
+   "riskTarget": 941.61,
+   "leverage": 15,
+   "lastAtCreate": 0.7956
   }
  },
  "insts": {
@@ -6821,7 +6873,7 @@
    }
   },
   "XRP": {
-   "at": 1794944414684,
+   "at": 1796809592422,
    "inst": {
     "coin": "XRP",
     "symbol": "XRPUSDT",
@@ -9231,6 +9283,16 @@
    "symbol": "ASTERUSDT",
    "ev": "atlandı",
    "why": "Bybit fiyatı 0.3849 girişin (0.3786) ötesinde: limit anında dolardı"
+  },
+  {
+   "at": 1796809592422,
+   "id": "XRP|4H|short|36|1796808642313",
+   "symbol": "XRPUSDT",
+   "ev": "emir",
+   "qty": 27532.4,
+   "entry": 0.8014,
+   "stop": 0.8356,
+   "lev": 15
   }
  ],
  "lastError": null
