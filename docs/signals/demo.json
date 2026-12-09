@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796843230173,
+ "updatedAt": 1796846220462,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6862,10 +6862,10 @@
      "qty": 13766.2,
      "price": 0.7918,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796812309307
+     "status": "Filled",
+     "cumExecQty": 13766.2,
+     "avgPrice": 0.7918,
+     "updatedAt": 1796844978038
     },
     "T2": {
      "link": "bd-ccb0973fbde17f2c-T2",
@@ -6888,6 +6888,13 @@
      "cumExecQty": 0,
      "avgPrice": null,
      "updatedAt": 1796812310109
+    },
+    "X1": {
+     "link": "bd-ccb0973fbde17f2c-X1",
+     "at": 1796846220462,
+     "qty": 13766.2,
+     "price": null,
+     "type": "Market"
     }
    },
    "stops": [],
@@ -6896,6 +6903,13 @@
      "kind": "borsa_doldu_kagit_bekliyor",
      "at": 1796812307285,
      "paper": "waiting"
+    },
+    {
+     "kind": "stop_tasinamadi_piyasa",
+     "at": 1796846220462,
+     "target": 0.8014,
+     "last": 0.8053,
+     "why": "erken hedef doldu → stop girişe"
     }
    ],
    "symbol": "XRPUSDT",
