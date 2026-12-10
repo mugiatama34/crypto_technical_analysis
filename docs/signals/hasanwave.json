@@ -2,17 +2,6 @@
  "version": 1,
  "startedAt": 1796655651223,
  "pre": {
-  "ETH|SELL|1796328000000|1796472000000": {
-   "coin": "ETH",
-   "direction": "SELL",
-   "candKey": "ETH|SELL|1796328000000|1796472000000|1796630400000",
-   "trigger": 1367.4446867297388,
-   "sl": 1679.3311800000001,
-   "updates": 0,
-   "sentAt": 1796655651223,
-   "lastSeen": 1796687128200,
-   "silent": true
-  },
   "NEAR|SELL|1796328000000|1796472000000": {
    "coin": "NEAR",
    "direction": "SELL",
@@ -35,17 +24,6 @@
    "lastSeen": 1796745352127,
    "silent": true
   },
-  "XLM|SELL|1795435200000|1796414400000": {
-   "coin": "XLM",
-   "direction": "SELL",
-   "candKey": "XLM|SELL|1795435200000|1796414400000|1796673600000",
-   "trigger": 0.11169159725624693,
-   "sl": 0.14063261999999999,
-   "updates": 0,
-   "sentAt": 1796655651223,
-   "lastSeen": 1796687128200,
-   "silent": true
-  },
   "INJ|SELL|1796299200000|1796472000000": {
    "coin": "INJ",
    "direction": "SELL",
@@ -56,17 +34,6 @@
    "sentAt": 1796655651223,
    "lastSeen": 1796716851129,
    "silent": true
-  },
-  "ALGO|BUY|1796414400000|1796572800000": {
-   "coin": "ALGO",
-   "direction": "BUY",
-   "candKey": "ALGO|BUY|1796414400000|1796572800000|1796659200000",
-   "trigger": 0.12887724441248344,
-   "sl": 0.09083543999999999,
-   "updates": 0,
-   "sentAt": 1796659248142,
-   "lastSeen": 1796687128200,
-   "silent": false
   },
   "INJ|SELL|1796572800000|1796644800000": {
    "coin": "INJ",
@@ -472,7 +439,7 @@
    "sl": 855.71154,
    "updates": 0,
    "sentAt": 1796832052810,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "silent": false
   },
   "LIT|SELL|1796659200000|1796817600000": {
@@ -538,7 +505,7 @@
    "sl": 2.2013146000000003,
    "updates": 0,
    "sentAt": 1796865335585,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "silent": false
   },
   "PENGU|SELL|1796760000000|1796832000000": {
@@ -648,7 +615,7 @@
    "sl": 22.558678,
    "updates": 0,
    "sentAt": 1796924729700,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "silent": false
   }
  },
@@ -892,7 +859,7 @@
    "coin": "NEAR",
    "direction": "SELL",
    "at": 1796832052810,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "entry": 2.914,
    "sl": 3.097848,
    "tps": [
@@ -946,7 +913,7 @@
    "coin": "UNI",
    "direction": "SELL",
    "at": 1796843730925,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "entry": 3.854,
    "sl": 4.14988,
    "tps": [
@@ -1109,7 +1076,7 @@
    "coin": "PIEVERSE",
    "direction": "BUY",
    "at": 1796920245439,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "entry": 4.4095,
    "sl": 3.8373128000000003,
    "tps": [
@@ -1127,7 +1094,7 @@
    "coin": "PEPE",
    "direction": "SELL",
    "at": 1796922054873,
-   "lastSeen": 1796945443817,
+   "lastSeen": 1796946342419,
    "entry": 0.0000036179,
    "sl": 0.000003816247,
    "tps": [
@@ -2849,5 +2816,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1796945443817
+ "updatedAt": 1796946342419
 }
