@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796899835811,
+ "updatedAt": 1796900742697,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7004,10 +7004,10 @@
      "qty": 24731.5,
      "price": 0.807,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1796813216410,
+     "updatedAt": 1796899837129,
      "cancelAt": 1796899835811
     }
    },
@@ -7020,7 +7020,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 0.807,
@@ -7037,7 +7037,9 @@
    "riskTarget": 939.8,
    "leverage": 14,
    "lastAtCreate": 0.764,
-   "cancelWhy": "kâğıt expired"
+   "cancelWhy": "kâğıt expired",
+   "reason": "kâğıt expired",
+   "closedAt": 1796900742697
   },
   "LINK|4H|short|31|1796853659309": {
    "id": "LINK|4H|short|31|1796853659309",
@@ -9710,6 +9712,13 @@
    "ev": "kapanış",
    "R": 0.191,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1796900742697,
+   "id": "GRAM|4H|short|32|1796812246006",
+   "symbol": "GRAMUSDT",
+   "ev": "iptal",
+   "why": "kâğıt expired"
   }
  ],
  "lastError": null
