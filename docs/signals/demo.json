@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1796866248386,
+ "updatedAt": 1796867156656,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7071,10 +7071,10 @@
      "qty": 2241.3,
      "price": 7.418,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1796857164101
+     "status": "Filled",
+     "cumExecQty": 2241.3,
+     "avgPrice": 7.418,
+     "updatedAt": 1796866461414
     },
     "T2": {
      "link": "bd-d2eea7d28c70ba6f-T2",
@@ -7099,7 +7099,13 @@
      "updatedAt": 1796857164833
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 7.508,
+     "at": 1796867156656,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -7159,7 +7165,8 @@
     "exchangeAt": 1796856446475,
     "paperAt": 1796856300000,
     "minutes": -2
-   }
+   },
+   "stopLevel": 7.508
   }
  },
  "insts": {
@@ -9674,6 +9681,14 @@
    "price": 7.508,
    "qty": 4482.6,
    "paper": "waiting"
+  },
+  {
+   "at": 1796867156656,
+   "id": "LINK|4H|short|31|1796853659309",
+   "symbol": "LINKUSDT",
+   "ev": "stop",
+   "price": 7.508,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
