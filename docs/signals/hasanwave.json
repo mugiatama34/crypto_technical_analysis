@@ -582,18 +582,18 @@
    "sl": 0.14254012,
    "updates": 0,
    "sentAt": 1796994047610,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "silent": false
   },
   "BCH|SELL|1796846400000|1796961600000": {
    "coin": "BCH",
    "direction": "SELL",
-   "candKey": "BCH|SELL|1796846400000|1796961600000|1796990400000",
+   "candKey": "BCH|SELL|1796846400000|1796961600000|1797004800000",
    "trigger": 180.0616259913581,
    "sl": 187.34652000000003,
    "updates": 0,
    "sentAt": 1797003927051,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "silent": false
   }
  },
@@ -891,7 +891,7 @@
    "coin": "UNI",
    "direction": "SELL",
    "at": 1796843730925,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "entry": 3.854,
    "sl": 4.14988,
    "tps": [
@@ -1054,7 +1054,7 @@
    "coin": "PIEVERSE",
    "direction": "BUY",
    "at": 1796920245439,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "entry": 4.4095,
    "sl": 3.8373128000000003,
    "tps": [
@@ -1090,7 +1090,7 @@
    "coin": "ZEC",
    "direction": "SELL",
    "at": 1796942729501,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "entry": 744,
    "sl": 873.2915399999999,
    "tps": [
@@ -1126,7 +1126,7 @@
    "coin": "PEPE",
    "direction": "SELL",
    "at": 1796977841357,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "entry": 0.0000036227,
    "sl": 0.000003830947,
    "tps": [
@@ -1144,7 +1144,7 @@
    "coin": "LIT",
    "direction": "SELL",
    "at": 1796990450691,
-   "lastSeen": 1797005727647,
+   "lastSeen": 1797006644150,
    "entry": 1.9342,
    "sl": 2.2565146,
    "tps": [
@@ -3098,5 +3098,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1797005727647
+ "updatedAt": 1797006644150
 }
