@@ -24,17 +24,6 @@
    "lastSeen": 1796822130662,
    "silent": false
   },
-  "ZRO|SELL|1796630400000|1796731200000": {
-   "coin": "ZRO",
-   "direction": "SELL",
-   "candKey": "ZRO|SELL|1796630400000|1796731200000|1796745600000",
-   "trigger": 0.6359776204819277,
-   "sl": 0.707589,
-   "updates": 0,
-   "sentAt": 1796754642364,
-   "lastSeen": 1796765445546,
-   "silent": false
-  },
   "BNB|SELL|1796659200000|1796745600000": {
    "coin": "BNB",
    "direction": "SELL",
@@ -582,7 +571,7 @@
    "sl": 192.07596,
    "updates": 0,
    "sentAt": 1797008465248,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "silent": false
   },
   "BCH|SELL|1796716800000|1796961600000": {
@@ -593,7 +582,7 @@
    "sl": 195.57888,
    "updates": 0,
    "sentAt": 1797009329314,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "silent": false
   },
   "PEPE|SELL|1796745600000|1796990400000": {
@@ -626,7 +615,7 @@
    "sl": 152.25822,
    "updates": 0,
    "sentAt": 1797011138220,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "silent": false
   },
   "WLD|SELL|1796875200000|1796990400000": {
@@ -637,7 +626,7 @@
    "sl": 0.2090682,
    "updates": 0,
    "sentAt": 1797012048382,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "silent": false
   },
   "TAO|SELL|1796817600000|1796990400000": {
@@ -946,7 +935,7 @@
    "coin": "UNI",
    "direction": "SELL",
    "at": 1796843730925,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "entry": 3.854,
    "sl": 4.14988,
    "tps": [
@@ -1109,7 +1098,7 @@
    "coin": "PIEVERSE",
    "direction": "BUY",
    "at": 1796920245439,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "entry": 4.4095,
    "sl": 3.8373128000000003,
    "tps": [
@@ -1145,7 +1134,7 @@
    "coin": "ZEC",
    "direction": "SELL",
    "at": 1796942729501,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "entry": 744,
    "sl": 873.2915399999999,
    "tps": [
@@ -1199,7 +1188,7 @@
    "coin": "LIT",
    "direction": "SELL",
    "at": 1796990450691,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "entry": 1.9342,
    "sl": 2.2565146,
    "tps": [
@@ -1235,7 +1224,7 @@
    "coin": "PONS",
    "direction": "SELL",
    "at": 1797019257876,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "entry": 0.11648,
    "sl": 0.14254012,
    "tps": [
@@ -1253,7 +1242,7 @@
    "coin": "WOO",
    "direction": "BUY",
    "at": 1797024637795,
-   "lastSeen": 1797024637795,
+   "lastSeen": 1797025527696,
    "entry": 0.012278,
    "sl": 0.008691282,
    "tps": [
@@ -3378,5 +3367,5 @@
    "warned": false
   }
  ],
- "updatedAt": 1797024637795
+ "updatedAt": 1797025527696
 }
