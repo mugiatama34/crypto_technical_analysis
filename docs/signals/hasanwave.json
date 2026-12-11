@@ -24,17 +24,6 @@
    "lastSeen": 1796745352127,
    "silent": true
   },
-  "NEAR|SELL|1796572800000|1796644800000": {
-   "coin": "NEAR",
-   "direction": "SELL",
-   "candKey": "NEAR|SELL|1796572800000|1796644800000|1796702400000",
-   "trigger": 2.740166645164492,
-   "sl": 3.006914,
-   "updates": 0,
-   "sentAt": 1796675438682,
-   "lastSeen": 1796722240097,
-   "silent": false
-  },
   "AVAX|SELL|1796630400000|1796688000000": {
    "coin": "AVAX",
    "direction": "SELL",
@@ -472,7 +461,7 @@
    "sl": 2.2013146000000003,
    "updates": 0,
    "sentAt": 1796865335585,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "silent": false
   },
   "PENGU|SELL|1796760000000|1796832000000": {
@@ -549,7 +538,7 @@
    "sl": 0.000003816247,
    "updates": 0,
    "sentAt": 1796909444844,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "silent": false
   },
   "BNB|SELL|1796846400000|1796889600000": {
@@ -615,7 +604,7 @@
    "sl": 4.187686,
    "updates": 0,
    "sentAt": 1796976047423,
-   "lastSeen": 1796980529666,
+   "lastSeen": 1796982327812,
    "silent": false
   }
  },
@@ -913,7 +902,7 @@
    "coin": "UNI",
    "direction": "SELL",
    "at": 1796843730925,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "entry": 3.854,
    "sl": 4.14988,
    "tps": [
@@ -1076,7 +1065,7 @@
    "coin": "PIEVERSE",
    "direction": "BUY",
    "at": 1796920245439,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "entry": 4.4095,
    "sl": 3.8373128000000003,
    "tps": [
@@ -1112,7 +1101,7 @@
    "coin": "ZEC",
    "direction": "SELL",
    "at": 1796942729501,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "entry": 744,
    "sl": 873.2915399999999,
    "tps": [
@@ -1130,7 +1119,7 @@
    "coin": "XPL",
    "direction": "SELL",
    "at": 1796960735496,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "entry": 0.02259,
    "sl": 0.02749632,
    "tps": [
@@ -1148,7 +1137,7 @@
    "coin": "PEPE",
    "direction": "SELL",
    "at": 1796977841357,
-   "lastSeen": 1796981439250,
+   "lastSeen": 1796982327812,
    "entry": 0.0000036227,
    "sl": 0.000003830947,
    "tps": [
@@ -2979,5 +2968,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1796981439250
+ "updatedAt": 1796982327812
 }
