@@ -46,17 +46,6 @@
    "lastSeen": 1796822130662,
    "silent": false
   },
-  "DOGE|SELL|1796630400000|1796688000000": {
-   "coin": "DOGE",
-   "direction": "SELL",
-   "candKey": "DOGE|SELL|1796630400000|1796688000000|1796716800000",
-   "trigger": 0.04794165349916791,
-   "sl": 0.05046342,
-   "updates": 0,
-   "sentAt": 1796731251352,
-   "lastSeen": 1796731251352,
-   "silent": false
-  },
   "ENA|SELL|1796630400000|1796688000000": {
    "coin": "ENA",
    "direction": "SELL",
@@ -450,7 +439,7 @@
    "sl": 2.2013146000000003,
    "updates": 0,
    "sentAt": 1796865335585,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "silent": false
   },
   "PENGU|SELL|1796760000000|1796832000000": {
@@ -527,7 +516,7 @@
    "sl": 0.000003816247,
    "updates": 0,
    "sentAt": 1796909444844,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "silent": false
   },
   "BNB|SELL|1796846400000|1796889600000": {
@@ -604,7 +593,7 @@
    "sl": 1480.87392,
    "updates": 0,
    "sentAt": 1796984215480,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "silent": false
   }
  },
@@ -902,7 +891,7 @@
    "coin": "UNI",
    "direction": "SELL",
    "at": 1796843730925,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "entry": 3.854,
    "sl": 4.14988,
    "tps": [
@@ -1065,7 +1054,7 @@
    "coin": "PIEVERSE",
    "direction": "BUY",
    "at": 1796920245439,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "entry": 4.4095,
    "sl": 3.8373128000000003,
    "tps": [
@@ -1101,7 +1090,7 @@
    "coin": "ZEC",
    "direction": "SELL",
    "at": 1796942729501,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "entry": 744,
    "sl": 873.2915399999999,
    "tps": [
@@ -1119,7 +1108,7 @@
    "coin": "XPL",
    "direction": "SELL",
    "at": 1796960735496,
-   "lastSeen": 1796990450691,
+   "lastSeen": 1796991326872,
    "entry": 0.02259,
    "sl": 0.02749632,
    "tps": [
@@ -3028,5 +3017,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1796990450691
+ "updatedAt": 1796991326872
 }
