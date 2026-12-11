@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797024977232,
+ "updatedAt": 1797025880873,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7183,6 +7183,110 @@
     "paperStatus": "early"
    },
    "paperDone": true
+  },
+  "UNI|4H|short|33|1797025527696": {
+   "id": "UNI|4H|short|33|1797025527696",
+   "coin": "UNI",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1797025527696,
+   "createdAt": 1797025880873,
+   "paper": {
+    "status": "waiting",
+    "entry": 3.881,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-3b4626f0ca9aee79-E",
+     "at": 1797025880873,
+     "qty": 5587.3,
+     "price": 3.881,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "UNIUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 3.881,
+    "stop": 4.049,
+    "tp1": 3.63,
+    "tp2": 3.142,
+    "early": 3.835,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 5587.3,
+   "riskUsd": 938.6664,
+   "riskTarget": 938.67,
+   "leverage": 15,
+   "lastAtCreate": 3.763
+  },
+  "ONDO|4H|short|32|1797025527696": {
+   "id": "ONDO|4H|short|32|1797025527696",
+   "coin": "ONDO",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1797025527696,
+   "createdAt": 1797025880873,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.2225,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-2095d1e840e18c65-E",
+     "at": 1797025880873,
+     "qty": 218295,
+     "price": 0.2225,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ONDOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.2225,
+    "stop": 0.2268,
+    "tp1": 0.2162,
+    "tp2": 0.2016,
+    "early": 0.2199,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 218295,
+   "riskUsd": 938.6685,
+   "riskTarget": 938.67,
+   "leverage": 20,
+   "lastAtCreate": 0.219
   }
  },
  "insts": {
@@ -7411,7 +7515,7 @@
    }
   },
   "ONDO": {
-   "at": 1795404259395,
+   "at": 1797025880873,
    "inst": {
     "coin": "ONDO",
     "symbol": "ONDOUSDT",
@@ -7467,7 +7571,7 @@
    }
   },
   "UNI": {
-   "at": 1795396118973,
+   "at": 1797025880873,
    "inst": {
     "coin": "UNI",
     "symbol": "UNIUSDT",
@@ -9720,6 +9824,26 @@
    "symbol": "GRAMUSDT",
    "ev": "iptal",
    "why": "kâğıt expired"
+  },
+  {
+   "at": 1797025880873,
+   "id": "UNI|4H|short|33|1797025527696",
+   "symbol": "UNIUSDT",
+   "ev": "emir",
+   "qty": 5587.3,
+   "entry": 3.881,
+   "stop": 4.049,
+   "lev": 15
+  },
+  {
+   "at": 1797025880873,
+   "id": "ONDO|4H|short|32|1797025527696",
+   "symbol": "ONDOUSDT",
+   "ev": "emir",
+   "qty": 218295,
+   "entry": 0.2225,
+   "stop": 0.2268,
+   "lev": 20
   }
  ],
  "lastError": null
