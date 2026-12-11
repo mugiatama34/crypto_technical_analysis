@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797031315888,
+ "updatedAt": 1797032221333,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7263,10 +7263,10 @@
      "qty": 218295,
      "price": 0.2225,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797025884343,
+     "updatedAt": 1797031317389,
      "cancelAt": 1797031315888
     }
    },
@@ -7279,7 +7279,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": -1,
     "entry": 0.2225,
@@ -7296,7 +7296,9 @@
    "riskTarget": 938.67,
    "leverage": 20,
    "lastAtCreate": 0.219,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1797032221333
   }
  },
  "insts": {
@@ -9854,6 +9856,13 @@
    "entry": 0.2225,
    "stop": 0.2268,
    "lev": 20
+  },
+  {
+   "at": 1797032221333,
+   "id": "ONDO|4H|short|32|1797025527696",
+   "symbol": "ONDOUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
