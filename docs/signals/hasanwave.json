@@ -79,17 +79,6 @@
    "lastSeen": 1797148844279,
    "silent": false
   },
-  "ARB|SELL|1796875200000|1796990400000": {
-   "coin": "ARB",
-   "direction": "SELL",
-   "candKey": "ARB|SELL|1796875200000|1796990400000|1797048000000",
-   "trigger": 0.09870832488162945,
-   "sl": 0.10654302,
-   "updates": 1,
-   "sentAt": 1797044450860,
-   "lastSeen": 1797052528062,
-   "silent": false
-  },
   "PEPE|SELL|1796630400000|1796990400000": {
    "coin": "PEPE",
    "direction": "SELL",
@@ -549,7 +538,7 @@
    "sl": 0.0371144,
    "updates": 0,
    "sentAt": 1797299129236,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "silent": false
   },
   "STRK|BUY|1797120000000|1797264000000": {
@@ -560,7 +549,7 @@
    "sl": 0.03600724,
    "updates": 0,
    "sentAt": 1797307245406,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "silent": false
   }
  },
@@ -1327,7 +1316,7 @@
    "coin": "BTC",
    "direction": "SELL",
    "at": 1797180326625,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 47597.1,
    "sl": 50840.5738,
    "tps": [
@@ -1453,7 +1442,7 @@
    "coin": "DOGE",
    "direction": "SELL",
    "at": 1797239728899,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 0.0474,
    "sl": 0.051114940000000005,
    "tps": [
@@ -1471,7 +1460,7 @@
    "coin": "AVAX",
    "direction": "SELL",
    "at": 1797239728899,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 5.716,
    "sl": 5.886872,
    "tps": [
@@ -1507,7 +1496,7 @@
    "coin": "LINK",
    "direction": "SELL",
    "at": 1797252328317,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 7.157,
    "sl": 7.609052,
    "tps": [
@@ -1579,7 +1568,7 @@
    "coin": "BNB",
    "direction": "SELL",
    "at": 1797256849304,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 447.24,
    "sl": 472.80744000000004,
    "tps": [
@@ -1597,7 +1586,7 @@
    "coin": "SUI",
    "direction": "SELL",
    "at": 1797262238936,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 0.5793,
    "sl": 0.6091338000000001,
    "tps": [
@@ -1615,7 +1604,7 @@
    "coin": "XRP",
    "direction": "SELL",
    "at": 1797265840263,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 0.77,
    "sl": 0.8171615999999999,
    "tps": [
@@ -1651,7 +1640,7 @@
    "coin": "ETH",
    "direction": "SELL",
    "at": 1797272138771,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 1439.08,
    "sl": 1547.49818,
    "tps": [
@@ -1669,7 +1658,7 @@
    "coin": "PEPE",
    "direction": "SELL",
    "at": 1797288333448,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 0.0000034935,
    "sl": 0.000003848183999999999,
    "tps": [
@@ -1687,7 +1676,7 @@
    "coin": "SUI",
    "direction": "SELL",
    "at": 1797288333448,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 0.5493,
    "sl": 0.6119606,
    "tps": [
@@ -1705,7 +1694,7 @@
    "coin": "LINK",
    "direction": "SELL",
    "at": 1797288333448,
-   "lastSeen": 1797309927800,
+   "lastSeen": 1797311729099,
    "entry": 6.865,
    "sl": 7.649544000000001,
    "tps": [
@@ -1777,7 +1766,7 @@
    "coin": "SAPIEN",
    "direction": "BUY",
    "at": 1797306331452,
-   "lastSeen": 1797310860537,
+   "lastSeen": 1797311729099,
    "entry": 0.04018,
    "sl": 0.02983998,
    "tps": [
@@ -1795,7 +1784,7 @@
    "coin": "MEME",
    "direction": "SELL",
    "at": 1797309043448,
-   "lastSeen": 1797309927800,
+   "lastSeen": 1797311729099,
    "entry": 0.0003572,
    "sl": 0.0004518366,
    "tps": [
@@ -5857,5 +5846,5 @@
    "warned": false
   }
  ],
- "updatedAt": 1797310860537
+ "updatedAt": 1797311729099
 }
