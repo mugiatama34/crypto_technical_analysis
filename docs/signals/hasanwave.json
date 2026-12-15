@@ -46,17 +46,6 @@
    "lastSeen": 1797143438369,
    "silent": false
   },
-  "TAO|SELL|1796817600000|1796990400000": {
-   "coin": "TAO",
-   "direction": "SELL",
-   "candKey": "TAO|SELL|1796817600000|1796990400000|1797076800000",
-   "trigger": 139.3661949046683,
-   "sl": 153.74684,
-   "updates": 0,
-   "sentAt": 1797012048382,
-   "lastSeen": 1797119126291,
-   "silent": false
-  },
   "LINK|SELL|1796846400000|1796990400000": {
    "coin": "LINK",
    "direction": "SELL",
@@ -637,7 +626,7 @@
    "sl": 0.15661828,
    "updates": 0,
    "sentAt": 1797340527702,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "silent": false
   },
   "ARB|SELL|1797048000000|1797278400000": {
@@ -659,7 +648,7 @@
    "sl": 0.03767548,
    "updates": 0,
    "sentAt": 1797350447722,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "silent": false
   },
   "CAP|BUY|1797062400000|1797336000000": {
@@ -681,7 +670,7 @@
    "sl": 456.07916,
    "updates": 0,
    "sentAt": 1797358527954,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "silent": false
   }
  },
@@ -1574,7 +1563,7 @@
    "coin": "DOGE",
    "direction": "SELL",
    "at": 1797239728899,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 0.0474,
    "sl": 0.051114940000000005,
    "tps": [
@@ -1718,7 +1707,7 @@
    "coin": "SUI",
    "direction": "SELL",
    "at": 1797262238936,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 0.5793,
    "sl": 0.6091338000000001,
    "tps": [
@@ -1934,7 +1923,7 @@
    "coin": "MEME",
    "direction": "SELL",
    "at": 1797310860537,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 0.0003562,
    "sl": 0.0004581396,
    "tps": [
@@ -1988,7 +1977,7 @@
    "coin": "PEPE",
    "direction": "SELL",
    "at": 1797328848955,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 0.0000034882,
    "sl": 0.000003864992,
    "tps": [
@@ -2024,7 +2013,7 @@
    "coin": "FIL",
    "direction": "SELL",
    "at": 1797347727467,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 0.3682,
    "sl": 0.4255036,
    "tps": [
@@ -2060,7 +2049,7 @@
    "coin": "SOL",
    "direction": "SELL",
    "at": 1797372046496,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 55.41,
    "sl": 58.24384,
    "tps": [
@@ -2078,7 +2067,7 @@
    "coin": "LINK",
    "direction": "SELL",
    "at": 1797377437825,
-   "lastSeen": 1797377437825,
+   "lastSeen": 1797378331963,
    "entry": 6.974,
    "sl": 7.422166,
    "tps": [
@@ -6649,5 +6638,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1797377437825
+ "updatedAt": 1797378331963
 }
