@@ -560,7 +560,7 @@
    "sl": 4.7036052,
    "updates": 0,
    "sentAt": 1797264928825,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "silent": false
   },
   "STRK|BUY|1797220800000|1797264000000": {
@@ -571,7 +571,7 @@
    "sl": 0.0371144,
    "updates": 0,
    "sentAt": 1797299129236,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "silent": false
   }
  },
@@ -1338,7 +1338,7 @@
    "coin": "BTC",
    "direction": "SELL",
    "at": 1797180326625,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 47597.1,
    "sl": 50840.5738,
    "tps": [
@@ -1464,7 +1464,7 @@
    "coin": "DOGE",
    "direction": "SELL",
    "at": 1797239728899,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 0.0474,
    "sl": 0.051114940000000005,
    "tps": [
@@ -1482,7 +1482,7 @@
    "coin": "AVAX",
    "direction": "SELL",
    "at": 1797239728899,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 5.716,
    "sl": 5.886872,
    "tps": [
@@ -1500,7 +1500,7 @@
    "coin": "SUI",
    "direction": "SELL",
    "at": 1797240641103,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 0.5744,
    "sl": 0.5925018,
    "tps": [
@@ -1518,7 +1518,7 @@
    "coin": "LINK",
    "direction": "SELL",
    "at": 1797252328317,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 7.157,
    "sl": 7.609052,
    "tps": [
@@ -1590,7 +1590,7 @@
    "coin": "BNB",
    "direction": "SELL",
    "at": 1797256849304,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 447.24,
    "sl": 472.80744000000004,
    "tps": [
@@ -1608,7 +1608,7 @@
    "coin": "SUI",
    "direction": "SELL",
    "at": 1797262238936,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 0.5793,
    "sl": 0.6091338000000001,
    "tps": [
@@ -1626,7 +1626,7 @@
    "coin": "XRP",
    "direction": "SELL",
    "at": 1797265840263,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 0.77,
    "sl": 0.8171615999999999,
    "tps": [
@@ -1662,7 +1662,7 @@
    "coin": "ETH",
    "direction": "SELL",
    "at": 1797272138771,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 1439.08,
    "sl": 1547.49818,
    "tps": [
@@ -1698,7 +1698,7 @@
    "coin": "SUI",
    "direction": "SELL",
    "at": 1797288333448,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 0.5493,
    "sl": 0.6119606,
    "tps": [
@@ -1770,7 +1770,7 @@
    "coin": "USELESS",
    "direction": "SELL",
    "at": 1797299129236,
-   "lastSeen": 1797299129236,
+   "lastSeen": 1797300045171,
    "entry": 0.0785,
    "sl": 0.09196206,
    "tps": [
@@ -5730,5 +5730,5 @@
    "warned": false
   }
  ],
- "updatedAt": 1797299129236
+ "updatedAt": 1797300045171
 }
