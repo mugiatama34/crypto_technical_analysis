@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797411452942,
+ "updatedAt": 1797412358370,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7520,11 +7520,11 @@
    "sentAt": 1797407128824,
    "createdAt": 1797407831155,
    "paper": {
-    "status": "waiting",
+    "status": "missed",
     "entry": 0.206312,
     "filledAt": null,
     "confirmedAt": null,
-    "closedAt": null,
+    "closedAt": 1797411649310,
     "R": null
    },
    "orders": {
@@ -7537,7 +7537,8 @@
      "status": "New",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797407832474
+     "updatedAt": 1797407832474,
+     "cancelAt": 1797412358370
     }
    },
    "stops": [],
@@ -7565,7 +7566,8 @@
    "riskUsd": 940.8,
    "riskTarget": 940.8,
    "leverage": 20,
-   "lastAtCreate": 0.2003
+   "lastAtCreate": 0.2003,
+   "cancelWhy": "kâğıt missed"
   },
   "PENGU|4H|short|35|1797408047401": {
    "id": "PENGU|4H|short|35|1797408047401",
@@ -7678,6 +7680,58 @@
    "riskTarget": 940.8,
    "leverage": 14,
    "lastAtCreate": 0.09753
+  },
+  "JELLYJELLY|4H|long|17|1797411649310": {
+   "id": "JELLYJELLY|4H|long|17|1797411649310",
+   "coin": "JELLYJELLY",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1797411649310,
+   "createdAt": 1797412358370,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0557444,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-f368c1b9ae98cfd6-E",
+     "at": 1797412358370,
+     "qty": 366070,
+     "price": 0.05574,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "JELLYJELLYUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.000010",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.05574,
+    "stop": 0.05317,
+    "tp1": 0.06038,
+    "tp2": 0.06279,
+    "early": 0.05641,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 366070,
+   "riskUsd": 940.7999,
+   "riskTarget": 940.8,
+   "leverage": 14,
+   "lastAtCreate": 0.05881
   }
  },
  "insts": {
@@ -10358,6 +10412,16 @@
    "qty": 226153.8,
    "entry": 0.09151,
    "stop": 0.08735,
+   "lev": 14
+  },
+  {
+   "at": 1797412358370,
+   "id": "JELLYJELLY|4H|long|17|1797411649310",
+   "symbol": "JELLYJELLYUSDT",
+   "ev": "emir",
+   "qty": 366070,
+   "entry": 0.05574,
+   "stop": 0.05317,
    "lev": 14
   }
  ],
