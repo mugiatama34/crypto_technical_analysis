@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797436837756,
+ "updatedAt": 1797437742546,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7636,9 +7636,9 @@
    "sentAt": 1797408926978,
    "createdAt": 1797409641774,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.0915141,
-    "filledAt": null,
+    "filledAt": 1797436800000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -7650,10 +7650,31 @@
      "qty": 226153.8,
      "price": 0.09151,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797409644039
+     "status": "Filled",
+     "cumExecQty": 226153.8,
+     "avgPrice": 0.09151,
+     "updatedAt": 1797436871203
+    },
+    "T1": {
+     "link": "bd-4d8d6782c9423620-T1",
+     "at": 1797437742546,
+     "qty": 113076.9,
+     "price": 0.09261,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-4d8d6782c9423620-T2",
+     "at": 1797437742546,
+     "qty": 56538.4,
+     "price": 0.09774,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-4d8d6782c9423620-T3",
+     "at": 1797437742546,
+     "qty": 56538.5,
+     "price": 0.10188,
+     "type": "Limit"
     }
    },
    "stops": [],
@@ -7665,7 +7686,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 0.09151,
@@ -7681,7 +7702,36 @@
    "riskUsd": 940.7998,
    "riskTarget": 940.8,
    "leverage": 14,
-   "lastAtCreate": 0.09753
+   "lastAtCreate": 0.09753,
+   "fill": {
+    "price": 0.09151,
+    "qty": 226153.8,
+    "at": 1797436871203,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.09261,
+     "qty": 113076.9
+    },
+    {
+     "tag": "T2",
+     "price": 0.09774,
+     "qty": 56538.4
+    },
+    {
+     "tag": "T3",
+     "price": 0.10188,
+     "qty": 56538.5
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1797436871203,
+    "paperAt": 1797436800000,
+    "minutes": -1
+   }
   },
   "JELLYJELLY|4H|long|17|1797411649310": {
    "id": "JELLYJELLY|4H|long|17|1797411649310",
@@ -10447,6 +10497,15 @@
    "symbol": "JELLYJELLYUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1797437742546,
+   "id": "ALGO|4H|long|25|1797408926978",
+   "symbol": "ALGOUSDT",
+   "ev": "dolum",
+   "price": 0.09151,
+   "qty": 226153.8,
+   "paper": "active"
   }
  ],
  "lastError": null
