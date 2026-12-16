@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797406927077,
+ "updatedAt": 1797407831155,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7510,6 +7510,58 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1797396078860
+  },
+  "ONDO|4H|short|38|1797407128824": {
+   "id": "ONDO|4H|short|38|1797407128824",
+   "coin": "ONDO",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1797407128824,
+   "createdAt": 1797407831155,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.206312,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-f2daf5a686a68dfd-E",
+     "at": 1797407831155,
+     "qty": 156800,
+     "price": 0.2063,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ONDOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.2063,
+    "stop": 0.2123,
+    "tp1": 0.1984,
+    "tp2": 0.1925,
+    "early": 0.2039,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 156800,
+   "riskUsd": 940.8,
+   "riskTarget": 940.8,
+   "leverage": 20,
+   "lastAtCreate": 0.2003
   }
  },
  "insts": {
@@ -7738,7 +7790,7 @@
    }
   },
   "ONDO": {
-   "at": 1797025880873,
+   "at": 1797407831155,
    "inst": {
     "coin": "ONDO",
     "symbol": "ONDOUSDT",
@@ -10147,6 +10199,16 @@
    "ev": "kapanış",
    "R": 0.227,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1797407831155,
+   "id": "ONDO|4H|short|38|1797407128824",
+   "symbol": "ONDOUSDT",
+   "ev": "emir",
+   "qty": 156800,
+   "entry": 0.2063,
+   "stop": 0.2123,
+   "lev": 20
   }
  ],
  "lastError": null
