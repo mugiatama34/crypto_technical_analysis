@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797380701642,
+ "updatedAt": 1797381605489,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7303,6 +7303,58 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1797032221333
+  },
+  "JELLYJELLY|4H|long|17|1797381049941": {
+   "id": "JELLYJELLY|4H|long|17|1797381049941",
+   "coin": "JELLYJELLY",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1797381049941,
+   "createdAt": 1797381605489,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0557444,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-087f31ec9fbcfc9c-E",
+     "at": 1797381605489,
+     "qty": 365241,
+     "price": 0.05574,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "JELLYJELLYUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.000010",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.05574,
+    "stop": 0.05317,
+    "tp1": 0.0596,
+    "tp2": 0.06279,
+    "early": 0.05641,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 365241,
+   "riskUsd": 938.6694,
+   "riskTarget": 938.67,
+   "leverage": 14,
+   "lastAtCreate": 0.05758
   }
  },
  "insts": {
@@ -7924,6 +7976,20 @@
     "minQty": 0.1,
     "minNotional": 5,
     "maxLev": 50
+   }
+  },
+  "JELLYJELLY": {
+   "at": 1797381605489,
+   "inst": {
+    "coin": "JELLYJELLY",
+    "symbol": "JELLYJELLYUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.000010",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 20
    }
   }
  },
@@ -9874,6 +9940,16 @@
    "symbol": "UNIUSDT",
    "ev": "iptal",
    "why": "kâğıt expired"
+  },
+  {
+   "at": 1797381605489,
+   "id": "JELLYJELLY|4H|long|17|1797381049941",
+   "symbol": "JELLYJELLYUSDT",
+   "ev": "emir",
+   "qty": 365241,
+   "entry": 0.05574,
+   "stop": 0.05317,
+   "lev": 14
   }
  ],
  "lastError": null
