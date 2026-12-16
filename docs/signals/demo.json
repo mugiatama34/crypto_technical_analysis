@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797458561463,
+ "updatedAt": 1797459466609,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7672,10 +7672,10 @@
      "qty": 56538.4,
      "price": 0.09774,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797437744428
+     "status": "Filled",
+     "cumExecQty": 56538.4,
+     "avgPrice": 0.09774,
+     "updatedAt": 1797459207362
     },
     "T3": {
      "link": "bd-4d8d6782c9423620-T3",
@@ -7694,6 +7694,11 @@
      "price": 0.09151,
      "at": 1797441362367,
      "why": "erken hedef doldu → stop girişe"
+    },
+    {
+     "price": 0.09261,
+     "at": 1797459466609,
+     "why": "TP1 (ara kademe) doldu → stop erken hedefe"
     }
    ],
    "deviations": [],
@@ -7750,7 +7755,7 @@
     "paperAt": 1797436800000,
     "minutes": -1
    },
-   "stopLevel": 0.09151
+   "stopLevel": 0.09261
   },
   "JELLYJELLY|4H|long|17|1797411649310": {
    "id": "JELLYJELLY|4H|long|17|1797411649310",
@@ -10610,6 +10615,14 @@
    "symbol": "DASHUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1797459466609,
+   "id": "ALGO|4H|long|25|1797408926978",
+   "symbol": "ALGOUSDT",
+   "ev": "stop",
+   "price": 0.09261,
+   "why": "TP1 (ara kademe) doldu → stop erken hedefe"
   }
  ],
  "lastError": null
