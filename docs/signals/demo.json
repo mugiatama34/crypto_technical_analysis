@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797408736243,
+ "updatedAt": 1797409641774,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7589,7 +7589,11 @@
      "at": 1797408736243,
      "qty": 8875470,
      "price": 0.003185,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797408737996
     }
    },
    "stops": [],
@@ -7618,6 +7622,58 @@
    "riskTarget": 940.8,
    "leverage": 20,
    "lastAtCreate": 0.003113
+  },
+  "ALGO|4H|long|25|1797408926978": {
+   "id": "ALGO|4H|long|25|1797408926978",
+   "coin": "ALGO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1797408926978,
+   "createdAt": 1797409641774,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0915141,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-4d8d6782c9423620-E",
+     "at": 1797409641774,
+     "qty": 226153.8,
+     "price": 0.09151,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALGOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.09151,
+    "stop": 0.08735,
+    "tp1": 0.09774,
+    "tp2": 0.10188,
+    "early": 0.09261,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 226153.8,
+   "riskUsd": 940.7998,
+   "riskTarget": 940.8,
+   "leverage": 14,
+   "lastAtCreate": 0.09753
   }
  },
  "insts": {
@@ -8253,6 +8309,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 20
+   }
+  },
+  "ALGO": {
+   "at": 1797409641774,
+   "inst": {
+    "coin": "ALGO",
+    "symbol": "ALGOUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1,
+    "minNotional": 5,
+    "maxLev": 75
    }
   }
  },
@@ -10275,6 +10345,16 @@
    "entry": 0.003185,
    "stop": 0.003291,
    "lev": 20
+  },
+  {
+   "at": 1797409641774,
+   "id": "ALGO|4H|long|25|1797408926978",
+   "symbol": "ALGOUSDT",
+   "ev": "emir",
+   "qty": 226153.8,
+   "entry": 0.09151,
+   "stop": 0.08735,
+   "lev": 14
   }
  ],
  "lastError": null
