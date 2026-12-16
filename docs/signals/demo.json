@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797384319258,
+ "updatedAt": 1797385223915,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7313,9 +7313,9 @@
    "sentAt": 1797381049941,
    "createdAt": 1797381605489,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.0557444,
-    "filledAt": null,
+    "filledAt": 1797383700000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -7327,10 +7327,31 @@
      "qty": 365241,
      "price": 0.05574,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797381606947
+     "status": "Filled",
+     "cumExecQty": 365241,
+     "avgPrice": 0.05574,
+     "updatedAt": 1797384546360
+    },
+    "T1": {
+     "link": "bd-087f31ec9fbcfc9c-T1",
+     "at": 1797385223915,
+     "qty": 182620,
+     "price": 0.05641,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-087f31ec9fbcfc9c-T2",
+     "at": 1797385223915,
+     "qty": 91310,
+     "price": 0.0596,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-087f31ec9fbcfc9c-T3",
+     "at": 1797385223915,
+     "qty": 91311,
+     "price": 0.06279,
+     "type": "Limit"
     }
    },
    "stops": [],
@@ -7342,7 +7363,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 0.05574,
@@ -7358,7 +7379,36 @@
    "riskUsd": 938.6694,
    "riskTarget": 938.67,
    "leverage": 14,
-   "lastAtCreate": 0.05758
+   "lastAtCreate": 0.05758,
+   "fill": {
+    "price": 0.05574,
+    "qty": 365241,
+    "at": 1797384546360,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.05641,
+     "qty": 182620
+    },
+    {
+     "tag": "T2",
+     "price": 0.0596,
+     "qty": 91310
+    },
+    {
+     "tag": "T3",
+     "price": 0.06279,
+     "qty": 91311
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1797384546360,
+    "paperAt": 1797383700000,
+    "minutes": -14
+   }
   }
  },
  "insts": {
@@ -9954,6 +10004,15 @@
    "entry": 0.05574,
    "stop": 0.05317,
    "lev": 14
+  },
+  {
+   "at": 1797385223915,
+   "id": "JELLYJELLY|4H|long|17|1797381049941",
+   "symbol": "JELLYJELLYUSDT",
+   "ev": "dolum",
+   "price": 0.05574,
+   "qty": 365241,
+   "paper": "active"
   }
  ],
  "lastError": null
