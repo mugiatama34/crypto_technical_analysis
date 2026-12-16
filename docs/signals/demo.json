@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797414170755,
+ "updatedAt": 1797415076166,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7706,10 +7706,10 @@
      "qty": 366070,
      "price": 0.05574,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797412361327,
+     "updatedAt": 1797414172678,
      "cancelAt": 1797414170755
     }
    },
@@ -7722,7 +7722,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 0.05574,
@@ -7739,7 +7739,9 @@
    "riskTarget": 940.8,
    "leverage": 14,
    "lastAtCreate": 0.05881,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1797415076166
   }
  },
  "insts": {
@@ -10436,6 +10438,13 @@
    "at": 1797413264936,
    "id": "ONDO|4H|short|38|1797407128824",
    "symbol": "ONDOUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
+  },
+  {
+   "at": 1797415076166,
+   "id": "JELLYJELLY|4H|long|17|1797411649310",
+   "symbol": "JELLYJELLYUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
   }
