@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797385223915,
+ "updatedAt": 1797386129115,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7313,7 +7313,7 @@
    "sentAt": 1797381049941,
    "createdAt": 1797381605489,
    "paper": {
-    "status": "active",
+    "status": "early",
     "entry": 0.0557444,
     "filledAt": 1797383700000,
     "confirmedAt": null,
@@ -7337,24 +7337,42 @@
      "at": 1797385223915,
      "qty": 182620,
      "price": 0.05641,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 182620,
+     "avgPrice": 0.05722,
+     "updatedAt": 1797385225112
     },
     "T2": {
      "link": "bd-087f31ec9fbcfc9c-T2",
      "at": 1797385223915,
      "qty": 91310,
      "price": 0.0596,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797385225313
     },
     "T3": {
      "link": "bd-087f31ec9fbcfc9c-T3",
      "at": 1797385223915,
      "qty": 91311,
      "price": 0.06279,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797385225511
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.05574,
+     "at": 1797386129115,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [],
    "symbol": "JELLYJELLYUSDT",
    "mult": 1,
@@ -7408,7 +7426,8 @@
     "exchangeAt": 1797384546360,
     "paperAt": 1797383700000,
     "minutes": -14
-   }
+   },
+   "stopLevel": 0.05574
   }
  },
  "insts": {
@@ -10013,6 +10032,14 @@
    "price": 0.05574,
    "qty": 365241,
    "paper": "active"
+  },
+  {
+   "at": 1797386129115,
+   "id": "JELLYJELLY|4H|long|17|1797381049941",
+   "symbol": "JELLYJELLYUSDT",
+   "ev": "stop",
+   "price": 0.05574,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
