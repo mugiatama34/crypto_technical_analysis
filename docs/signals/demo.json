@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797449508641,
+ "updatedAt": 1797450414191,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7821,11 +7821,11 @@
    "sentAt": 1797447648147,
    "createdAt": 1797448602386,
    "paper": {
-    "status": "waiting",
+    "status": "missed",
     "entry": 27.1169,
     "filledAt": null,
     "confirmedAt": null,
-    "closedAt": null,
+    "closedAt": 1797450339710,
     "R": null
    },
    "orders": {
@@ -7838,7 +7838,8 @@
      "status": "New",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797448604549
+     "updatedAt": 1797448604549,
+     "cancelAt": 1797450414191
     }
    },
    "stops": [],
@@ -7866,7 +7867,8 @@
    "riskUsd": 947.5552,
    "riskTarget": 947.56,
    "leverage": 20,
-   "lastAtCreate": 26.11
+   "lastAtCreate": 26.11,
+   "cancelWhy": "kâğıt missed"
   }
  },
  "insts": {
