@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797440457477,
+ "updatedAt": 1797441362367,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7661,10 +7661,10 @@
      "qty": 113076.9,
      "price": 0.09261,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797437744245
+     "status": "Filled",
+     "cumExecQty": 113076.9,
+     "avgPrice": 0.09261,
+     "updatedAt": 1797440697241
     },
     "T2": {
      "link": "bd-4d8d6782c9423620-T2",
@@ -7689,7 +7689,13 @@
      "updatedAt": 1797437744631
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.09151,
+     "at": 1797441362367,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [],
    "symbol": "ALGOUSDT",
    "mult": 1,
@@ -7743,7 +7749,8 @@
     "exchangeAt": 1797436871203,
     "paperAt": 1797436800000,
     "minutes": -1
-   }
+   },
+   "stopLevel": 0.09151
   },
   "JELLYJELLY|4H|long|17|1797411649310": {
    "id": "JELLYJELLY|4H|long|17|1797411649310",
@@ -10518,6 +10525,14 @@
    "price": 0.09151,
    "qty": 226153.8,
    "paper": "active"
+  },
+  {
+   "at": 1797441362367,
+   "id": "ALGO|4H|long|25|1797408926978",
+   "symbol": "ALGOUSDT",
+   "ev": "stop",
+   "price": 0.09151,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
