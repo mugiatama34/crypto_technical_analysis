@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797391555531,
+ "updatedAt": 1797392459712,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7428,6 +7428,58 @@
     "minutes": -14
    },
    "stopLevel": 0.05574
+  },
+  "DASH|4H|short|42|1797391838183": {
+   "id": "DASH|4H|short|42|1797391838183",
+   "coin": "DASH",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1797391838183,
+   "createdAt": 1797392459712,
+   "paper": {
+    "status": "waiting",
+    "entry": 28.39,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-9d2cc12ab4f4c1f5-E",
+     "at": 1797392459712,
+     "qty": 1347.07,
+     "price": 28.39,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "DASHUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.01",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 28.39,
+    "stop": 29.09,
+    "tp1": 27.35,
+    "tp2": 26.11,
+    "early": 28.05,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 1347.07,
+   "riskUsd": 942.949,
+   "riskTarget": 942.95,
+   "leverage": 20,
+   "lastAtCreate": 27.36
   }
  },
  "insts": {
@@ -7488,7 +7540,7 @@
    }
   },
   "DASH": {
-   "at": 1796357691295,
+   "at": 1797392459712,
    "inst": {
     "coin": "DASH",
     "symbol": "DASHUSDT",
@@ -10040,6 +10092,16 @@
    "ev": "stop",
    "price": 0.05574,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1797392459712,
+   "id": "DASH|4H|short|42|1797391838183",
+   "symbol": "DASHUSDT",
+   "ev": "emir",
+   "qty": 1347.07,
+   "entry": 28.39,
+   "stop": 29.09,
+   "lev": 20
   }
  ],
  "lastError": null
