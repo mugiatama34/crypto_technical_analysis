@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797396983708,
+ "updatedAt": 1797397887792,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7313,12 +7313,12 @@
    "sentAt": 1797381049941,
    "createdAt": 1797381605489,
    "paper": {
-    "status": "early",
+    "status": "be",
     "entry": 0.0557444,
     "filledAt": 1797383700000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1797397247941,
+    "R": 0.12993026959832255
    },
    "orders": {
     "E": {
@@ -7349,10 +7349,10 @@
      "qty": 91310,
      "price": 0.0596,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797385225313
+     "updatedAt": 1797397149952
     },
     "T3": {
      "link": "bd-087f31ec9fbcfc9c-T3",
@@ -7360,10 +7360,10 @@
      "qty": 91311,
      "price": 0.06279,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797385225511
+     "updatedAt": 1797397149000
     }
    },
    "stops": [
@@ -7373,7 +7373,17 @@
      "why": "erken hedef doldu → stop girişe"
     }
    ],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "sonuc_farki",
+     "at": 1797397887792,
+     "exchangeR": 0.227,
+     "paperR": 0.13,
+     "diff": 0.097,
+     "paper": "be",
+     "exchange": "taşınmış stop"
+    }
+   ],
    "symbol": "JELLYJELLYUSDT",
    "mult": 1,
    "inst": {
@@ -7381,7 +7391,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": 1,
     "entry": 0.05574,
@@ -7427,7 +7437,19 @@
     "paperAt": 1797383700000,
     "minutes": -14
    },
-   "stopLevel": 0.05574
+   "stopLevel": 0.05574,
+   "closed": {
+    "at": 1797397887792,
+    "pnl": 213.1923,
+    "pnlSrc": "closed-pnl",
+    "R": 0.227,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "be"
+   },
+   "paperDone": true
   },
   "DASH|4H|short|42|1797391838183": {
    "id": "DASH|4H|short|42|1797391838183",
@@ -10117,6 +10139,14 @@
    "symbol": "DASHUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1797397887792,
+   "id": "JELLYJELLY|4H|long|17|1797381049941",
+   "symbol": "JELLYJELLYUSDT",
+   "ev": "kapanış",
+   "R": 0.227,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
