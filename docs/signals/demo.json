@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797407831155,
+ "updatedAt": 1797408736243,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7533,7 +7533,11 @@
      "at": 1797407831155,
      "qty": 156800,
      "price": 0.2063,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797407832474
     }
    },
    "stops": [],
@@ -7562,6 +7566,58 @@
    "riskTarget": 940.8,
    "leverage": 20,
    "lastAtCreate": 0.2003
+  },
+  "PENGU|4H|short|35|1797408047401": {
+   "id": "PENGU|4H|short|35|1797408047401",
+   "coin": "PENGU",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1797408047401,
+   "createdAt": 1797408736243,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.003185,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-9e87c8dff6c4e9c2-E",
+     "at": 1797408736243,
+     "qty": 8875470,
+     "price": 0.003185,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "PENGUUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.000001",
+    "qtyStep": "10",
+    "minQty": 10
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.003185,
+    "stop": 0.003291,
+    "tp1": 0.003027,
+    "tp2": 0.002923,
+    "early": 0.003147,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 8875470,
+   "riskUsd": 940.7998,
+   "riskTarget": 940.8,
+   "leverage": 20,
+   "lastAtCreate": 0.003113
   }
  },
  "insts": {
@@ -7818,7 +7874,7 @@
    }
   },
   "PENGU": {
-   "at": 1795428770808,
+   "at": 1797408736243,
    "inst": {
     "coin": "PENGU",
     "symbol": "PENGUUSDT",
@@ -10208,6 +10264,16 @@
    "qty": 156800,
    "entry": 0.2063,
    "stop": 0.2123,
+   "lev": 20
+  },
+  {
+   "at": 1797408736243,
+   "id": "PENGU|4H|short|35|1797408047401",
+   "symbol": "PENGUUSDT",
+   "ev": "emir",
+   "qty": 8875470,
+   "entry": 0.003185,
+   "stop": 0.003291,
    "lev": 20
   }
  ],
