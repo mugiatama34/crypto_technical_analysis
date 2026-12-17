@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797471231268,
+ "updatedAt": 1797472136149,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7580,9 +7580,9 @@
    "sentAt": 1797408047401,
    "createdAt": 1797408736243,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.003185,
-    "filledAt": null,
+    "filledAt": 1797465600000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -7594,10 +7594,31 @@
      "qty": 8875470,
      "price": 0.003185,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797408737996
+     "status": "Filled",
+     "cumExecQty": 8875470,
+     "avgPrice": 0.003185,
+     "updatedAt": 1797471575820
+    },
+    "T1": {
+     "link": "bd-9e87c8dff6c4e9c2-T1",
+     "at": 1797472136149,
+     "qty": 4437730,
+     "price": 0.003147,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-9e87c8dff6c4e9c2-T2",
+     "at": 1797472136149,
+     "qty": 2218860,
+     "price": 0.003027,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-9e87c8dff6c4e9c2-T3",
+     "at": 1797472136149,
+     "qty": 2218880,
+     "price": 0.002923,
+     "type": "Limit"
     }
    },
    "stops": [],
@@ -7609,7 +7630,7 @@
     "qtyStep": "10",
     "minQty": 10
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.003185,
@@ -7625,7 +7646,36 @@
    "riskUsd": 940.7998,
    "riskTarget": 940.8,
    "leverage": 20,
-   "lastAtCreate": 0.003113
+   "lastAtCreate": 0.003113,
+   "fill": {
+    "price": 0.003185,
+    "qty": 8875470,
+    "at": 1797471575820,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.003147,
+     "qty": 4437730
+    },
+    {
+     "tag": "T2",
+     "price": 0.003027,
+     "qty": 2218860
+    },
+    {
+     "tag": "T3",
+     "price": 0.002923,
+     "qty": 2218880
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1797471575820,
+    "paperAt": 1797465600000,
+    "minutes": -100
+   }
   },
   "ALGO|4H|long|25|1797408926978": {
    "id": "ALGO|4H|long|25|1797408926978",
@@ -10623,6 +10673,15 @@
    "ev": "stop",
    "price": 0.09261,
    "why": "TP1 (ara kademe) doldu → stop erken hedefe"
+  },
+  {
+   "at": 1797472136149,
+   "id": "PENGU|4H|short|35|1797408047401",
+   "symbol": "PENGUUSDT",
+   "ev": "dolum",
+   "price": 0.003185,
+   "qty": 8875470,
+   "paper": "active"
   }
  ],
  "lastError": null
