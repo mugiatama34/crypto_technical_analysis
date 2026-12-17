@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797541806710,
+ "updatedAt": 1797542711625,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -6837,12 +6837,12 @@
    "sentAt": 1796808642313,
    "createdAt": 1796809592422,
    "paper": {
-    "status": "early",
+    "status": "be",
     "entry": 0.801358,
     "filledAt": 1796811300000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1797542127692,
+    "R": 0.586229645032803
    },
    "orders": {
     "E": {
@@ -6914,6 +6914,15 @@
      "target": 0.8014,
      "last": 0.8053,
      "why": "erken hedef doldu → stop girişe"
+    },
+    {
+     "kind": "sonuc_farki",
+     "at": 1797542711625,
+     "exchangeR": 0.069,
+     "paperR": 0.586,
+     "diff": -0.517,
+     "paper": "be",
+     "exchange": "piyasa (stop taşınamadı)"
     }
    ],
    "symbol": "XRPUSDT",
@@ -6979,7 +6988,8 @@
      "T1"
     ],
     "paperStatus": "active"
-   }
+   },
+   "paperDone": true
   },
   "GRAM|4H|short|32|1796812246006": {
    "id": "GRAM|4H|short|32|1796812246006",
@@ -7985,7 +7995,11 @@
      "at": 1797541806710,
      "qty": 354045.1,
      "price": 0.10264,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797541808122
     }
    },
    "stops": [],
