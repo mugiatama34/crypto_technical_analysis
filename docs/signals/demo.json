@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797522817756,
+ "updatedAt": 1797523722962,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7708,12 +7708,12 @@
    "sentAt": 1797408926978,
    "createdAt": 1797409641774,
    "paper": {
-    "status": "early",
+    "status": "done",
     "entry": 0.0915141,
     "filledAt": 1797436800000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1797523246983,
+    "R": 1.129628041003922
    },
    "orders": {
     "E": {
@@ -7840,7 +7840,8 @@
      "T3"
     ],
     "paperStatus": "early"
-   }
+   },
+   "paperDone": true
   },
   "JELLYJELLY|4H|long|17|1797411649310": {
    "id": "JELLYJELLY|4H|long|17|1797411649310",
