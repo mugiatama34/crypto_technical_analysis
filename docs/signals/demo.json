@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797521913149,
+ "updatedAt": 1797522817756,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -7755,10 +7755,10 @@
      "qty": 56538.5,
      "price": 0.10188,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797437744631
+     "status": "Filled",
+     "cumExecQty": 56538.5,
+     "avgPrice": 0.10188,
+     "updatedAt": 1797522465444
     }
    },
    "stops": [
@@ -7781,7 +7781,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": 1,
     "entry": 0.09151,
@@ -7827,7 +7827,20 @@
     "paperAt": 1797436800000,
     "minutes": -1
    },
-   "stopLevel": 0.09261
+   "stopLevel": 0.09261,
+   "closed": {
+    "at": 1797522817756,
+    "pnl": 1053.5603,
+    "pnlSrc": "closed-pnl",
+    "R": 1.12,
+    "exitBy": "TP2",
+    "legs": [
+     "T1",
+     "T2",
+     "T3"
+    ],
+    "paperStatus": "early"
+   }
   },
   "JELLYJELLY|4H|long|17|1797411649310": {
    "id": "JELLYJELLY|4H|long|17|1797411649310",
@@ -10712,6 +10725,14 @@
    "ev": "kapanış",
    "R": -1.019,
    "exitBy": "stop"
+  },
+  {
+   "at": 1797522817756,
+   "id": "ALGO|4H|long|25|1797408926978",
+   "symbol": "ALGOUSDT",
+   "ev": "kapanış",
+   "R": 1.12,
+   "exitBy": "TP2"
   }
  ],
  "lastError": null
