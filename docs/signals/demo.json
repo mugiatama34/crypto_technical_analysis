@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797622307713,
+ "updatedAt": 1797623211775,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8326,6 +8326,58 @@
    "leverage": 14,
    "lastAtCreate": 0.05715,
    "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  "ALGO|4H|long|27|1797622241066": {
+   "id": "ALGO|4H|long|27|1797622241066",
+   "coin": "ALGO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1797622241066,
+   "createdAt": 1797623211775,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.102828,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-efded9583bad04f4-E",
+     "at": 1797623211775,
+     "qty": 310026.2,
+     "price": 0.10283,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALGOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.10283,
+    "stop": 0.09978,
+    "tp1": 0.10738,
+    "tp2": 0.11694,
+    "early": 0.10406,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 310026.2,
+   "riskUsd": 945.5799,
+   "riskTarget": 945.58,
+   "leverage": 20,
+   "lastAtCreate": 0.1069
   }
  },
  "insts": {
@@ -11206,6 +11258,16 @@
    "symbol": "BASEDUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  {
+   "at": 1797623211775,
+   "id": "ALGO|4H|long|27|1797622241066",
+   "symbol": "ALGOUSDT",
+   "ev": "emir",
+   "qty": 310026.2,
+   "entry": 0.10283,
+   "stop": 0.09978,
+   "lev": 20
   }
  ],
  "lastError": null
