@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797625022505,
+ "updatedAt": 1797625928239,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8350,10 +8350,10 @@
      "qty": 310026.2,
      "price": 0.10283,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797623213271,
+     "updatedAt": 1797625023498,
      "cancelAt": 1797625022505
     }
    },
@@ -8366,7 +8366,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 0.10283,
@@ -8383,7 +8383,9 @@
    "riskTarget": 945.58,
    "leverage": 20,
    "lastAtCreate": 0.1069,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1797625928239
   }
  },
  "insts": {
@@ -11274,6 +11276,13 @@
    "entry": 0.10283,
    "stop": 0.09978,
    "lev": 20
+  },
+  {
+   "at": 1797625928239,
+   "id": "ALGO|4H|long|27|1797622241066",
+   "symbol": "ALGOUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
