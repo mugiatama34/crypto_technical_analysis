@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797575270511,
+ "updatedAt": 1797576176228,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8119,9 +8119,9 @@
    "sentAt": 1797567333316,
    "createdAt": 1797568034414,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.102635,
-    "filledAt": null,
+    "filledAt": 1797574500000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -8143,21 +8143,33 @@
      "at": 1797575270511,
      "qty": 178047.1,
      "price": 0.10386,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797575271689
     },
     "T2": {
      "link": "bd-b3a1104be44877c3-T2",
      "at": 1797575270511,
      "qty": 89023.5,
      "price": 0.1066,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797575271869
     },
     "T3": {
      "link": "bd-b3a1104be44877c3-T3",
      "at": 1797575270511,
      "qty": 89023.7,
      "price": 0.11352,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797575272269
     }
    },
    "stops": [],
@@ -8215,7 +8227,12 @@
      "qty": 89023.7
     }
    ],
-   "legFails": {}
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1797575079052,
+    "paperAt": 1797574500000,
+    "minutes": -10
+   }
   }
  },
  "insts": {
