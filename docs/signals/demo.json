@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797595174400,
+ "updatedAt": 1797596078688,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8240,6 +8240,35 @@
     "minutes": -10
    },
    "stopLevel": 0.10264
+  },
+  "ALGO|4H|long|28|1797595269469": {
+   "id": "ALGO|4H|long|28|1797595269469",
+   "coin": "ALGO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1797595269469,
+   "createdAt": 1797596078688,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.102617,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALGOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "skipped",
+   "reason": "aynı sembolde açık demo işi var"
   }
  },
  "insts": {
@@ -11074,6 +11103,13 @@
    "ev": "stop",
    "price": 0.10264,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1797596078688,
+   "id": "ALGO|4H|long|28|1797595269469",
+   "symbol": "ALGOUSDT",
+   "ev": "atlandı",
+   "why": "aynı sembolde açık demo işi var"
   }
  ],
  "lastError": null
