@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797552663127,
+ "updatedAt": 1797553567704,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8007,10 +8007,10 @@
      "qty": 177022.5,
      "price": 0.10387,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1797550854074
+     "status": "Filled",
+     "cumExecQty": 177022.5,
+     "avgPrice": 0.10387,
+     "updatedAt": 1797553035125
     },
     "T2": {
      "link": "bd-4582ecc9a838b79e-T2",
@@ -8035,7 +8035,13 @@
      "updatedAt": 1797550854467
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.10264,
+     "at": 1797553567704,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [],
    "symbol": "ALGOUSDT",
    "mult": 1,
@@ -8089,7 +8095,8 @@
     "exchangeAt": 1797549991733,
     "paperAt": 1797549300000,
     "minutes": -12
-   }
+   },
+   "stopLevel": 0.10264
   }
  },
  "insts": {
@@ -10881,6 +10888,14 @@
    "price": 0.10264,
    "qty": 354045.1,
    "paper": "active"
+  },
+  {
+   "at": 1797553567704,
+   "id": "ALGO|4H|long|27|1797541248552",
+   "symbol": "ALGOUSDT",
+   "ev": "stop",
+   "price": 0.10264,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
