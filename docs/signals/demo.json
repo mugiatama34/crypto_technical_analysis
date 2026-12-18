@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797555376993,
+ "updatedAt": 1797556281491,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8018,10 +8018,10 @@
      "qty": 88511.2,
      "price": 0.10662,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797550854260
+     "updatedAt": 1797555478518
     },
     "T3": {
      "link": "bd-4582ecc9a838b79e-T3",
@@ -8029,10 +8029,10 @@
      "qty": 88511.4,
      "price": 0.11352,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1797550854467
+     "updatedAt": 1797555477773
     }
    },
    "stops": [
@@ -8050,7 +8050,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": 1,
     "entry": 0.10264,
@@ -8096,7 +8096,18 @@
     "paperAt": 1797549300000,
     "minutes": -12
    },
-   "stopLevel": 0.10264
+   "stopLevel": 0.10264,
+   "closed": {
+    "at": 1797556281491,
+    "pnl": 189.643,
+    "pnlSrc": "closed-pnl",
+    "R": 0.201,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "early"
+   }
   }
  },
  "insts": {
@@ -10896,6 +10907,14 @@
    "ev": "stop",
    "price": 0.10264,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1797556281491,
+   "id": "ALGO|4H|long|27|1797541248552",
+   "symbol": "ALGOUSDT",
+   "ev": "kapanış",
+   "R": 0.201,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
