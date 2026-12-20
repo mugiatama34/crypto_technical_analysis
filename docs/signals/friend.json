@@ -191,9 +191,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 5.183,
+   "lastPrice": 5.107,
    "status": "open",
-   "unrealizedR": 0.635,
+   "unrealizedR": 0.684,
    "breakeven": true,
    "partialDone": false
   },
@@ -356,9 +356,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1566.98,
+   "lastPrice": 1539.17,
    "status": "open",
-   "unrealizedR": -0.366,
+   "unrealizedR": -0.292,
    "breakeven": false,
    "partialDone": false
   },
@@ -450,9 +450,9 @@
    "tp": 0.061154039999999986,
    "openTime": 1796643101000,
    "seenAt": 1796643930802,
-   "lastPrice": 0.11631,
+   "lastPrice": 0.11467,
    "status": "open",
-   "unrealizedR": -0.375,
+   "unrealizedR": -0.308,
    "breakeven": false,
    "partialDone": false
   },
@@ -545,10 +545,16 @@
    "openTime": 1797719091000,
    "seenAt": 1797719438798,
    "lastPrice": 0.06257,
-   "status": "open",
+   "status": "closed",
    "unrealizedR": 0.356,
    "breakeven": false,
-   "partialDone": false
+   "partialDone": false,
+   "exit": 0.06050967999999998,
+   "result": "TP",
+   "r": 0.866,
+   "pnl": 86.6004,
+   "partial": false,
+   "closeTime": 1797775331000
   },
   {
    "id": "TRUMP|1797740196000",
@@ -563,13 +569,13 @@
    "tp": 0.5932999999999999,
    "openTime": 1797740196000,
    "seenAt": 1797741044028,
-   "lastPrice": 0.7669,
+   "lastPrice": 0.7569,
    "status": "open",
-   "unrealizedR": -0.119,
+   "unrealizedR": -0.007,
    "breakeven": false,
    "partialDone": false
   }
  ],
- "updatedAt": 1797775249822,
+ "updatedAt": 1797776134344,
  "src": "r50-4h"
 }
