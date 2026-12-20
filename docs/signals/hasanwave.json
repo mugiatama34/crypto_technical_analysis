@@ -57,17 +57,6 @@
    "lastSeen": 1797503436620,
    "silent": false
   },
-  "DOT|SELL|1797336000000|1797436800000": {
-   "coin": "DOT",
-   "direction": "SELL",
-   "candKey": "DOT|SELL|1797336000000|1797436800000|1797480000000",
-   "trigger": 0.5179788466363494,
-   "sl": 0.5661012000000001,
-   "updates": 0,
-   "sentAt": 1797474636803,
-   "lastSeen": 1797496236160,
-   "silent": false
-  },
   "UNI|SELL|1797134400000|1797436800000": {
    "coin": "UNI",
    "direction": "SELL",
@@ -121,17 +110,6 @@
    "updates": 0,
    "sentAt": 1797489930111,
    "lastSeen": 1797526846750,
-   "silent": false
-  },
-  "GRAM|SELL|1797177600000|1797422400000": {
-   "coin": "GRAM",
-   "direction": "SELL",
-   "candKey": "GRAM|SELL|1797177600000|1797422400000|1797494400000",
-   "trigger": 0.7250620818264015,
-   "sl": 0.8041202,
-   "updates": 0,
-   "sentAt": 1797489930111,
-   "lastSeen": 1797496236160,
    "silent": false
   },
   "BCH|SELL|1797019200000|1797436800000": {
@@ -472,7 +450,7 @@
    "sl": 0.0006247096,
    "updates": 0,
    "sentAt": 1797614132542,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "silent": false
   },
   "ONDO|SELL|1797523200000|1797595200000": {
@@ -670,7 +648,7 @@
    "sl": 0.02633708,
    "updates": 0,
    "sentAt": 1797741044028,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "silent": false
   }
  },
@@ -2628,7 +2606,7 @@
    "coin": "TRUMP",
    "direction": "SELL",
    "at": 1797657333252,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 0.784,
    "sl": 0.8453156,
    "tps": [
@@ -2664,7 +2642,7 @@
    "coin": "OP",
    "direction": "SELL",
    "at": 1797692449854,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 0.06419,
    "sl": 0.06805192,
    "tps": [
@@ -2682,7 +2660,7 @@
    "coin": "RIVER",
    "direction": "BUY",
    "at": 1797716751983,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 1.1999,
    "sl": 0.9210018,
    "tps": [
@@ -2700,7 +2678,7 @@
    "coin": "PONS",
    "direction": "BUY",
    "at": 1797716751983,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 0.15849,
    "sl": 0.13573762,
    "tps": [
@@ -2718,7 +2696,7 @@
    "coin": "PONS",
    "direction": "BUY",
    "at": 1797732046502,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 0.16155,
    "sl": 0.13459544,
    "tps": [
@@ -2736,7 +2714,7 @@
    "coin": "STRK",
    "direction": "BUY",
    "at": 1797746448007,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 0.0478,
    "sl": 0.04059198,
    "tps": [
@@ -2754,7 +2732,7 @@
    "coin": "STRK",
    "direction": "BUY",
    "at": 1797747331726,
-   "lastSeen": 1797754536942,
+   "lastSeen": 1797755441690,
    "entry": 0.04828,
    "sl": 0.04067984,
    "tps": [
@@ -10138,5 +10116,5 @@
    "warned": true
   }
  ],
- "updatedAt": 1797754536942
+ "updatedAt": 1797755441690
 }
