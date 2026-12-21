@@ -506,3 +506,10 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Kullanıcı arkadaşının `elliott-hoca` skill'ini siteye taramaya eklemek istedi; önce ön kayıtlı ölçüm (`docs/arastirma/on-kayit-elliott-hoca.md`).
 - 4. dalga 0,382 limiti: eğ −0,164R (n 317) / doğr +0,454R (n 217), hedge'li −0,113 / −0,059 → **geçmedi**. 5'li onaylı giriş: 0 işlem → **sonuçsuz**.
 - Siteye bir şey eklenmedi; 0,618 × 1,272, 3. dalga, zigzag, flat, diyagonal presetleri zaten var. Ekleme biçimi kullanıcı kararı.
+
+## 21.12.2026 (yerel oturum) — tarayıcıya "4. dalga 0,382 (testi geçmedi)" preseti
+- **Kullanıcı kararı ("Etiketle ekle"):** K2 geçmediği halde ayrı tarama olarak eklendi; ad, açıklama ve sinyal notunda uyarı var. Kural değil,
+  bakılacak yer. Diğer presetler, puanları, bot ve gölge kayıtlar değişmedi (test: `tests/wave4.test.js`).
+- Kural `src/ew/wave4.js`'e taşındı, ölçüm de oradan okuyor; yeniden koşulan ölçüm birebir aynı. Tarayıcıda TP1 = 3'ün ucu, TP2 = −0,236
+  (ölçümde tek hedef −0,236 idi; notta yazıyor). 4H dışı zaman dilimi ölçülmedi (notta yazıyor).
+- Gerçek OKX verisiyle bakıldı (200 coin, 15m + 4H): 18 kurulum, konsol hatası yok. Testler 672 (670 geçti + 2 todo).

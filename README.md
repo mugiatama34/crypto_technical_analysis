@@ -252,6 +252,8 @@ ort. R(diğerleri), %95 gün bloklu bootstrap, eğitim / doğrulama; bilgi satı
 
 Elliott hocasının yöntemi (4H, 36 ay, ilk 50): `node backtest/lab/elliott-hoca.mjs` → `docs/backtest/elliott-hoca.json` (kurallar
 `backtest/lab/elliott-hoca.js`, ön kayıt `docs/arastirma/on-kayit-elliott-hoca.md`; sonuç: geçmedi / sonuçsuz, kural değil).
+Tarayıcıda ayrı preset: "4. dalga 0,382 (testi geçmedi)" (`ew_wave4`) — uyarı etiketiyle bakılacak yer; kural `src/ew/wave4.js` (ölçümle
+ortak), detektör `src/detectors/wave4.js`, yalnız `fibonacci.only: 'wave4'` ile çalışır: diğer presetlere, onların puanına ve bota girmez.
 
 ### SMC: süpürme → MSS → FVG %50 (arkadaşın kuralı)
 Lab aileleri `w3_*` (`backtest/lab/wave3.js`, 4H): dalga-3 limit bölge (dalga 2 sürerken, yakın kenar tek limit, 96 saat,

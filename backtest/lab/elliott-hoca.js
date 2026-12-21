@@ -6,17 +6,15 @@ import * as I from '../../src/data/indicators.js';
 import { zigzag, fillAtr, pivotsAsOf } from '../../src/core/zigzag.js';
 import { fibClusterOf, FIB_DEFAULTS } from '../../src/detectors/fibonacci.js';
 import { classifyPivots } from '../../src/ew/innerCount.js';
+import { W4, logLevel, planOk, wave4Plan } from '../../src/ew/wave4.js'; // K2 kuralı tarayıcıyla ortak
+export { logLevel, planOk, wave4Plan };
 
 export const EH = {
-  ks: [2, 3, 4], bufferAtr: 0.2, minStopPct: 1, minRR: 1.7,
+  ...W4,
   cluster: { ...FIB_DEFAULTS, clusterRetr: [0.618], clusterExt: [1.272], clusterTolAtr: 0.5, bRetr: [0.382, 1.0] }, maxDistAtr: 6,
   touchBars4h: 20, turnHours: 40, turnMaxHours: 80, turnK: 2, limitHours: 24,
-  w3Min: 1.618, k2MaxBars: 20,
 };
 const H = 3600e3, r8 = (x) => +Number(x).toPrecision(8);
-
-/** Log ölçekte a→b bacağının b'den r kadar geri çekilme seviyesi (r < 0: b'nin ötesi). */
-export const logLevel = (a, b, r) => Math.exp(Math.log(b) - r * (Math.log(b) - Math.log(a)));
 
 /** 1H mumlar → 4H (UTC 0/4/8…); yalnız 4 mumu tam olan dilimler. */
 export function to4h(h1) {
@@ -35,25 +33,6 @@ export function to4h(h1) {
 const atrOf = (cs) => fillAtr(I.atr(cs.map((c) => c.high), cs.map((c) => c.low), cs.map((c) => c.close), 14));
 /** İlk indeks: candles[i].time ≥ t. */
 export function idxAt(candles, t) { let lo = 0, hi = candles.length; while (lo < hi) { const m = (lo + hi) >> 1; if (candles[m].time >= t) hi = m; else lo = m + 1; } return lo; }
-
-/** Plan alt sınırları: stop uzaklığı ≥ %1 ve ilk hedefte RR ≥ 1,7. */
-export function planOk(p, o = EH) {
-  const risk = p.d * (p.entry - p.stop);
-  return risk > 0 && (100 * risk) / p.entry >= o.minStopPct && (p.d * (p.tp1 - p.entry)) / risk >= o.minRR;
-}
-
-/** 4H'de onaylı 0-1-2-3 → K2 planı ya da null. pts: [P0,P1,P2,P3]; atr: sinyal anı. */
-export function wave4Plan(pts, atr, o = EH) {
-  const [P0, P1, P2, P3] = pts, d = P1.price > P0.price ? 1 : -1, ln = (p) => Math.log(p.price);
-  if (d * (P2.price - P0.price) <= 0 || d * (P3.price - P1.price) <= 0) return null; // 2, 0'ı geçmez; 3, 1'in ucunu geçer
-  const w1 = Math.abs(ln(P1) - ln(P0)), w3 = Math.abs(ln(P3) - ln(P2));
-  if (!(w3 >= o.w3Min * w1)) return null;
-  const entry = logLevel(P2.price, P3.price, 0.382), stop = logLevel(P2.price, P3.price, 0.5) - d * o.bufferAtr * atr;
-  if (d * (entry - P1.price) <= 0 || d * (stop - P1.price) <= 0) return null; // 1'in alanı
-  const target = logLevel(P2.price, P3.price, -0.236);
-  const p = { d, direction: d === 1 ? 'long' : 'short', entry: r8(entry), stop: r8(stop), tp1: r8(target), tp2: r8(target), missTp: P3.price, inZone: false, atr, expireBars: Math.max(1, Math.min(o.k2MaxBars, P3.i - P2.i)), tags: { impBars: P3.i - P2.i, extI: P3.i } };
-  return planOk(p, o) ? p : null;
-}
 
 /** K2 planları: [{ i, plan }] (i: 4H sinyal mumu). */
 export function wave4Signals(c4, o = EH) {

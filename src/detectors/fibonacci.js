@@ -1,6 +1,7 @@
 // Fibonacci: son anlamlı bacağın geri çekilme seviyeleri, uzantı hedefleri, seviye çakışmaları (confluence).
 // Seviyeler TradingView ile aynı olsun diye doğrusal ölçek.
 import { signal } from '../core/signal.js';
+import { detect as detectWave4 } from './wave4.js';
 import { fibWaveOf } from '../ew/innerCount.js';
 
 export const FIB_DEFAULTS = {
@@ -15,7 +16,7 @@ export const FIB_DEFAULTS = {
   clusterTolAtr: 0.5, // iki seviye arasındaki fark en fazla bu × ATR
   minImpulseAtr: 3, // itki boyu en az bu × ATR
   bRetr: [0.382, 0.886], // B, A'yı bu aralıkta geri almalı
-  only: null, // 'cluster' → yalnız Fib kesişimi sinyali (preset)
+  only: null, // 'cluster' → yalnız Fib kesişimi sinyali · 'wave4' → yalnız 4. dalga kurulumu (preset; varsayılanda çalışmaz)
   clusterKs: null, // kesişim için denenecek ZigZag eşikleri (× ATR); null → yalnız swingK. Küçük TF'de [2,3,4] gürültüyü aşar
   // İç dalga sayımı (itki / A sınıfı) meta.wave'e her zaman yazılır (yalnız bilgi). waveNote: true → not metnine de eklenir
   // (tarayıcı presetleri). Varsayılan kapalı: canlı botun plan kayıtlarına / Claude istemine giden not metni değişmesin.
@@ -95,6 +96,7 @@ export function recentLegs(ctx, count, minLegAtr) {
 
 export function detect(ctx) {
   const o = { ...FIB_DEFAULTS, ...ctx.opts.fibonacci };
+  if (o.only === 'wave4') return detectWave4(ctx);
   const out = [];
   const price = ctx.price, tol = o.nearAtr * ctx.atrNow;
   // 0) Fib kesişimi (ABC): her iki pencere denenir, fiyata en yakın geçerli bölge alınır

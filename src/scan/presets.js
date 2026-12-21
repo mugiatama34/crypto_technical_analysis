@@ -43,6 +43,13 @@ export const PRESETS = [
     detectorOpts: { fibonacci: { only: 'cluster', clusterKs: [2, 3, 4], bRetr: [0.382, 1.0], clusterRetr: [0.618], clusterExt: [1.272], waveNote: true } },
   },
   {
+    // Hocanın 4. dalga kuralı; 21.12.2026 ölçümünde GEÇMEDİ (docs/arastirma/on-kayit-elliott-hoca.md). Kullanıcı kararı: uyarı etiketiyle
+    // ayrı tarama. Diğer presetlerde ve botta çalışmaz (only: 'wave4' yalnız burada).
+    id: 'ew_wave4', name: '4. dalga 0,382 (testi geçmedi)', desc: 'Bakılacak yer, sinyal değil: 36 aylık 4H testini geçmedi. 3. dalganın 0,382 geri çekilmesi; stop 0,5\'in ötesi, hedef −0,236. 4H dışında ölçülmedi.',
+    detectors: ['fibonacci'], weights: { fibonacci: 2.0 }, minScore: 5,
+    detectorOpts: { fibonacci: { only: 'wave4' } },
+  },
+  {
     id: 'ew_corrections', name: 'EW düzeltmeler', desc: 'Zigzag + flat + diyagonal birlikte; fib desteğiyle.',
     detectors: ['elliott', 'fibonacci'], weights: { elliott: 1.8, fibonacci: 0.6 }, minScore: 25,
     detectorOpts: { elliott: { patterns: ['zigzag', 'flat', 'diagonal'], wave3: false, minScore: 50, maxCounts: 4 } },
