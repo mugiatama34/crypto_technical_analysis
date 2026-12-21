@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797838615524,
+ "updatedAt": 1797839519551,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8529,6 +8529,35 @@
     "paperStatus": "early"
    },
    "paperDone": true
+  },
+  "ALGO|4H|long|24|1797839131846": {
+   "id": "ALGO|4H|long|24|1797839131846",
+   "coin": "ALGO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1797839131846,
+   "createdAt": 1797839519551,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.10514,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALGOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "skipped",
+   "reason": "Bybit fiyatı 0.10282 girişin (0.10514) ötesinde: limit anında dolardı"
   }
  },
  "insts": {
@@ -11461,6 +11490,13 @@
    "ev": "kapanış",
    "R": 0.147,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1797839519551,
+   "id": "ALGO|4H|long|24|1797839131846",
+   "symbol": "ALGOUSDT",
+   "ev": "atlandı",
+   "why": "Bybit fiyatı 0.10282 girişin (0.10514) ötesinde: limit anında dolardı"
   }
  ],
  "lastError": null
