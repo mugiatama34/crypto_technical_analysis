@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1797812391430,
+ "updatedAt": 1797813296841,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8396,9 +8396,9 @@
    "sentAt": 1797811254109,
    "createdAt": 1797811486740,
    "paper": {
-    "status": "waiting",
+    "status": "early",
     "entry": 0.106266,
-    "filledAt": null,
+    "filledAt": 1797812100000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -8420,24 +8420,42 @@
      "at": 1797812391430,
      "qty": 121539.8,
      "price": 0.10754,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 121539.8,
+     "avgPrice": 0.10754,
+     "updatedAt": 1797813047645
     },
     "T2": {
      "link": "bd-5f491f93969bd364-T2",
      "at": 1797812391430,
      "qty": 60769.9,
      "price": 0.11208,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797812392803
     },
     "T3": {
      "link": "bd-5f491f93969bd364-T3",
      "at": 1797812391430,
      "qty": 60769.9,
      "price": 0.1161,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1797812393015
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.10627,
+     "at": 1797813296841,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -8492,7 +8510,13 @@
      "qty": 60769.9
     }
    ],
-   "legFails": {}
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1797812139934,
+    "paperAt": 1797812100000,
+    "minutes": -1
+   },
+   "stopLevel": 0.10627
   }
  },
  "insts": {
@@ -11409,6 +11433,14 @@
    "price": 0.10627,
    "qty": 243079.6,
    "paper": "waiting"
+  },
+  {
+   "at": 1797813296841,
+   "id": "ALGO|4H|long|24|1797811254109",
+   "symbol": "ALGOUSDT",
+   "ev": "stop",
+   "price": 0.10627,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
