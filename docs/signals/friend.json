@@ -57,7 +57,8 @@
   "ONDO|1797778015000": 1797778850011,
   "OP|1797778936000": 1797779728493,
   "OP|1797793308000": 1797794132205,
-  "STRK|1797802304000": 1797803129657
+  "STRK|1797802304000": 1797803129657,
+  "BTC|1797864392000": 1797865255910
  },
  "items": [
   {
@@ -195,9 +196,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 4.858,
+   "lastPrice": 4.86,
    "status": "open",
-   "unrealizedR": 0.842,
+   "unrealizedR": 0.841,
    "breakeven": true,
    "partialDone": false
   },
@@ -360,9 +361,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1478.88,
+   "lastPrice": 1473.49,
    "status": "open",
-   "unrealizedR": -0.132,
+   "unrealizedR": -0.117,
    "breakeven": false,
    "partialDone": false
   },
@@ -454,9 +455,9 @@
    "tp": 0.061154039999999986,
    "openTime": 1796643101000,
    "seenAt": 1796643930802,
-   "lastPrice": 0.10548,
+   "lastPrice": 0.10467,
    "status": "open",
-   "unrealizedR": 0.068,
+   "unrealizedR": 0.101,
    "breakeven": false,
    "partialDone": false
   },
@@ -573,9 +574,9 @@
    "tp": 0.5932999999999999,
    "openTime": 1797740196000,
    "seenAt": 1797741044028,
-   "lastPrice": 0.7283,
+   "lastPrice": 0.7268,
    "status": "open",
-   "unrealizedR": 0.315,
+   "unrealizedR": 0.331,
    "breakeven": false,
    "partialDone": false
   },
@@ -642,13 +643,29 @@
    "tp": 0.05718999999999998,
    "openTime": 1797793308000,
    "seenAt": 1797794132205,
-   "lastPrice": 0.05981,
+   "lastPrice": 0.05979,
    "status": "open",
-   "unrealizedR": 0.144,
+   "unrealizedR": 0.147,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "BTC|1797864392000",
+   "coin": "BTC",
+   "symbol": "BTC/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 44748.1,
+   "stop": 47560.9658,
+   "tp": 44617.165799999995,
+   "openTime": 1797864392000,
+   "seenAt": 1797865255910,
+   "lastPrice": 44748.1,
+   "status": "open"
   }
  ],
- "updatedAt": 1797864330986,
+ "updatedAt": 1797865255910,
  "src": "r50-4h"
 }
