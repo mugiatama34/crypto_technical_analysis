@@ -99,3 +99,7 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
   kazancın %65'i 3 günde (24/26/27.11). Stoplar geniş (medyan %13–15) → komisyon + kayma ≈ 0,01R/işlem, sonucu değiştirmez; sayfa komisyonu
   modellemiyor, "+" görünen alan fonlama (net alınan ≈ 3–5 $). Sayfadaki bakiye kısmi kâr ayağını eksik yazıyor (Σpnl − bakiye = kısmi sayısı × 75 $).
   Karar: **short tarafı kenar değil (BTC yönü)**; long n 13 → sonuçsuz. Yeni ölçüm yok.
+- **Elliott hocasının yöntemi (21.12, ön kayıtlı: `docs/arastirma/on-kayit-elliott-hoca.md`; `elliott-hoca.json`, yerel koşu, 36 ay, 49 coin):** 4. dalga
+  0,382 limiti (stop 0,5 ötesi, hedef −0,236) **geçmedi** — eğ −0,164R PF 0,81 n 317 hedge'li −0,113 · doğr +0,454R PF 1,63 n 217 hedge'li
+  −0,059 (artı, BTC düşüşündeki short'lardan). Onaylı giriş (0,618 × 1,272 değmesi + 1H kurallı 5'li + 2'sinden giriş) **sonuçsuz**: 329 değmede 0 işlem;
+  yalnız 0,618 ile bile değmelerin %0,7'sinde 5'li (12 işlem). "Yavaş geliş" ayrımı iyileştirmedi (n 22 / 19). Başka eşik denenmez.

@@ -501,3 +501,8 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 
 ### 08.12.2026 — HW uyarıları kişisel sohbete
 - Kullanıcı isteği: "HW kurulum hazır / güncellendi / tetiklendi" mesajları çok sık ve ortak kanalı dolduruyordu → `bot/run.mjs` artık bunları `TELEGRAM_CHAT_ID`'ye (sabah altın/BTC özetinin gittiği kişisel sohbet) gönderiyor; ortak sinyal kanalına (`TELEGRAM_SIGNAL_CHAT_ID`) gitmez. Variables değişmedi. Testler 660 / 662 geçti, 0 hata.
+
+## 21.12.2026 (yerel oturum) — Elliott hocasının yöntemi ölçüldü: K2 geçmedi, K1 sonuçsuz
+- Kullanıcı arkadaşının `elliott-hoca` skill'ini siteye taramaya eklemek istedi; önce ön kayıtlı ölçüm (`docs/arastirma/on-kayit-elliott-hoca.md`).
+- 4. dalga 0,382 limiti: eğ −0,164R (n 317) / doğr +0,454R (n 217), hedge'li −0,113 / −0,059 → **geçmedi**. 5'li onaylı giriş: 0 işlem → **sonuçsuz**.
+- Siteye bir şey eklenmedi; 0,618 × 1,272, 3. dalga, zigzag, flat, diyagonal presetleri zaten var. Ekleme biçimi kullanıcı kararı.

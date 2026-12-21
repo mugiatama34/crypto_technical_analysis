@@ -250,6 +250,9 @@ Ayırma gücü ön kayıtlı ölçülür (`docs/arastirma/on-kayit-fib-dalga.md`
 ort. R(diğerleri), %95 gün bloklu bootstrap, eğitim / doğrulama; bilgi satırları sınıf × yön, A sınıfı, düşük maliyet). Deneme:
 `--fixture` ya da `--coins BTC,ETH --days 5m:5,15m:10 --out <geçici>` (docs/backtest'e yazmaz); `--tfs 5m` tek TF (dosya birleşir).
 
+Elliott hocasının yöntemi (4H, 36 ay, ilk 50): `node backtest/lab/elliott-hoca.mjs` → `docs/backtest/elliott-hoca.json` (kurallar
+`backtest/lab/elliott-hoca.js`, ön kayıt `docs/arastirma/on-kayit-elliott-hoca.md`; sonuç: geçmedi / sonuçsuz, kural değil).
+
 ### SMC: süpürme → MSS → FVG %50 (arkadaşın kuralı)
 Lab aileleri `w3_*` (`backtest/lab/wave3.js`, 4H): dalga-3 limit bölge (dalga 2 sürerken, yakın kenar tek limit, 96 saat,
 TP1 1 × dalga 1, TP2 1,618 ×, half_be); `_legacy` eski C kuralı, `_long`, `_long_smt` / `_long_nosmt` (SMT ✓ / değil),

@@ -49,3 +49,17 @@ K1 ve K2, maliyetten sonra iki dilimde de kenar veriyor mu? Yazılı beklenti: h
 - Plasebo: işlem başına 10 rastgele an (aynı coin, aynı dilim, sabit tohum), piyasa girişi, aynı stop % ve aynı hedef R'leri.
 - **K1g (yalnız bilgi, karar vermez; koşudan önce eklendi):** rastgele yürüyüşle yapılan kod denemesinde K1'in 5'li onayı çok seyrek çıktı (n < 100
   riski). K1 tanımı değişmedi. Ek satır: kesişim şartı olmadan, onaylı itkinin (≥ 3 ATR) yalnız 0,618'ine değme + aynı 5'li onay ve aynı plan.
+
+## Sonuç (21.12.2026; `docs/backtest/elliott-hoca.json`, kod 37509a580, 49 coin, bölünme 26.12.2025)
+| Satır | Eğitim ort. R / PF (n) | Doğrulama ort. R / PF (n) | Hedge'li eğ / doğr | Karar |
+|---|---|---|---|---|
+| **K1 onaylı giriş** | – (0) | – (0) | – | **sonuçsuz** (işlem oluşmadı) |
+| **K2 4. dalga 0,382** | −0,164 / 0,81 (317) | +0,454 / 1,63 (217) | −0,113 / −0,059 | **geçmedi** |
+| K2 plasebo (bilgi) | −0,015 / 0,98 (3170) | +0,038 / 1,05 (2170) | −0,089 / −0,012 | – |
+| K2 yavaş geliş (bilgi) | −0,353 / 0,62 (22) | −0,763 / 0,21 (19) | −0,029 / −0,565 | – |
+| K1 kurulumlarında kör limit (bilgi) | −0,172 / 0,78 (130) | +0,112 / 1,17 (88) | −0,130 / −0,040 | – |
+| K1g yalnız 0,618 + 5'li (bilgi) | +1,286 / 3,65 (11) | −1,044 / 0 (1) | +0,331 / −1,031 | – |
+- K1: 2494 kurulum, 329 değme; uçtan sonra 5 bacak oluşan 15'inin hepsi kuralı bozdu (4, 1'in alanında). K1g'de 7361 değmeden 51'i 5'li (%0,7).
+- K2 doğrulama artısı BTC düşüşündeki short'lardan (short +0,73R, hedge'li −0,19R); eğitimde aynı short'lar −0,37R.
+- Bağımsız 1H yeniden oynatma ort. R'yi doğruladı (−0,164 / +0,456R). BTC bacağı saatlik mumla tutulunca hedge'li R +0,022 / +0,036: yine ≈ 0;
+  karar değişmez (eğitim ort. R eksi). Başka eşik denenmez.
