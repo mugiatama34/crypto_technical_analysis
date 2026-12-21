@@ -36,3 +36,16 @@ K1 ve K2, maliyetten sonra iki dilimde de kenar veriyor mu? Yazılı beklenti: h
 ## Bilinen sınırlar
 - Hocanın göz kararı sayımı (senaryo puanı, alternatif sayım, RSI, kanal) kodlanmıyor; ölçülen, yöntemin kodlanabilir iskeletidir.
 - Dönem akraba ailelerin gördüğü veriyle örtüşüyor ve evren bugünün coinleri (hayatta kalma yanlılığı) → geçse de yalnız aday.
+
+## Not (21.12.2026, koşudan önce; kodlarken netleşen ayrıntılar)
+- Kod: `backtest/lab/elliott-hoca.js` (saf kurallar), `backtest/lab/elliott-hoca.mjs` (koşu). 4H mumlar 1H'den toplanır.
+- K1: kesişim `fibClusterOf` ile, log fiyat üzerinde. Kurulum görüldükten sonra bölgeye değme için en çok 20 adet 4H mum beklenir; bu sürede
+  itki ucu aşılır ya da itki başı kırılırsa iptal. Değdikten sonra en uç nokta yenilenebilir; 5'li, uçtan sonraki 40 saat içinde onaylanmalı,
+  değmeden sonra en çok 80 saat. 5'li onaylandığında itki ucu zaten aşılmışsa plan yok. RR ≥ 1,7 TP1'e göre. En çok 480 saat tutulur.
+  Simülasyon 1H'de; dolum mumunda hedef sayılmaz (alt TF yok, kötümser).
+- K2: plan yalnız 3'ün ucu onaylandığı mumda ve fiyat 0,382'ye henüz değmemişken verilir. Dolmadan 3'ün ucu aşılırsa iptal. Simülasyon 4H,
+  dolum mumu sırası 1H'den; en çok 120 mum tutulur.
+- "Yavaş geliş": K1'de itki ucundan bölgeye değmeye, K2'de 3'ün ucundan doluma geçen süre ≥ itkinin (0→1 ya da 2→3) süresi.
+- Plasebo: işlem başına 10 rastgele an (aynı coin, aynı dilim, sabit tohum), piyasa girişi, aynı stop % ve aynı hedef R'leri.
+- **K1g (yalnız bilgi, karar vermez; koşudan önce eklendi):** rastgele yürüyüşle yapılan kod denemesinde K1'in 5'li onayı çok seyrek çıktı (n < 100
+  riski). K1 tanımı değişmedi. Ek satır: kesişim şartı olmadan, onaylı itkinin (≥ 3 ATR) yalnız 0,618'ine değme + aynı 5'li onay ve aynı plan.
