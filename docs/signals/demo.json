@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798021367926,
+ "updatedAt": 1798022272082,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -11699,5 +11699,10 @@
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 8 or below to increase the limit. Or manually increase the risk limit tier."
   }
  ],
- "lastError": null
+ "lastError": {
+  "key": "pozisyonlar okunamadı: 10016 Internal System Error.",
+  "at": 1798022272082,
+  "notifiedAt": 1798022272082,
+  "n": 1
+ }
 }
