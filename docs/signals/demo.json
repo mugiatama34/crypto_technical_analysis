@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798126810891,
+ "updatedAt": 1798127715435,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8753,6 +8753,58 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1798107809381
+  },
+  "VVV|4H|long|26|1798127131998": {
+   "id": "VVV|4H|long|26|1798127131998",
+   "coin": "VVV",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798127131998,
+   "createdAt": 1798127715435,
+   "paper": {
+    "status": "waiting",
+    "entry": 31.7843,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-ce09dedd535d2625-E",
+     "at": 1798127715435,
+     "qty": 615.71,
+     "price": 31.784,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "VVVUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0010",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 31.784,
+    "stop": 30.246,
+    "tp1": 34.091,
+    "tp2": 35.629,
+    "early": 32.165,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 615.71,
+   "riskUsd": 946.962,
+   "riskTarget": 946.97,
+   "leverage": 13,
+   "lastAtCreate": 33.453
   }
  },
  "insts": {
@@ -11788,6 +11840,16 @@
    "symbol": "VVVUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1798127715435,
+   "id": "VVV|4H|long|26|1798127131998",
+   "symbol": "VVVUSDT",
+   "ev": "emir",
+   "qty": 615.71,
+   "entry": 31.784,
+   "stop": 30.246,
+   "lev": 13
   }
  ],
  "lastError": null
