@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798103285233,
+ "updatedAt": 1798104188820,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8693,6 +8693,58 @@
    "leverage": 17,
    "lastAtCreate": 0.06146,
    "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 8 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  "VVV|4H|long|25|1798103736153": {
+   "id": "VVV|4H|long|25|1798103736153",
+   "coin": "VVV",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798103736153,
+   "createdAt": 1798104188820,
+   "paper": {
+    "status": "waiting",
+    "entry": 31.7843,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-83ba43d196ba7032-E",
+     "at": 1798104188820,
+     "qty": 615.31,
+     "price": 31.784,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "VVVUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0010",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 31.784,
+    "stop": 30.245,
+    "tp1": 34.092,
+    "tp2": 35.631,
+    "early": 32.165,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 615.31,
+   "riskUsd": 946.9621,
+   "riskTarget": 946.97,
+   "leverage": 13,
+   "lastAtCreate": 33.88
   }
  },
  "insts": {
@@ -9370,6 +9422,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 12.5
+   }
+  },
+  "VVV": {
+   "at": 1798104188820,
+   "inst": {
+    "coin": "VVV",
+    "symbol": "VVVUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.0010",
+    "qtyStep": "0.01",
+    "minQty": 0.01,
+    "minNotional": 5,
+    "maxLev": 20
    }
   }
  },
@@ -11697,6 +11763,16 @@
    "symbol": "BASEDUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 8 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  {
+   "at": 1798104188820,
+   "id": "VVV|4H|long|25|1798103736153",
+   "symbol": "VVVUSDT",
+   "ev": "emir",
+   "qty": 615.31,
+   "entry": 31.784,
+   "stop": 30.245,
+   "lev": 13
   }
  ],
  "lastError": null
