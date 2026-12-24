@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798135861631,
+ "updatedAt": 1798136766879,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8833,14 +8833,41 @@
      "qty": 207214.4,
      "price": 0.11104,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798133147832
+     "status": "Filled",
+     "cumExecQty": 207214.4,
+     "avgPrice": 0.11104,
+     "updatedAt": 1798136234463
+    },
+    "T1": {
+     "link": "bd-b7a1c1280fd8ce6b-T1",
+     "at": 1798136766879,
+     "qty": 103607.2,
+     "price": 0.11237,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-b7a1c1280fd8ce6b-T2",
+     "at": 1798136766879,
+     "qty": 51803.6,
+     "price": 0.11788,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-b7a1c1280fd8ce6b-T3",
+     "at": 1798136766879,
+     "qty": 51803.6,
+     "price": 0.12244,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1798136766879,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "ALGOUSDT",
    "mult": 1,
    "inst": {
@@ -8848,7 +8875,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 0.11104,
@@ -8864,7 +8891,31 @@
    "riskUsd": 946.9698,
    "riskTarget": 946.97,
    "leverage": 16,
-   "lastAtCreate": 0.1121
+   "lastAtCreate": 0.1121,
+   "fill": {
+    "price": 0.11104,
+    "qty": 207214.4,
+    "at": 1798136234463,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.11237,
+     "qty": 103607.2
+    },
+    {
+     "tag": "T2",
+     "price": 0.11788,
+     "qty": 51803.6
+    },
+    {
+     "tag": "T3",
+     "price": 0.12244,
+     "qty": 51803.6
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -11920,6 +11971,15 @@
    "entry": 0.11104,
    "stop": 0.10647,
    "lev": 16
+  },
+  {
+   "at": 1798136766879,
+   "id": "ALGO|4H|long|29|1798132530984",
+   "symbol": "ALGOUSDT",
+   "ev": "dolum",
+   "price": 0.11104,
+   "qty": 207214.4,
+   "paper": "waiting"
   }
  ],
  "lastError": null
