@@ -46,7 +46,8 @@ const YAKIN = 5;                                                     // girişe 
 export function grupla(l, oncekiYakin = new Set()) {
   const s = [...l].sort((a, b) => uzaklik(a) - uzaklik(b)), y = (k) => !k.engel && !['stop', 'hedef'].includes(yer(k)) && uzaklik(k) <= YAKIN + (oncekiYakin.has(k.id) ? 0.5 : 0);
   // Hocanın "hızlı geldi, alma" dediği kartlar yakınların sonuna iner; kart gizlenmez.
-  const hizli = (k) => +(k.hoca?.hal === 'hizli');
+  // X'ten giriş ve üçgen, ölçümde kesişimden kötü çıktığı için onların da arkasında.
+  const hizli = (k) => (k.tur ? 2 : +(k.hoca?.hal === 'hizli'));
   return { yakin: s.filter(y).sort((a, b) => hizli(a) - hizli(b)), uzak: s.filter((k) => !y(k)) };
 }
 /** Geri dönünce hangi kart: aynı kimlik; listeden düştüyse en yakın sıra. */
@@ -143,4 +144,4 @@ export function bugunOf(watch, gor, simdi = Date.now()) {
   return { olaylar: olaylar.sort((a, b) => b.t - a.t || (sira[b.ad] ?? 3) - (sira[a.ad] ?? 3)), kapanan, toplam, acik, bekleyen, acikR };
 }
 /** Bildirim adresindeki kurulum: aynı anahtar, yoksa aynı coin + dilim + yön, o da yoksa undefined. */
-export const kurulumBul = (liste, key) => { const a = (x) => String(x).split('|').slice(0, 3).join('|'); return liste.find((k) => k.key === key) || liste.find((k) => a(k.key) === a(key)); };
+export const kurulumBul = (liste, key) => { const a = (x) => { const p = String(x).split('|'); return [...p.slice(0, 3), /^[xe]$/.test(p[3]) ? p[3] : ''].join('|'); }; return liste.find((k) => k.key === key) || liste.find((k) => a(k.key) === a(key)); };

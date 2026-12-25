@@ -565,3 +565,14 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Takibe alınamayan kurulum (stop > %5, stop ya da hedef 1 geçilmiş) Fi'de listelenmez ve bildirilmez (kullanıcı kararı). Telegram botu aynı kalır.
 - Denetimden sonra: fiyat bölgeye taramalar arasında girerse Hoca sonucu canlı saate göre yenilenir (`hocaCanli`); takibe alınca o anki hâli kayıtla saklanır; Fi'nin bütün Fib'leri ve coin analizi aynı log ayarını kullanır.
 - Testler 720 (718 geçti, 2 todo).
+
+## 25.12.2026 (yerel oturum, gece 4) — Fi: RSI, X'ten giriş, üçgenin E'si, alt dilim sayımı, yeni paylaşım kartı
+- **Ölçüm** (`docs/arastirma/on-kayit-ders-kurulumlari.md`): X'ten giriş, üçgenin E'si ve kesişimde RSI işareti → üçü de geçmedi. Kullanıcı isteğiyle Fi'de okuma / etiketli kart olarak var;
+  bildirim, bot ve küme puanı yok, kartlar listenin sonunda.
+- `src/scan/dersler.js` (saf): RSI uyumsuzluğu ve RSI trend çizgisi, X ve E kurulumları. Ayrıntı grafiğinin altında RSI paneli (`rsi.js`, `grafik.js`).
+- `src/scan/altdilim.js` (saf): dalganın içi alt dilimde sayılır (4H → 1H, 15m · 1H → 15m, 5m · 15m → 5m, 1m). Eşik bacağın boyuna göre taranır, en geniş aralıkta değişmeyen parça sayısı alınır;
+  net değilse öyle yazar. Yalnız kurulumu olan satır için mum çekilir. Tara ayrıntısındaki Elliott çizimleri de aynı sayımı kullanır. Ölçülmedi.
+- Paylaşım kartı Fi görünümünde (`src/ui/sahne/kart.js`): ekrandaki grafik + çizim + RSI + seviyeler, önce önizleme. Klasik görünüm eski kartı kullanır.
+- Üç bağımsız denetimden sonra: 5'li sayımı 2. ve 4. dalga farklı boydayken de bulur; RSI paneli Tara'nın uyumsuzluk sinyaliyle aynı şeyi söyler ve fiyatta da çizer; stopu görmüş X / E kartı düşer; alt dilim isteği
+  bildirimi en çok 5 sn, turu en çok 25 sn bekletir; ters yönlü sonuç ayrıntıda yazar; `hoca-kayit.jsonl` satırında `tanim: 2` ve `alt` alanı.
+- Testler 733 (731 geçti, 2 todo).

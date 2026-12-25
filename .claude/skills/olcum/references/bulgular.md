@@ -107,3 +107,6 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
   yavaş − hızlı farkı +0,136R, %95 [−0,070; +0,339] → **geçmedi**. Yavaş: eğ +0,030R PF 1,04 n 592 hedge'li −0,024 · doğr +0,003R PF 1,00 n 468 hedge'li −0,052. Hızlı: eğ
   −0,184R n 254 · doğr −0,029R n 190. İşaret iki dilimde aynı, kanıt değil. İtki 5 parça, düzeltmenin yapısı, son bacak, üçüncü ölçü yalnız bilgi: tutarlı ayrım yok. Koşu ön kayıt
   commit'inden 22 sn önce bitti (sıra hatası, dosyada yazılı). Başka eşik denenmez.
+- **X'ten giriş, üçgenin E'si, kesişimde RSI (25.12, `docs/arastirma/on-kayit-ders-kurulumlari.md`; `ders-kurulumlari.json`, 36 ay, 49 coin, 1H + 4H, kör limit):**
+  X −0,121R / −0,188R (n 759 / 520), E −0,048R / −0,048R (460 / 424), hedge'li hepsi eksi → geçmedi. RSI işareti (uyumsuzluk ya da RSI çizgisi kırılması) var − yok farkı
+  −0,030R, %95 −0,231 … +0,164; dilimler arasında işaret değiştiriyor → geçmedi. Başka eşik denenmez.

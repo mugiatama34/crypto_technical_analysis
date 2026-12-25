@@ -152,3 +152,5 @@ h2:focus{outline:none}
 .olay{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;min-height:58px;padding:6px 20px;border-bottom:1px solid var(--ince)}.olay time{font-size:14px;color:var(--ikinci)}.olay small{display:flex;gap:6px}
 .bos .bugun{width:min(100%,360px);margin:12px 0 0}
 @media (max-height:620px){.tutucu [data-bugun-yer]{display:none}}
+.rsm{padding:6px 20px 0;text-wrap:pretty}.rsm:empty{display:none}.hk b.tur{color:#ffd166}
+.kon{padding:0 16px 4px}.kon img{display:block;width:100%;border-radius:20px;border:1px solid var(--kenar);margin:4px 0 14px}.kon .metin{padding:0 0 14px}

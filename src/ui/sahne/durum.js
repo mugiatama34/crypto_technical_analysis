@@ -10,7 +10,7 @@ import { UP_TF } from '../../scan/regime.js';
 import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
-import { satirOf, kurulumlarOf, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
+import { satirOf, kurulumlarAlt, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
 import { hocaCanli } from '../../scan/hoca.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
@@ -18,7 +18,6 @@ import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
 import { kaynakSec, sunucuVar } from '../../sync/server.js';
 import { fixtureProvider } from '../../data/fixture.js';
 import { loadSettings, saveSettings, effectiveDetectors } from '../settings.js';
-import { shareCardModel, shareCard } from '../share-card.js?v=1';
 import { fillChance } from '../../scan/fillchance.js?v=1';
 import { katmanlarOf, kurulumSinyali } from './cizim.js?v=1';
 import { haneOf, yer, konum, rKat, cevir, neden, hataMetni } from './bicim.js?v=1';
@@ -55,6 +54,12 @@ export const haneBul = (coin, ref, h) => haneOf(Number.isInteger(h) ? h : sozles
 export const sozlesmeOf = (coin) => sozlesme?.get(`${coin}USDT`)?.miktar || null;
 export const tvAdres = (coin) => `https://www.tradingview.com/chart/?symbol=${D.borsa.toUpperCase()}:${encodeURIComponent(`${coin}USDT.P`)}`;
 
+/** Alt dilim mumları (dalganın içini saymak için), canlı mum dahil. */
+export const altMum = async (instId, d, n) => {
+  const a = `${instId}|${d}`, v = altBellek.get(a); if (v && v.n >= n && Date.now() - v.at < TIMEFRAMES[d].ms / 2) return v.m;
+  const r = await saglayici.candles(instId, d, n), m = r.live ? [...r.candles, r.live] : r.candles; if (altBellek.size > 7) altBellek.delete(altBellek.keys().next().value); altBellek.set(a, { m, n, at: Date.now() }); return m;
+};
+const altBellek = new Map();                                         // taramanın mum önbelleğinden ayrı, en çok 8 seri
 /** Mumlar: tarama önbelleği tazeyse ondan. yas: kabul edilen en büyük yaş (ms). */
 export async function mumlar(instId, tf, { sayi, yas = TIMEFRAMES[tf].ms / 4, bas = Infinity } = {}) {
   const key = `${instId}|${tf}`, now = Date.now();
@@ -120,7 +125,7 @@ async function istemciTara() {
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let j; (j = isler.shift());) {
       const [c, tf] = j;
-      try { const v = await mumlar(c.instId, tf); l.push(...kurulumlarOf({ coin: c.coin, instId: c.instId, tf, candles: v.candles, live: v.live })); } catch (e) { hata++; ilk ||= e.message; }
+      try { const v = await mumlar(c.instId, tf); l.push(...await kurulumlarAlt({ coin: c.coin, instId: c.instId, tf, candles: v.candles, live: v.live }, (d, n) => altMum(c.instId, d, n))); } catch (e) { hata++; ilk ||= e.message; }
       D.kur.ilerleme = [++n, top]; yay('ilerleme');
     }
   }));
@@ -132,7 +137,7 @@ async function istemciTara() {
 // ------------------------------------------------------------------ görünümler (ekranın kullandığı ortak biçim)
 const erkenOf = (p) => { const e = p.early != null ? p : watchEarlyOf(p); if (e.early == null) return {}; const x = { ...p, ...e }; return { erken: e.early, erkenR: watchEarlyR(x), pay: e.earlyPortion, uc: watchThree(x) ? e.midPortion : null }; };
 export function gorunumK(k) {
-  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, ham: k };
+  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, ham: k };
   if (!k.engel) Object.assign(v, erkenOf({ d: k.yon === 'long' ? 1 : -1, tf: k.tf, entry: k.giris, stop: k.stop, tp1: k.h1, tp2: k.h2 }));
   // Son mum hâlâ açıksa fiyatla birlikte yürür
   const s = v.mum?.at(-1), ms = TIMEFRAMES[k.tf]?.ms;
@@ -260,9 +265,10 @@ function seviyeGecildi() {
   if (gecti) { sonGecis = Date.now(); takipYenile(true); }
 }
 /** Kurulum ya da tarama satırı → takip kaydı (app.js addWatch ile aynı alanlar). → { w } | { var } | { error } */
-export async function takibeAl(satir, cizim = [], hoca = null) {
+export async function takibeAl(satir, cizim = [], hoca = null, k = null) {
   const var_ = takipte(satir); if (var_) return { var: var_ };
   const w = makeWatch(satir); if (w.error) return { error: neden(w.error) };
+  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
   if (hoca) w.hoca = hoca;                                          // eklendiği andaki hoca kontrolü
   if (cizim.length) w.cizim = cizim;                                // kaydın ayrıntısında çizimler kalsın
   takipDegistir((l) => [w, ...l]);
@@ -273,7 +279,7 @@ export const kurulumuTakibeAl = async (id) => {
   const k = D.kur.liste.find((x) => x.key === id); if (!k) return { error: 'kurulum artık listede yok' };
   if (Date.now() - (D.fiyat.get(k.instId)?.at || 0) > 30e3) await Promise.race([fiyatTazele([k.instId]), new Promise((r) => setTimeout(r, 2500))]);
   const mum = k.mum.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
-  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }), k.pts?.length === 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : [], gorunumK(k).hoca);
+  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }), k.pts?.length >= 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : [], gorunumK(k).hoca, k);
 };
 export const takiptenCikar = (id) => takipDegistir((l) => l.filter((w) => w.id !== id));
 export const kapananlariSil = () => takipDegistir((l) => l.filter(isOpen));
@@ -314,16 +320,6 @@ export async function ayrintiMumu(v) {
   return m;
 }
 export const mumDizi = kisaMum;
-
-// ------------------------------------------------------------------ paylaşım kartı (dokunuşun içinde, eşzamanlı çağrılır)
-export function satirPaylas(r, haber) {
-  const p = planOf(r), c = kontrol.get(r);
-  return shareCard(shareCardModel(r, p, { checklist: c && !c.error ? c : null, now: D.tara.satirlar.includes(r) ? D.tara.ozet?.at ?? Date.now() : Date.now(), noPlanReason: p ? '' : planNeden(r) }), haber);
-}
-export function takipPaylas(w, haber) {
-  const v = D.cache.get(`${w.instId}|${w.tf}`), g = gorunumW(w);
-  return shareCard(shareCardModel({ coin: w.coin, tf: w.tf, direction: w.direction, score: w.score, price: Number.isFinite(g.fiyat) ? g.fiyat : null, candles: v?.candles || [], live: v?.live || null, signalNames: w.signals || [] }, w, { checklist: w.checklist || null, now: g.fiyatAt || Date.now(), computeEarly: false }), haber);
-}
 
 // ------------------------------------------------------------------ tarama
 const kontrol = new WeakMap(); let kontrolSurer = false;             // satır → { n, of, known } | { error }

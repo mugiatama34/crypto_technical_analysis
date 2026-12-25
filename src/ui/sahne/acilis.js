@@ -26,7 +26,7 @@ export async function takibeAlDokun(b, isle) {
   return r;
 }
 /** Kartta tek satır: kaç ders maddesi uyuyor, uymuyor, belli değil; geliş hızı. */
-export const hocaOzet = (k) => { if (!k.hoca) return ''; const [a, b, c] = hocaSay(k.hoca); return `<span>Hoca: ${[a && `${a} uyuyor`, b && `${b} uymuyor`].filter(Boolean).join(', ')}${c ? `<i>${a + b ? ', ' : ''}${c} belirsiz</i>` : ''}</span><b class="${k.hoca.hal}">${{ yavas: 'Yavaş geliş', hizli: 'Hızlı geliş', bekle: 'Henüz erken' }[k.hoca.hal]}</b>`; };
+export const hocaOzet = (k) => { if (!k.hoca) return ''; const [a, b, c] = hocaSay(k.hoca); return `<span>Hoca: ${[a && `${a} uyuyor`, b && `${b} uymuyor`].filter(Boolean).join(', ')}${c ? `<i>${a + b ? ', ' : ''}${c} belirsiz</i>` : ''}</span><b class="${k.hoca.hal || 'tur'}">${k.tur ? k.hoca.yapi : { yavas: 'Yavaş geliş', hizli: 'Hızlı geliş', bekle: 'Henüz erken' }[k.hoca.hal]}</b>`; };
 const BOY = (B, k) => Math.max(120, B - (k.hoca ? 24 : 0) - 62 - 46 - 18 - 58 - 50 - 16 - (k.tip === 'k' && nedenHtml(k) ? 28 : 0));
 const kucuk = (k, W, B) => grafik(k, { w: W, h: BOY(B, k), n: 46, kisa: 1 });
 function kart(k, i, W, B) {

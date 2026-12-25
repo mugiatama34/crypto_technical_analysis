@@ -38,3 +38,26 @@ süresi kadar geçerli (20–200 mum). Aynı coin ve dilimde bekleyen ya da aç�
 
 ## Bilinen sınırlar
 Hocanın göz kararı (üst derece sayım, üçgenin 4 / B / X / Y'de olması) kodlanmadı. Evren bugünün coinleri; coinler birlikte oynar.
+
+## Sonuç (25.12.2026; `docs/backtest/ders-kurulumlari.json`, ön kayıt commit'i 20:07:28, koşu 20:07:32)
+| Satır | Eğitim ort. R / PF (n) | Doğrulama ort. R / PF (n) | Hedge'li eğ / doğr | Karar |
+|---|---|---|---|---|
+| **X'ten giriş** | −0,121 / 0,86 (759) | −0,188 / 0,79 (520) | −0,193 / −0,265 | **geçmedi** |
+| **Üçgenin E'si** | −0,048 / 0,95 (460) | −0,048 / 0,94 (424) | −0,232 / −0,300 | **geçmedi** |
+| **Kesişim, RSI var** | −0,165 / 0,78 (230) | +0,132 / 1,20 (158) | −0,151 / +0,174 | fark −0,030R, %95 −0,231 … +0,164 → **geçmedi** |
+| Kesişim, RSI yok | +0,015 / 1,02 (616) | −0,050 / 0,93 (500) | −0,049 / −0,127 | |
+
+- RSI çizgisi kırık olanlar eğitimde −0,189R, doğrulamada +0,249R: işaret değiştiriyor. Bundan kural seçilmez, başka eşik denenmez.
+- **Metin ↔ kod farkı:** yukarıda "itkinin başından beri" yazıyor; koşudan önce commit edilen kod RSI çizgisini itkinin UCUNDAN (3 mum öncesinden) arıyor.
+  Ölçülen tanım koddur; sonuçtan sonra değişmedi.
+- Kullanım: Fi'de okuma maddesi ve etiketli kart; kartlar listenin sonunda, bildirim ve küme puanı yok. Ekranda 20 mumdan eski kırılma "uyuyor"
+  saydırmaz ve girişine değip uzaklaşan X / E düşer; bunlar gösterim kuralı, ölçümde yoktu.
+- Dalgaların alt dilimde sayılması (`src/scan/altdilim.js`) aynı gün eklendi, bu ölçüme girmedi ve ayrıca ölçülmedi.
+
+### Bağımsız inceleme notları (25.12.2026)
+- Ayrı yazılmış kod (kendi ATR, ZigZag, çıkış simülasyonu) aynı kararları verdi; ileriye bakma bulunmadı; bot değişmedi.
+- **İkinci metin ↔ kod farkı:** "bekleyen işlem varken yenisi yok" yalnız sonradan DOLAN emirlerde uygulanıyor (dolmayan emir 1 mum bekletiyor; `hoca-kontrol.mjs` de böyle).
+  Metindeki kuralla: X −0,092 / −0,170, E −0,086 / −0,136, RSI farkı −0,028 (−0,222 … +0,158). Kararlar aynı; ekrandaki "100 $ riskle yaklaşık …" aralıkları iki hesabı da kapsar.
+- **Üçüncü fark:** X'te W "3 parça" yazıyor; kod kuralı bozuk 5'liyi de W sayıyor (dolanların ≈ %38'i). Yalnız 3 parçalı W: −0,143 (469) / −0,243 (322), karar aynı.
+- **Alt dilim sayımı, sentetik deneme** (tür başına 500, gürültü %0 / 1,5 / 3): 2'si sığ 4'ü derin kurallı itkiye "3 parça" deme oranı ilk sürümde %73–93'tü, düzeltilince %0 / 3 / 10; gerçek 3'lüye "3 parça" %100 / 99 / 81.
+  Rastgele yürüyüşte %12 "5", %38 "3" der. İlk sürümde gerçek bacaklarla karıştırılmış mumlar arasında fark yoktu (5'li %5 ↔ %6); yeni sürüm bu açıdan ölçülmedi. Etiket kanıt değil, okuma yardımı.

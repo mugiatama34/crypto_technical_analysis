@@ -81,8 +81,8 @@ export function kurulumBildirimi(a, hoca = null) {
 export function bildirilenler(tarama, now, saat = 24) {
   return Object.entries(tarama?.fibAlerts || {}).filter(([, v]) => v?.at > (tarama.baslangic || 0) && !v.sessiz && now - v.at <= saat * 3600e3).map(([key, v]) => ({ key, at: v.at, bolge: !!v.stages?.includes('zone') }));
 }
-/** Hoca kontrolü kaydının bir satırı. */
-export const hocaSatiri = (k, at) => ({ key: k.key, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.n, yapi: k.hoca.yapi, madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, m.ok])) });
+/** Hoca kontrolü kaydının bir satırı. tanim 2 (25.12 gece): RSI maddesi eklendi, dalgaların içi alt dilimde sayılıyor (alt: çekilebildi mi). Alansız satırlar eski tanım. */
+export const hocaSatiri = (k, at) => ({ key: k.key, ...(k.tur ? { tur: k.tur } : {}), tanim: 2, alt: !!k.hoca.alt, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.n, yapi: k.hoca.yapi, madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, m.ok])) });
 /** Listede kartı olmayan (takibe alınamayan) kurulum bildirilmez ve "Bugün"de sayılmaz; sonradan alınabilir olursa sonraki aşamada bildirilir. */
 export function bildirilecekler(alarmlar, kurulumlar, tarama) {
   const var_ = new Set(kurulumlar.map((k) => k.key));

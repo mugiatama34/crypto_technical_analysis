@@ -63,12 +63,12 @@ test('hocanın ABC seviyeleri: 1,272 giriş, 0,886 stop, −0,236 hedef; 1,618 g
 test('kurulum: hoca kontrolü eklenir, çizim seviyeleri girişle aynı yerde; bildirim ve kayıt satırı', async () => {
   const { kurulumlarOf } = await import('../src/scan/setups.js'), { katmanlarOf, kurulumSinyali } = await import('../src/ui/sahne/cizim.js'), { ozetle, hocaSatiri } = await import('../sunucu/cekirdek.mjs'), { grupla } = await import('../src/ui/sahne/bicim.js');
   let bulundu = null;
-  for (let s0 = 1; s0 < 400 && !bulundu; s0++) { let s = s0 * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, m = []; let p = 100; for (let i = 0; i < 260; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.04; m.push({ time: i * 3600e3, open: o, high: Math.max(o, p) * 1.003, low: Math.min(o, p) * 0.997, close: p, volume: 1 }); } [bulundu] = kurulumlarOf({ coin: 'X', instId: 'X-USDT-SWAP', tf: '1H', candles: m }); }
-  const k = bulundu; assert.ok(k); assert.equal(k.hoca.of, 5); assert.equal(k.sig.meta.log, true);
+  for (let s0 = 1; s0 < 400 && !bulundu; s0++) { let s = s0 * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, m = []; let p = 100; for (let i = 0; i < 260; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.04; m.push({ time: i * 3600e3, open: o, high: Math.max(o, p) * 1.003, low: Math.min(o, p) * 0.997, close: p, volume: 1 }); } bulundu = kurulumlarOf({ coin: 'X', instId: 'X-USDT-SWAP', tf: '1H', candles: m }).find((x) => !x.tur); }
+  const k = bulundu; assert.ok(k); assert.equal(k.hoca.of, 6); assert.equal(k.sig.meta.log, true);
   const [K] = katmanlarOf([kurulumSinyali(k)], { mum: k.mum.map((m) => ({ time: m[0], open: m[1], high: m[2], low: m[3], close: m[4] })), atr: k.atr, hane: 4 }), ana = K.seviye.filter((x) => x.ana).map((x) => x.f);
   assert.equal(ana.length, 2); assert.ok(Math.abs((ana[0] + ana[1]) / 2 / k.sig.entry - 1) < 2e-3);
   const a = { key: k.key, coin: 'X', tf: '1H', stage: 'zone', price: k.fiyat, sig: k.sig }; assert.match(ozetle([a], 3, [k])[0].govde, /Hoca: \d /); assert.doesNotMatch(ozetle([a])[0].govde, /Hoca/);
-  assert.deepEqual(Object.keys(hocaSatiri(k, 1).madde), Object.keys(HOCA_AD));
+  assert.deepEqual(Object.keys(hocaSatiri(k, 1).madde), [...Object.keys(HOCA_AD), 'rsi']);
   const g = (id, fiyat, hal) => ({ id, yon: 'long', giris: 100, stop: 90, h1: 120, fiyat, atr: 1, hoca: { hal } }); assert.deepEqual(grupla([g('a', 101, 'hizli'), g('b', 102, 'yavas')]).yakin.map((x) => x.id), ['b', 'a']);
 });
 

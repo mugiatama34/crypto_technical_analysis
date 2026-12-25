@@ -14,7 +14,7 @@ import { barsFor } from '../src/scan/scanner.js';
 import { watchGroups } from '../src/watch/refresh.js?v=1';
 import { isOpen } from '../src/watch/watch.js?v=12';
 import { fibAlerts, clustersOf, FIB_ALERT_DEFAULTS } from '../bot/fibalert.js';
-import { kurulumlarOf, kurulumSirala, FI_KURAL } from '../src/scan/setups.js';
+import { kurulumlarAlt, kurulumSirala, FI_KURAL } from '../src/scan/setups.js';
 
 const env = process.env, DEPO = env.FI_DEPO || '/var/lib/fi', ILK = +(env.FI_ILK || 50), ILETISIM = env.FI_ILETISIM || 'https://example.com';
 mkdirSync(DEPO, { recursive: true });
@@ -85,6 +85,9 @@ function hocaKaydet(l, now) {
     for (const x of y) kayitli.add(x.key);
   } catch (e) { log(`hoca kaydı: ${e.message}`); }
 }
+// Dalgaların içi alt dilimde sayılır (4H → 1H, 15m · 1H → 15m, 5m); yalnız kurulumu olan satır için çekilir.
+const altli = (s, sure = 5000) => kurulumlarAlt(s, async (d, n) => { const r = await getCandles(s.instId, TIMEFRAMES[d], n); return r.live ? [...r.candles, r.live] : r.candles; }, FI_KURAL, sure);
+const arada = new Map();                                                 // tarama sürerken bolgeyeBak'ın yenilediği satırlar
 async function tara() {
   if (taramaSuruyor || !ayar.tarama) return;
   taramaSuruyor = true;
@@ -99,8 +102,11 @@ async function tara() {
     const adaylar = fibAlerts(satirlar, tarama, now, { tfs: ayar.tfs, max: ilk ? 1e9 : 20, fib: FI_KURAL.fib });
     bolgeler = satirlar.flatMap((s) => clustersOf(s, FI_KURAL).map((k) => ({ key: k.key, instId: s.instId, coin: s.coin, tf: s.tf, entry: k.sig.entry, atr: k.atr })));
     const m = await getSozlesmeler().catch(() => null);          // fiyat hanesi Bybit'in fiyat adımından
-    kurulumlar = satirlar.flatMap((x) => kurulumlarOf(x)).map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null }));
-    const alarmlar = bildirilecekler(adaylar, kurulumlar, tarama);
+    const yeni = [], son = Date.now() + 25e3; arada.clear();         // alt dilimler toplam en çok 25 sn bekletir
+    for (let i = 0; i < satirlar.length; i += 6) yeni.push(...(await Promise.all(satirlar.slice(i, i + 6).map((s) => altli(s, Math.min(5000, son - Date.now()))))).flat());
+    for (const [a, l] of arada) { const [c, tf] = a.split('|'); yeni.splice(0, yeni.length, ...yeni.filter((k) => k.coin !== c || k.tf !== tf), ...l); }
+    kurulumlar = yeni.map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null }));
+    const alarmlar = bildirilecekler(adaylar, kurulumlar, tarama).filter((a) => a.stage === 'zone' || !tarama.fibAlerts[a.key]?.stages?.includes('zone'));
     hocaKaydet(kurulumlar, now);
     yaz('tarama.json', tarama);
     Object.assign(canli, { taramaBitti: now, taramaSn: Math.round((now - t0) / 1000), coin: coinler.length, hata: hata || null });
@@ -115,8 +121,8 @@ async function bolgeyeBak(b) {                                          // canl�
   sonBakis.set(b.key, Date.now());
   try {
     const s = await satir(b, b.tf);
-    const k = kurulumlarOf(s).map((x) => ({ ...x, hane: kurulumlar.find((y) => y.coin === x.coin)?.hane ?? null }));
-    kurulumlar = [...kurulumlar.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...k]; hocaKaydet(k, Date.now());
+    const k = (await altli(s)).map((x) => ({ ...x, hane: kurulumlar.find((y) => y.coin === x.coin)?.hane ?? null }));
+    arada.set(`${b.coin}|${b.tf}`, k); kurulumlar = [...kurulumlar.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...k]; hocaKaydet(k, Date.now());
     const adaylar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf], fib: FI_KURAL.fib }), alarmlar = bildirilecekler(adaylar, k, tarama);
     if (adaylar.length) yaz('tarama.json', tarama);
     if (!alarmlar.length) return;

@@ -29,9 +29,23 @@ function katmanCiz(kat, { x, y, icinde, mw, ust, taban, hane }) {
   seviyeYaz(false);
   return { alt, on };
 }
+export const RSI_BOY = 96;
+/** Grafiğin altındaki RSI paneli. r: { d, dizi: [[t, v]], once, simdi: {t, v}, uyumsuz, cizgi: { a, b, son, kirik: {t, v} | null } }; x: zaman → yatay yer. */
+function rsiPanel(r, { x, bas, w, mw, y0 }) {
+  const f1 = (v) => v.toFixed(1), l = r.dizi.filter((p) => p[0] >= bas && p[1] != null), s = l.at(-1); if (!s) return '';
+  const alt = Math.min(26, ...l.map((p) => p[1])), ust = Math.max(74, ...l.map((p) => p[1])), Y = (v) => y0 + 14 + ((ust - v) / (ust - alt)) * (RSI_BOY - 26);
+  // Çizgi pencerenin solunda başlıyorsa kenardan kesilir.
+  const cz = (a, b, c, ek = '') => { let [xa, ya, xb, yb] = [x(a.t), Y(a.v), x(b.t), Y(b.v)]; if (xb <= 0 || xb <= xa) return ''; if (xa < 0) { ya += ((yb - ya) * -xa) / (xb - xa); xa = 0; } return `<path d="M${f1(xa)} ${f1(ya)}L${f1(xb)} ${f1(yb)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" ${ek}/>`; };
+  const c = r.cizgi, k = c?.kirik, yaz = (X, Yy, m, renk, son) => `<text class="cad" x="${f1(X)}" y="${f1(Yy)}" text-anchor="${son || 'end'}" style="fill:${renk}">${m}</text>`;
+  return `<g class="rsi"><path d="M0 ${y0}H${w}" stroke="#c8b4ff" stroke-opacity=".16"/>${[70, 30].map((v) => `<path d="M0 ${f1(Y(v))}H${mw}" stroke="#c4bcd6" stroke-opacity=".32" stroke-dasharray="2 5"/><text x="${w - 12}" y="${f1(Y(v) + 5)}" text-anchor="end">${v}</text>`).join('')}
+  <path d="M${l.map((p) => `${f1(x(p[0]))} ${f1(Y(p[1]))}`).join('L')}" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round"/>
+  ${c ? cz(c.a, k || c.son, '#ffd166', k ? '' : 'stroke-dasharray="5 4"') : ''}${k ? `<circle cx="${f1(x(k.t))}" cy="${f1(Y(k.v))}" r="4" fill="#ffd166" stroke="#0c0817" stroke-width="1.5"/>${yaz(Math.max(64, x(k.t) - 8), r.d === 1 ? y0 + 16 : y0 + RSI_BOY - 3, 'kırıldı', '#ffd166')}` : ''}
+  ${r.uyumsuz ? cz(r.once, r.simdi, '#7fe7d2') + yaz(Math.max(76, x(r.simdi.t) - 8), r.d === 1 ? y0 + RSI_BOY - 3 : y0 + 16, 'uyumsuz', '#7fe7d2') : ''}
+  <text class="k" x="${w - 12}" y="${f1(Y(50) + 5)}" text-anchor="end" style="fill:#c9b8ff">RSI ${Math.round(s[1])}</text></g>`;
+}
 let no = 0;
 /** kat: açık çizim katmanları; açıkken pencere en eski noktayı içine alacak kadar genişler. */
-export function grafik(k, { w, h, n, kisa, kat = [] }) {
+export function grafik(k, { w, h, n, kisa, kat = [], rsi = null }) {
   let m = k.mum || [];
   kat = kat.filter(Boolean); const eski = Math.min(...kat.map((K) => K.bas ?? Infinity)), genis = kat.length > 0;
   const icinde = (t) => { let i = -1; for (let j = 0; j < m.length && m[j][0] <= t; j++) i = j; return i; };
@@ -44,7 +58,7 @@ export function grafik(k, { w, h, n, kisa, kat = [] }) {
   const fiyatlar = [...(plan ? [k.stop, son, k.giris] : [...bol].filter(Number.isFinite)), ...kat.flatMap((K) => K.uclar)];
   const lo = Math.min(...m.map((c) => c[3]), ...fiyatlar), hi = Math.max(...m.map((c) => c[2]), ...fiyatlar), y = (p) => ust + ((hi - p) / (hi - lo || 1)) * (h - ust - alt);
   // Pozisyon alanı: girilmemişse son mumun sağındaki boşlukta; girilmişse giriş mumundan başlar, kapandıysa kapanış mumunda biter.
-  const kutu = Math.round(kisa ? w * 0.34 : genis ? Math.max(104, w * 0.26) : Math.max(166, w * 0.4)), mw = w - (!plan ? 14 : girdi ? (kisa ? 70 : 152) : kutu), adim = mw / m.length, x = (i) => (i + 0.5) * adim, g = Math.max(adim < 3 ? 1 : 2, adim * 0.62);
+  const kutu = Math.round(kisa ? w * 0.34 : genis ? Math.max(104, w * 0.26) : Math.max(166, w * 0.4)), mw = w - (!plan ? (rsi ? 66 : 14) : girdi ? (kisa ? 70 : 152) : kutu), adim = mw / m.length, x = (i) => (i + 0.5) * adim, g = Math.max(adim < 3 ? 1 : 2, adim * 0.62);
   const kx = !plan ? mw : girdi ? Math.max(0, icinde(girdi)) * adim : mw + 4, kx2 = girdi && k.kapandi ? Math.max(kx + 4, (icinde(k.kapandi) + 1) * adim) : w, d = k.yon === 'long' ? -1 : 1;
   const alan = (a, b, c, o) => `<rect x="${kx.toFixed(1)}" y="${Math.min(y(a), y(b)).toFixed(1)}" width="${(kx2 - kx).toFixed(1)}" height="${Math.abs(y(a) - y(b)).toFixed(1)}" fill="${c}" fill-opacity="${o}"/>`;
   const cz = (p, c, ek = '') => `<path d="M${kx.toFixed(1)} ${y(p).toFixed(1)}H${w}" stroke="${c}" stroke-width="1.5" ${ek}/>`;
@@ -59,14 +73,18 @@ export function grafik(k, { w, h, n, kisa, kat = [] }) {
     const tek = kisa || !iki, l = [...(iki ? [['Hedef 2', k.h2, 'var(--art)']] : []), [tek ? 'Hedef' : 'Hedef 1', k.h1, 'var(--art)'], ['Giriş', k.giris, '#120a26'], ['Stop', k.stop, 'var(--eks)']]
       .map(([a, p, c]) => ({ a, p, c, y: a === 'Giriş' ? yg : y(p) + (a === 'Stop' ? 1 : -1) * d * 13 })).sort((p, q) => p.y - q.y), ara = 23;
     l.forEach((e, i) => { e.y = Math.max(e.y, i ? l[i - 1].y + ara : 12); }); for (let i = l.length - 1; i >= 0; i--) l[i].y = Math.min(l[i].y, i < l.length - 1 ? l[i + 1].y - ara : h - (kisa ? 12 : 34));
+    // Sıkışınca stopun yazısı kendi çizgisinin üstüne binmesin: çizginin dışına geçer
+    const st = l.find((e) => e.a === 'Stop'), sy = y(k.stop); if (Math.abs(st.y - sy) < 11) st.y = sy + (sy >= yg ? 14 : -14);
     const sg = w - (kisa ? 14 : 12), dar = kisa || girdi;
     etiket = l.map((e) => { const gir = e.a === 'Giriş', fy = sayi(e.p, k.hane), yaz = kisa ? e.a : girdi ? `<tspan class="sa" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</tspan> ${fy}` : fy, pw = kisa ? e.a.length * 8.2 + 14 : (girdi ? e.a.length * 7.4 + 6 : 0) + fy.length * 8.7 + 14;
       return `${gir ? `<rect x="${(dar ? sg - pw + 6 : kx).toFixed(1)}" y="${(e.y - 12).toFixed(1)}" width="${(dar ? pw : w - kx).toFixed(1)}" height="24" rx="${dar ? 12 : 0}" fill="#a78bfa"/>` : ''}<text class="k${gir || !(girdi || genis) ? '' : ' gol'}" x="${gir ? sg - 1 : sg}" y="${(e.y + 5).toFixed(1)}" text-anchor="end" style="fill:${e.c}">${yaz}</text>${dar || genis ? '' : `<text x="${kx + 8}" y="${(e.y + 5).toFixed(1)}" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</text>`}`; }).join('');
   }
+  const uy = rsi?.uyumsuz && rsi.fiyat, uyum = uy && uy[0].t >= m[0][0] ? `<path d="M${x(icinde(uy[0].t)).toFixed(1)} ${y(uy[0].f).toFixed(1)}L${x(icinde(uy[1].t)).toFixed(1)} ${y(uy[1].f).toFixed(1)}" fill="none" stroke="#7fe7d2" stroke-width="2.2" stroke-linecap="round"/>` : '';   // uyumsuzluğun fiyat ayağı
   const cizim = genis ? katmanCiz(kat, { x, y, icinde, mw, ust, taban: h - alt, hane: k.hane }) : { alt: '', on: '' };
   const ad = `${k.coin} ${k.tf} grafiği.${genis ? ` Çizim: ${kat.map((K) => K.ad).join(', ')}.` : ''}${plan ? ` ${k.yon === 'long' ? 'Long' : 'Short'}: giriş ${sayi(k.giris, k.hane)}, stop ${sayi(k.stop, k.hane)}, hedef ${sayi(k.h1, k.hane)}` : ''}`;
-  return `<svg class="gr" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(ad)}">
+  const H = h + (rsi ? RSI_BOY : 0);
+  return `<svg class="gr" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${esc(ad)}">
   <defs><linearGradient id="${id}"><stop offset="0" stop-color="#a78bfa" stop-opacity=".1"/><stop offset="1" stop-color="#a78bfa" stop-opacity=".62"/></linearGradient></defs>
-  ${bol.every(Number.isFinite) ? `<rect x="0" y="${by.toFixed(1)}" width="${kx.toFixed(1)}" height="${bh.toFixed(1)}" fill="url(#${id})"/>` : ''}${alti}${cizim.alt}<g class="mum${genis ? ' geri' : ''}">${mumSvg}</g>${cizim.on}${ustu}${etiket}
-  ${kisa ? '' : [0.06, 0.4, 0.74].map((o) => { const i = Math.floor(o * m.length); return `<text x="${x(i).toFixed(0)}" y="${h - 8}">${gun(m[i][0], k.tf)}</text>`; }).join('')}</svg>`;
+  ${bol.every(Number.isFinite) ? `<rect x="0" y="${by.toFixed(1)}" width="${kx.toFixed(1)}" height="${bh.toFixed(1)}" fill="url(#${id})"/>` : ''}${alti}${cizim.alt}<g class="mum${genis ? ' geri' : ''}">${mumSvg}</g>${uyum}${cizim.on}${ustu}${etiket}
+  ${kisa ? '' : [0.06, 0.4, 0.74].map((o) => { const i = Math.floor(o * m.length); return `<text x="${x(i).toFixed(0)}" y="${h - 8}">${gun(m[i][0], k.tf)}</text>`; }).join('')}${rsi ? rsiPanel(rsi, { x: (t) => (t < m[0][0] ? ((t - m[0][0]) / (m[1][0] - m[0][0]) + 0.5) * adim : x(icinde(t))), bas: m[0][0], w, mw, y0: h }) : ''}</svg>`;
 }

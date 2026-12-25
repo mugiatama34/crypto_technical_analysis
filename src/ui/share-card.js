@@ -245,19 +245,23 @@ function download(blob, name) {
 export function shareCard(model, notify = () => {}) {
   let blob;
   try { blob = dataUrlBlob(drawShareCard(model).toDataURL('image/png')); } catch (err) { notify(`Resim üretilemedi: ${err.message}`, 'err'); return Promise.resolve('error'); }
-  const file = typeof File === 'function' ? new File([blob], model.fileName, { type: 'image/png' }) : null;
+  return resimPaylas(blob, model, notify);
+}
+/** Hazır PNG'yi paylaşır; dokunuşun içinde, beklemeden çağrılmalı. ad: { fileName, shareTitle, shareText }. */
+export function resimPaylas(blob, ad, notify = () => {}) {
+  const file = typeof File === 'function' ? new File([blob], ad.fileName, { type: 'image/png' }) : null;
   const fallback = () => {
     if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
       return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
         .then(() => { notify('Resim panoya kopyalandı.'); return 'clipboard'; })
-        .catch(() => { download(blob, model.fileName); notify('Resim indirildi.'); return 'download'; });
+        .catch(() => { download(blob, ad.fileName); notify('Resim indirildi.'); return 'download'; });
     }
-    download(blob, model.fileName); notify('Resim indirildi.'); return Promise.resolve('download');
+    download(blob, ad.fileName); notify('Resim indirildi.'); return Promise.resolve('download');
   };
   let can = false;
   try { can = !!(file && navigator.canShare?.({ files: [file] })); } catch { can = false; }
   if (can) {
-    return navigator.share({ files: [file], title: model.shareTitle, text: model.shareText })
+    return navigator.share({ files: [file], title: ad.shareTitle, text: ad.shareText })
       .then(() => 'share')
       .catch((err) => (err?.name === 'AbortError' ? 'cancel' : fallback()));
   }
