@@ -521,3 +521,8 @@ kısa bir giriş eklenir. Eski girişler silinmez.
   kapatır; bulut kaydı üzerinden gelen `ilkMum`'u sayfa ve Telegram takibi de kullanır. `ilkMum` yoksa davranış eskisi gibi.
 - Bildirim sıklığı sayımı (son 5 gün, ilk 50 coin; yaklaşıyor + bölgede): 15m ≈ 30, 1H ≈ 8,6, 4H ≈ 1,2 / gün → varsayılan 1H + 4H. İzleme bildirimi, sinyal değil.
 - Testler 681 (679 geçti, 2 todo).
+
+## 25.12.2026 (yerel oturum, devam) — Fi Bybit verisine geçti
+- Kullanıcı isteği: işlemleri Bybit'te. `src/data/bybit.js` (okx.js ile aynı arayüz); yalnız Fi sunucusu ve oradan açılan sayfa. Bot, Telegram, Pages, geçmiş ölçümler OKX.
+- Karşılaştırma (1H, 1.099 ortak mum): kapanış farkı en çok BTC %0,03, DOGE %0,10, ATOM %0,33; boşluk yok. Evren Bybit cirosuna göre ilk 50 (yalnız kripto).
+- Telegram takibi OKX'ten izlediği için Bybit'e özgü adlar (1000PEPE, SHIB1000…) orada izlenmez; Fi izler. Testler 682 (680 geçti, 2 todo).

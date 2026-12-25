@@ -10,3 +10,11 @@ export async function sunucuyaYaz(yol, veri, f = globalThis.fetch) {
   if (!r.ok) throw new Error(`Fi sunucusu ${r.status}`);
   return r.json();
 }
+/** Sayfa Fi sunucusundansa veri kaynağı Bybit olur (kullanıcı Bybit'te işlem yapıyor); değilse OKX kalır. → 'Bybit' | 'OKX' */
+export async function kaynakSec(setKaynak) {
+  const p = sunucuVar().then((v) => (v ? import('../data/bybit.js') : null));
+  setKaynak(p);
+  const ad = (await p) ? 'Bybit' : 'OKX';
+  if (ad === 'Bybit') for (const el of document.querySelectorAll('[data-borsa]')) el.textContent = ad;
+  return ad;
+}

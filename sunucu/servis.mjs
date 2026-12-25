@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fi sunucu servisi: OKX fiyatını canlı dinler (WebSocket), takip listesindeki olayları ve yeni Fib kesişimi kurulumlarını telefona
+// Fi sunucu servisi: Bybit fiyatını canlı dinler (WebSocket), takip listesindeki olayları ve yeni Fib kesişimi kurulumlarını telefona
 // Web Push ile bildirir. Yalnız 127.0.0.1'i dinler; dışarıya Caddy gizli adresin altında açar. Emir göndermez, borsa anahtarı yoktur.
 // Ortam: FI_DEPO (durum klasörü), FI_PORT, FI_ILETISIM (VAPID iletişim adresi), FI_ILK (taranan coin sayısı, vars. 50).
 //   GET  api/durum · api/acik-anahtar · api/ayar     POST api/abone · api/abone-sil · api/ayar · api/takip · api/dene
@@ -8,7 +8,8 @@ import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
 import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle } from './cekirdek.mjs';
-import { getCandles, getTopCoins, TIMEFRAMES } from '../src/data/okx.js';
+import { TIMEFRAMES } from '../src/data/okx.js';
+import { getCandles, getTopCoins, getSozlesmeler, sembolBul } from '../src/data/bybit.js';
 import { barsFor } from '../src/scan/scanner.js';
 import { watchGroups } from '../src/watch/refresh.js?v=1';
 import { isOpen } from '../src/watch/watch.js?v=12';
@@ -62,7 +63,7 @@ async function takipKos() {
   if (ayar.takip) for (const n of r.notlar) await bildir(takipBildirimi(n, belge.items.find((w) => w.id === n.id)));
   return r.notlar.length;
 }
-// Canlı fiyat bir seviyeye değince: OKX mumuna işlenmesi birkaç saniye sürebilir, olay çıkana kadar üç kez bakılır.
+// Canlı fiyat bir seviyeye değince: Bybit mumuna işlenmesi birkaç saniye sürebilir, olay çıkana kadar üç kez bakılır.
 let gecisSuruyor = false;
 async function gecis() {
   if (gecisSuruyor) return;
@@ -82,8 +83,8 @@ async function tara() {
     const isler = coinler.flatMap((c) => ayar.tfs.map((tf) => [c, tf])), satirlar = [];
     let hata = 0;
     await Promise.all(Array.from({ length: 6 }, async () => { for (let j; (j = isler.shift());) { try { satirlar.push(await satir(...j)); } catch { hata++; } } }));
-    const now = Date.now(), ilk = !tarama;
-    tarama ||= { fibAlerts: {} };
+    const now = Date.now(), ilk = tarama?.kaynak !== 'bybit'; // ilk kurulum ya da kaynak değişti: birikmiş kurulumlar sessizce işaretlenir
+    if (ilk) tarama = { kaynak: 'bybit', fibAlerts: {} };
     const alarmlar = fibAlerts(satirlar, tarama, now, { tfs: ayar.tfs, max: ilk ? 1e9 : 20 });
     bolgeler = satirlar.flatMap((s) => clustersOf(s, FIB_ALERT_DEFAULTS).map((k) => ({ key: k.key, instId: s.instId, coin: s.coin, tf: s.tf, entry: k.sig.entry, atr: k.atr })));
     yaz('tarama.json', tarama);
@@ -107,15 +108,24 @@ async function bolgeyeBak(b) {                                          // canl�
 }
 
 // ---------- canlı fiyat ----------
-let ws = null, aboneInst = new Set(), bekleme = 1000;
+let ws = null, aboneInst = new Set(), bekleme = 1000, sozlesmeler = null;
+const sembolden = new Map();                                            // Bybit sembolü → [{ instId, carpan }]
 const fiyatlar = new Map();
 const istenen = () => new Set([...belge.items.filter(isOpen).map((w) => w.instId), ...(ayar.tarama ? bolgeler.map((b) => b.instId) : [])]);
 function abonelikYenile() {
   if (ws?.readyState !== 1) return;
-  const yeni = istenen(), yolla = (op, l) => l.length && ws.send(JSON.stringify({ op, args: l.map((instId) => ({ channel: 'tickers', instId })) }));
-  yolla('subscribe', [...yeni].filter((x) => !aboneInst.has(x)));
-  const giden = [...aboneInst].filter((x) => !yeni.has(x));
-  yolla('unsubscribe', giden); giden.forEach((x) => fiyatlar.delete(x));
+  if (!sozlesmeler) { getSozlesmeler().then((m) => { sozlesmeler = m; abonelikYenile(); }).catch((e) => { log(`sözleşmeler: ${e.message}`); setTimeout(abonelikYenile, 30e3); }); return; }
+  const yeni = istenen(), once = new Set(sembolden.keys());
+  sembolden.clear();
+  for (const instId of yeni) {
+    const s = sembolBul(instId.replace(/-USDT-SWAP$/, ''), sozlesmeler);
+    if (s) sembolden.set(s.sembol, [...(sembolden.get(s.sembol) || []), { instId, carpan: s.carpan }]);
+  }
+  // Her sembol ayrı istek: biri geçersizse Bybit bütün isteği reddeder.
+  const yolla = (op, l) => l.forEach((s) => ws.send(JSON.stringify({ op, args: [`tickers.${s}`] })));
+  yolla('subscribe', [...sembolden.keys()].filter((s) => !once.has(s)));
+  yolla('unsubscribe', [...once].filter((s) => !sembolden.has(s)));
+  for (const x of aboneInst) if (!yeni.has(x)) fiyatlar.delete(x);
   aboneInst = yeni;
 }
 function fiyatGeldi(instId, p) {
@@ -126,12 +136,12 @@ function fiyatGeldi(instId, p) {
   }
 }
 function baglan() {
-  const s = ws = new WebSocket('wss://ws.okx.com:8443/ws/v5/public');
+  const s = ws = new WebSocket('wss://stream.bybit.com/v5/public/linear');
   let sonMesaj = Date.now(), bitti = false;
-  const nabiz = setInterval(() => { if (Date.now() - sonMesaj > 45e3) return bitir(); if (s.readyState === 1) s.send('ping'); }, 20e3);
+  const nabiz = setInterval(() => { if (Date.now() - sonMesaj > 45e3) return bitir(); if (s.readyState === 1) s.send('{"op":"ping"}'); }, 20e3);
   const bitir = () => {
     if (bitti) return;
-    bitti = true; clearInterval(nabiz); aboneInst = new Set(); fiyatlar.clear();
+    bitti = true; clearInterval(nabiz); aboneInst = new Set(); sembolden.clear(); fiyatlar.clear();
     try { s.close(); } catch { /* zaten kapalı */ }
     log(`canlı fiyat: bağlantı koptu, ${bekleme / 1000} sn sonra yeniden`);
     setTimeout(baglan, bekleme); bekleme = Math.min(bekleme * 2, 60e3);
@@ -139,8 +149,12 @@ function baglan() {
   s.addEventListener('open', () => { log('canlı fiyat: bağlandı'); abonelikYenile(); takip(); });
   s.addEventListener('message', (e) => {
     sonMesaj = Date.now(); bekleme = 1000;
-    if (e.data === 'pong') return;
-    try { const m = JSON.parse(e.data); if (m.event === 'error') log(`canlı fiyat: ${m.code}`); for (const t of m.data || []) fiyatGeldi(t.instId, +t.last); } catch { /* bozuk mesaj */ }
+    try {
+      const m = JSON.parse(e.data);
+      if (m.success === false) return log(`canlı fiyat: ${m.ret_msg}`);
+      const p = +m.data?.lastPrice;                                        // değişmediyse mesajda yok
+      if (p > 0) for (const x of sembolden.get(m.data.symbol) || []) fiyatGeldi(x.instId, p / x.carpan);
+    } catch { /* bozuk mesaj */ }
   });
   s.addEventListener('close', bitir); s.addEventListener('error', bitir);
 }

@@ -1,5 +1,9 @@
 // coin.html: tek coin analizi arayüzü. Veri OKX'ten (tarayıcı), analiz src/scan/coin.js, grafik src/ui/chart.js.
-import { getCandles, getTopCoins, instIdOf, TIMEFRAMES } from '../data/okx.js';
+import { getCandles, getTopCoins, instIdOf, TIMEFRAMES, setKaynak } from '../data/okx.js';
+import { kaynakSec } from '../sync/server.js';
+
+let BORSA = 'OKX';
+kaynakSec(setKaynak).then((b) => { BORSA = b; });
 import { barsFor } from '../scan/scanner.js';
 import { analyzeCoin, COIN_TFS, DEFAULT_TFS, FAMILIES } from '../scan/coin.js';
 import { structureOverlay } from '../detectors/structure.js';
@@ -69,7 +73,7 @@ async function run() {
     banner('');
     render();
   } catch (err) {
-    banner(/51001|exist|bulunamadı|Instrument/i.test(err.message) ? `${coin} OKX'te USDT perp olarak bulunamadı.` : `Veri alınamadı: ${err.message}`, true);
+    banner(/51001|exist|bulunamadı|Instrument/i.test(err.message) ? `${coin} ${BORSA}'te USDT perp olarak bulunamadı.` : `Veri alınamadı: ${err.message}`, true);
   } finally { S.busy = false; $('#go').disabled = false; }
 }
 

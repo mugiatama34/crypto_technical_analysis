@@ -4,6 +4,10 @@
 //  - Mumlar eskiden yeniye sıralanır; kapanmamış mum (confirm = 0) ayrıca `live` döner.
 
 const BASE = 'https://www.okx.com';
+// Veri kaynağı değiştirici: Fi (sunucu ve sunucudan açılan sayfa) Bybit'i takar (bybit.js). Takılmazsa OKX (GitHub Pages, bot, ölçümler).
+let kaynak = null;
+/** k: { getCandles, getTopCoins } modülü, null ya da bunların sözü (Promise). */
+export function setKaynak(k) { kaynak = k; }
 // Kopya değişikliği (CHANGES.md > 1): veri spot değil USDT lineer PERP'ten gelir — short kurulumu ancak perp'te
 // açılabilir ve backtest'in funding'i (history.js) aynı enstrümandan okunur.
 export const INST_TYPE = 'SWAP';
@@ -129,6 +133,7 @@ export function splitLive(list) {
 
 /** Son `count` mum (en fazla 300 / istek; fazlası `after` ile geriye sayfalanır). */
 export async function getCandles(instId, tf, count = 300, opts = {}) {
+  const k = await kaynak; if (k) return k.getCandles(instId, tf, count, opts);
   const out = [];
   let after = null;
   while (out.length < count) {
@@ -176,6 +181,7 @@ export function getCryptoInstIds(opts = {}) {
 }
 
 export async function getTopCoins(n = 50, opts = {}) {
+  const k = await kaynak; if (k) return k.getTopCoins(n, opts);
   const [data, crypto] = await Promise.all([
     okxGet('/api/v5/market/tickers', { instType: INST_TYPE }, opts),
     getCryptoInstIds(opts),

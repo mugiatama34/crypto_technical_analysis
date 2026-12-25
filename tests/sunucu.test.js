@@ -85,3 +85,30 @@ test('sw.js: bildirim hep gösterilir, dokununca yalnız bilinen sayfa açılır
   for (const adres of ['coin.html#BTC', 'https://kotu.com/', undefined]) await cal('notificationclick', { notification: { close() {}, data: { adres } } });
   assert.deepEqual(acilan, ['https://x.com/g/coin.html#BTC', 'https://x.com/g/index.html', 'https://x.com/g/index.html']);
 });
+
+test('bybit: çarpanlı sözleşme, mum çevirisi, kripto süzgeci ve sayfalama', async () => {
+  const { getCandles, getTopCoins, sembolBul, mumCevir } = await import('../src/data/bybit.js');
+  const { TIMEFRAMES, STABLES } = await import('../src/data/okx.js');
+  const m = new Map(['BTCUSDT', '1000PEPEUSDT', 'SHIB1000USDT'].map((s) => [s, {}]));
+  assert.deepEqual(sembolBul('BTC', m), { sembol: 'BTCUSDT', carpan: 1 }); assert.deepEqual(sembolBul('PEPE', m), { sembol: '1000PEPEUSDT', carpan: 1000 });
+  assert.deepEqual(sembolBul('1000PEPE', m), { sembol: '1000PEPEUSDT', carpan: 1 }); assert.equal(sembolBul('SHIB', m).sembol, 'SHIB1000USDT'); assert.equal(sembolBul('YOK', m), null);
+  assert.equal(mumCevir(['0', '1', '2', '0.5', '1.5', '10', '15'], H, H).confirmed, true); assert.equal(mumCevir(['1', '1', '2', '0.5', '1.5', '10', '15'], H, H).confirmed, false);
+  const asil = globalThis.fetch, son = 1500 * H, istek = [];
+  globalThis.fetch = async (u) => {
+    const q = new URL(u), p = q.searchParams; istek.push(q);
+    const yan = (result, x = {}) => ({ ok: true, status: 200, json: async () => ({ retCode: 0, result, time: son + 1000, ...x }) });
+    if (q.pathname.endsWith('instruments-info')) return yan({ list: [['BTCUSDT', ''], ['1000PEPEUSDT', ''], ['NVDAUSDT', 'stock'], ['USDCUSDT', ''], ['HOMEUSDT', 'innovation']].map(([symbol, symbolType]) => ({ symbol, symbolType, quoteCoin: 'USDT', contractType: 'LinearPerpetual', status: 'Trading' })) });
+    if (q.pathname.endsWith('tickers')) return yan({ list: [['HOMEUSDT', 5], ['NVDAUSDT', 99], ['USDCUSDT', 98], ['BTCUSDT', 50]].map(([symbol, c]) => ({ symbol, lastPrice: '1', turnover24h: String(c), price24hPcnt: '0.1' })) });
+    if (p.get('symbol') === 'PEPEUSDT') return { ok: true, status: 200, json: async () => ({ retCode: 10001, retMsg: 'symbol invalid' }) };
+    const e = Math.min(son, Math.floor(+(p.get('end') || son) / H) * H);
+    return yan({ list: Array.from({ length: +p.get('limit') }, (_, i) => [String(e - i * H), '1000', '2000', '500', '1500', '1', '1']) });
+  };
+  try {
+    assert.deepEqual((await getTopCoins(5)).map((c) => c.coin), ['BTC', 'HOME']); assert.ok(STABLES.has('USDC'));
+    const r = await getCandles('BTC-USDT-SWAP', TIMEFRAMES['1H'], 1200);
+    assert.equal(r.candles.length, 1199); assert.equal(r.live.time, son); // açık mum ayrılır
+    assert.ok(r.candles.every((c, i) => !i || c.time - r.candles[i - 1].time === H)); // iki sayfa arasında boşluk ya da tekrar yok
+    const x = await getCandles('PEPE-USDT-SWAP', TIMEFRAMES['1H'], 3);
+    assert.equal(x.live.close, 1.5); assert.equal(istek.at(-1).searchParams.get('symbol'), '1000PEPEUSDT');
+  } finally { globalThis.fetch = asil; }
+});

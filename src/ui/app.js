@@ -12,7 +12,8 @@ import { watchGroups, applyWatchCandles, watchEventLine } from '../watch/refresh
 import { mountCloudForm } from '../sync/cloud-ui.js';
 import { DETECTORS, GROUPS } from '../scan/registry.js';
 import { PRESETS, PRESET_MAP } from '../scan/presets.js';
-import { TF_ORDER, TIMEFRAMES } from '../data/okx.js';
+import { TF_ORDER, TIMEFRAMES, setKaynak } from '../data/okx.js';
+import { kaynakSec } from '../sync/server.js';
 import { fixtureProvider } from '../data/fixture.js';
 import { loadSettings, saveSettings, effectiveDetectors, UI_DEFAULTS } from './settings.js';
 import { renderSettingsPanel, EW_UI_DEFAULTS } from './settingsPanel.js';
@@ -23,6 +24,8 @@ import { shareCardModel, shareCard } from './share-card.js?v=1';
 import { fillChance, fillChanceClass } from '../scan/fillchance.js?v=1';
 
 const $ = (s) => document.querySelector(s);
+let BORSA = 'OKX';
+kaynakSec(setKaynak).then((b) => { BORSA = b; });
 const PAGE = 40;
 const FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
 
@@ -152,7 +155,7 @@ async function scan() {
       FIXTURE ? '<span class="pill" style="color:var(--warning)">FIXTURE verisi</span>' : '',
     ].join('');
     if (res.errors.length) console.warn('Detektör hataları', res.errors);
-    if (errs.length === res.rows.length && res.rows.length) banner(`Hiç veri alınamadı: ${errs[0].error}. OKX'e erişim (CORS / bölge / internet) olmayabilir.`, 'err');
+    if (errs.length === res.rows.length && res.rows.length) banner(`Hiç veri alınamadı: ${errs[0].error}. ${BORSA}'e erişim (CORS / bölge / internet) olmayabilir.`, 'err');
   } catch (err) {
     if (err.name === 'AbortError') banner('Tarama iptal edildi; alınan sonuçlar listelendi.');
     else { banner(`Tarama hatası: ${err.message}`, 'err'); console.error(err); }
@@ -335,7 +338,7 @@ function renderDetail(r) {
   const b = r.best;
   const shown = (state.showAllSignals ? r.signals : b.signals).filter((s) => !state.hiddenSignals.has(s.id));
   const others = r.clusters.slice(1).filter((c) => c.score >= state.settings.minScore).sort((a, b) => b.score - a.score).slice(0, 3);
-  const tv = `https://www.tradingview.com/chart/?symbol=OKX:${encodeURIComponent(r.coin + 'USDT.P')}`;
+  const tv = `https://www.tradingview.com/chart/?symbol=${BORSA.toUpperCase()}:${encodeURIComponent(r.coin + 'USDT.P')}`;
   const stats = [
     ['Fiyat', fmtPrice(r.price)], ['ATR', fmtPrice(r.atr, r.price)], ['Küme puanı', `${r.score}`],
     ['MTF', r.mtf ? `${r.mtf.direction === r.direction ? r.mtf.tfs.join('+') : 'çelişkili'} · ${r.mtf.score}` : '–'],
@@ -564,7 +567,7 @@ async function renderWatchDetail(w) {
   for (const el of document.querySelectorAll('.row')) el.classList.remove('sel');
   for (const el of document.querySelectorAll('.watch')) el.classList.toggle('sel', el.dataset.id === w.id);
   const R = watchR(w), st = watchStatusText(w), eo = earlyOf(w);
-  const tv = `https://www.tradingview.com/chart/?symbol=OKX:${encodeURIComponent(w.coin + 'USDT.P')}`;
+  const tv = `https://www.tradingview.com/chart/?symbol=${BORSA.toUpperCase()}:${encodeURIComponent(w.coin + 'USDT.P')}`;
   const cl = w.checklist?.items ? w.checklist.items.map((x) => ({ ...CHECKS.find((c) => c.id === x.id), ok: x.ok })).filter((x) => x.label) : null;
   const when = [['Eklendi', w.addedAt], ['Girildi', w.activeAt], ['Erken', w.earlyAt], ['TP1', w.tp1At], ['Kapandı', w.closedAt]].filter(([, t]) => t);
   $('#detail').innerHTML = `

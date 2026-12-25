@@ -29,7 +29,7 @@
   <header class="top">
     <div>
       <h1 class="marka"><img src="fi/simge-192.png" width="30" height="30" alt=""> Fi</h1>
-      <p class="sub">ICT/SMC · Elliott Wave · Fibonacci · Harmonik · Formasyonlar · Uyumsuzluk · Wyckoff · İndikatörler — OKX USDT perp, çoklu zaman dilimi, confluence puanı</p>
+      <p class="sub">ICT/SMC · Elliott Wave · Fibonacci · Harmonik · Formasyonlar · Uyumsuzluk · Wyckoff · İndikatörler — <span data-borsa>OKX</span> USDT perp, çoklu zaman dilimi, confluence puanı</p>
     </div>
     <nav class="nav">
       <a href="coin.html">Coin analizi</a><a href="signals.html">Sinyaller</a><a href="agent.html">Ajan</a><a href="backtest.html">Backtest</a><a href="#screenshot">Ekran görüntüsü yorumu</a>
@@ -97,7 +97,7 @@
           <label>Limit geçerlilik (saat) <input id="mExp" inputmode="numeric" value="24"></label>
           <label class="wide">Not <input id="mNote" placeholder="ör. range dibi + likidite süpürme"></label>
         </div>
-        <div class="set-actions"><button type="button" class="btn" id="mAdd">Takibe ekle</button><span class="note" id="mMsg">Fiyatlar OKX vadeli ile izlenir (Binance/Bybit'ten birkaç pip farklı olabilir). Geçmiş tarihli kurulum o andan sonraki mumlarla değerlendirilir.</span></div>
+        <div class="set-actions"><button type="button" class="btn" id="mAdd">Takibe ekle</button><span class="note" id="mMsg">Fiyatlar <span data-borsa>OKX</span> vadeli ile izlenir (başka borsada birkaç pip farklı olabilir). Geçmiş tarihli kurulum o andan sonraki mumlarla değerlendirilir.</span></div>
       </details>
       <div id="watchList" class="rows"></div>
     </div>
@@ -150,13 +150,13 @@
   </section>
 
   <footer>
-    Veri: OKX Public API (USDT perp). Grafik: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> (Apache-2.0).
+    Veri: <span data-borsa>OKX</span> açık verisi (USDT perp). Grafik: <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> (Apache-2.0).
     Elliott Wave kural motoru ve OKX istemcisi <a href="https://github.com/klonnist/ew-setup-scanner" target="_blank" rel="noopener">klonnist/ew-setup-scanner</a> (MIT) kaynaklıdır.
     <strong>Yatırım tavsiyesi değildir</strong>; otomatik yapı tespiti hatalı olabilir, grafiği kendin kontrol et.
   </footer>
 </div>
 <script src="lib/lightweight-charts.standalone.production.js"></script>
-<script type="module" src="src/ui/app.js?v=16"></script>
+<script type="module" src="src/ui/app.js?v=17"></script>
 <script type="module" src="src/ui/fi.js?v=1"></script>
 </body>
 </html>
