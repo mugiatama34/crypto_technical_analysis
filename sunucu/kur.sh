@@ -26,7 +26,7 @@ id fi >/dev/null 2>&1 || useradd --system --home-dir /var/lib/fi --no-create-hom
 [ -d "$K/depo/.git" ] || git clone -q --depth 1 --branch "$DAL" "$DEPO_URL" "$K/depo"
 cat > /usr/local/bin/fi-cek <<SON
 #!/usr/bin/env bash
-# Sayfaları ve botun yayınladığı kayıtları (docs/) GitHub'dan tazeler; çalışan servisi yeniden başlatmaz (o: fi guncelle).
+# Sayfaları ve botun yayınladığı kayıtları (docs/) GitHub'dan tazeler; çalışan servisi yeniden başlatmaz (o: phi guncelle).
 set -euo pipefail
 cd $K/depo
 git fetch -q --depth 1 origin $DAL
@@ -71,9 +71,9 @@ WantedBy=multi-user.target
 SON
 printf '%s\n' '[Unit]' 'Description=Fi: sayfalari tazele' 'Wants=network-online.target' 'After=network-online.target' '' '[Service]' 'Type=oneshot' 'ExecStart=/usr/local/bin/fi-cek' 'TimeoutStartSec=3min' > /etc/systemd/system/fi-cek.service
 printf '%s\n' '[Unit]' 'Description=Fi: sayfalari 5 dakikada bir tazele' '' '[Timer]' 'OnCalendar=*:2/5' 'AccuracySec=10s' '' '[Install]' 'WantedBy=timers.target' > /etc/systemd/system/fi-cek.timer
-cat > /usr/local/bin/fi <<SON
+cat > /usr/local/bin/phi <<SON
 #!/usr/bin/env bash
-# Fi kısa komutları: fi adres | durum | dene | gunluk [satır] | guncelle
+# Fi kısa komutları: phi adres | durum | dene | gunluk [satır] | guncelle
 set -euo pipefail
 . $A/ayar.env
 U=http://127.0.0.1:\$FI_PORT/api
@@ -83,10 +83,10 @@ case "\${1:-}" in
   dene)     curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "\$U/dene"; echo ;;
   gunluk)   journalctl -u fi -u fi-cek --no-pager -n "\${2:-60}" ;;
   guncelle) fi-cek && systemctl restart fi && echo "Güncellendi." ;;
-  *)        echo "Kullanım: fi adres | durum | dene | gunluk [satır] | guncelle"; exit 1 ;;
+  *)        echo "Kullanım: phi adres | durum | dene | gunluk [satır] | guncelle"; exit 1 ;;
 esac
 SON
-chmod 755 /usr/local/bin/fi
+chmod 755 /usr/local/bin/phi; rm -f /usr/local/bin/fi   # "fi" kabukta ayrılmış sözcük
 systemctl daemon-reload
 systemctl enable -q fi.service fi-cek.timer; systemctl restart fi.service fi-cek.timer
 
@@ -122,4 +122,4 @@ if ! caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile >/dev/null
   cat /tmp/fi-caddy.log; [ ! -f /etc/caddy/Caddyfile.fi-oncesi ] || cp -p /etc/caddy/Caddyfile.fi-oncesi /etc/caddy/Caddyfile; exit 1
 fi
 systemctl reload caddy
-echo "Kurulum bitti. Adres (gizli): fi adres   Durum: fi durum   Deneme: fi dene"
+echo "Kurulum bitti. Adres (gizli): phi adres   Durum: phi durum   Deneme: phi dene"

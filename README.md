@@ -15,7 +15,7 @@ Aynı sayfa kişisel sunucudan **Fi** adıyla ana ekran uygulaması olarak da a�
 kaydın eklendiği mumun kalanı `ilkMum` ile dakikalık veriden kurulur), (2) yeni Fib kesişimleri (`bot/fibalert.js` kuralı, ilk 50 coin, vars. 1H + 4H,
 15 dakikada bir tarama; fiyat bölgeye girince canlı). Saf mantık `sunucu/cekirdek.mjs`, bildirim şifrelemesi `sunucu/push.mjs`, sayfa tarafı
 `src/ui/fi.js` + `src/sync/server.js` + `sw.js`; test `tests/sunucu.test.js`. GitHub Pages'te `api/` olmadığından bu bölüm görünmez.
-Sunucu komutları: `fi durum | dene | gunluk | guncelle | adres` (sayfalar 5 dakikada bir kendiliğinden tazelenir; servis kodu `fi guncelle` ile).
+Sunucu komutları: `phi durum | dene | gunluk | guncelle | adres` (sayfalar 5 dakikada bir kendiliğinden tazelenir; servis kodu `phi guncelle` ile).
 
 ## Devam etmek için (yeni sohbet)
 Yeni bir Claude Code oturumunda "devam edelim" demek yeter: kökteki `CLAUDE.md` proje belleğidir (otomatik okunur) ve
