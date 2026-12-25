@@ -76,7 +76,7 @@ export function clusterSetups(c4, o = EH) {
       for (let q = w[3].i + 1; q <= i; q++) if (k.d === 1 ? c4[q].low <= mid : c4[q].high >= mid) { touched = true; break; }
       if (touched) continue;
       seen.add(key);
-      out.push({ i, d: k.d, mid, atr: atr[i], P0: w[0].price, P1: w[1].price, p1Time: c4[w[1].i].time, impMs: c4[w[1].i].time - c4[w[0].i].time, k: o.ks[z] });
+      out.push({ i, d: k.d, mid, atr: atr[i], P0: w[0].price, P1: w[1].price, p1Time: c4[w[1].i].time, impMs: c4[w[1].i].time - c4[w[0].i].time, k: o.ks[z], pts: w.map((p) => ({ i: p.i, price: p.price })) });
     }
   }
   return out;

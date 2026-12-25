@@ -1,0 +1,61 @@
+// Hoca kontrolü: Fib kesişimi kurulumunu (itki P0→P1, düzeltme A-B, C oluşuyor) Elliott hocasının ders kurallarına göre okur.
+// Saf; yalnız verilen mumlara bakar. Fi kartı (src/scan/setups.js) ve ölçüm (backtest/lab/hoca-kontrol.mjs) aynı işlevi kullanır.
+// Botun kuralına, bildirimine ve tarayıcı puanına girmez. Tanımlar: docs/arastirma/on-kayit-hoca-kontrol.md (ölçülmüş tanım; sessizce değiştirme).
+import { legClass } from '../ew/innerCount.js';
+import { zigzag } from '../core/zigzag.js';
+
+export const HOCA = {
+  tolAtr: 0.5,      // "aynı yer": kesişimin toleransıyla aynı
+  flatB: 0.7,       // B, A'nın en az %70'ini geri alırsa flat; altı X
+  zigzagB: 0.786,   // A 5'liyken B'nin olağan üst sınırı
+  yatayMum: 300, yatayTolAtr: 0.35, yatayEnAz: 2, // yatay seviye: son 300 mumda bölgeye denk gelen en az 2 dönüş
+  hacimMum: 200,    // en çok hacmin olduğu fiyat bu kadar mumdan
+};
+export const HOCA_AD = { yavas: 'Yavaş geliş', itki: 'İtki 5 parça', yapi: 'Düzeltmenin yapısı', c: 'Son bacak', destek: 'Üçüncü ölçü' };
+/** Log ölçekte a→b bacağının b'den r kadar geri çekilmesi (r < 0: b'nin ötesi). */
+const seviye = (a, b, r) => Math.exp(Math.log(b) - r * (Math.log(b) - Math.log(a)));
+
+/** Bölgede üçüncü ölçü arar → [{ id, ad }]. son: bakılan mum indeksi. */
+export function destekler({ mum, pts: [P0, P1, A, B], giris, atr, son }, o = HOCA) {
+  const out = [], yakin = (p, t = o.tolAtr) => Number.isFinite(p) && Math.abs(p - giris) <= t * atr;
+  if (yakin(seviye(A.price, B.price, 1.236))) out.push({ id: 'ic', ad: 'iç dalganın −0,236\'sı' });
+  // Kanal: itki ucu ile B'den geçen çizginin A'dan geçen paraleli
+  if (B.i > P1.i && yakin(A.price + ((B.price - P1.price) / (B.i - P1.i)) * (son - A.i))) out.push({ id: 'kanal', ad: 'kanal çizgisi' });
+  // Yatay: itkiden önceki ve itki içindeki dönüşler (kurulumun kendi noktaları sayılmaz)
+  const bas = Math.max(0, son - o.yatayMum), kendi = new Set([P0.i, P1.i, A.i, B.i]), dilim = mum.slice(bas, A.i);
+  if (dilim.length > 10) {
+    const { pivots } = zigzag(dilim, new Array(dilim.length).fill(atr), 2);
+    if (pivots.filter((p) => !kendi.has(p.i + bas) && yakin(p.price, o.yatayTolAtr)).length >= o.yatayEnAz) out.push({ id: 'yatay', ad: 'yatay seviye' });
+  }
+  const kova = new Map(), gen = o.tolAtr * atr;
+  for (const m of mum.slice(Math.max(0, son + 1 - o.hacimMum), son + 1)) if (m.volume > 0) { const b = Math.floor((m.high + m.low + m.close) / 3 / gen); kova.set(b, (kova.get(b) || 0) + m.volume); }
+  if (kova.size > 3) { const [b] = [...kova].reduce((x, y) => (y[1] > x[1] ? y : x)); if (yakin((b + 0.5) * gen)) out.push({ id: 'hacim', ad: 'en çok hacmin olduğu fiyat' }); }
+  return out;
+}
+
+const sure = (ms) => { const s = ms / 3600e3; return s >= 72 ? `${Math.round(s / 24)} gün` : s >= 1 ? `${Math.round(s)} saat` : `${Math.round(ms / 60e3)} dk`; };
+/**
+ * mum: kapanmış + canlı mumlar; pts: [P0, P1, A, B] ({ i, price }); giris: bölge ortası; atr; k: kurulumu bulan ZigZag eşiği.
+ * son: bakılan mum (vars. sonuncu); degdi: fiyat son mumda bölgede sayılsın mı (yoksa mumlardan bakılır).
+ * → { madde: [{ id, ad, ok: true | false | null, metin }], n, of, hal } ; hal: 'hizli' | 'bekle' | 'yavas'
+ */
+export function hocaKontrol({ mum, pts, giris, atr, k = 2, son = mum.length - 1, bolgeAtr = 0.35 }, o = HOCA) {
+  const [P0, P1, A, B] = pts, d = P1.price > P0.price ? 1 : -1, t = (i) => mum[i].time, esik = (k / 2) * atr, dip = (m) => (d === 1 ? m.low : m.high);
+  let deg = null, uc = null;
+  for (let i = B.i + 1; i <= son; i++) {
+    if (deg == null && d * (dip(mum[i]) - giris) <= bolgeAtr * atr) deg = i;
+    if (!uc || d * (dip(mum[i]) - uc.price) < 0) uc = { i, price: dip(mum[i]) };
+  }
+  const itki = t(P1.i) - t(P0.i), duz = t(deg ?? son) - t(P1.i), yavas = duz >= itki;
+  const madde = [{ id: 'yavas', ok: yavas ? true : deg != null ? false : null,
+    metin: `İtki ${sure(itki)}, düzeltme ${sure(duz)}. ${yavas ? 'Düzeltme itkiden uzun sürdü.' : deg != null ? 'Bölgeye itkiden kısa sürede geldi; hoca böyle gelişi almaz.' : `Bölgeye en erken ${sure(itki - duz)} sonra gelirse yavaş sayılır.`}` }];
+  const I = legClass(mum, P0, P1, esik)?.cls, Ac = legClass(mum, P1, A, esik)?.cls, b = Math.log(B.price / A.price) / Math.log(P1.price / A.price), yb = `B, A'nın %${Math.round(b * 100)} kadarını geri aldı`;
+  madde.push({ id: 'itki', ...(I === 'five_ok' ? { ok: true, metin: 'İtkinin içi 5 parça sayılıyor.' } : I === 'three' ? { ok: false, metin: 'İtkinin içi 3 parça: bu hareket itki değil, düzeltme olabilir.' } : I === 'five_bad' ? { ok: false, metin: 'İçi 5 parça ama dalga kuralı bozuk.' } : { ok: null, metin: 'İtkinin içi bu dilimde sayılamadı.' }) });
+  const bes = Ac === 'five_ok', uclu = Ac === 'three', yapi = uclu ? (b >= o.flatB ? 'flat' : 'wxy') : bes ? (b <= o.zigzagB ? 'zigzag' : null) : null;
+  madde.push({ id: 'yapi', ok: yapi ? true : bes || Ac === 'five_bad' ? false : null, metin: `${yb}. ${yapi === 'flat' ? 'A 3 parça: flat. Son bacak 5 parça beklenir.' : yapi === 'wxy' ? 'A 3 parça, B %70\'e ulaşmadı: W-X-Y. Son bacak 3 parça beklenir.' : yapi === 'zigzag' ? 'A 5 parça: zikzak (5-3-5). Son bacak 5 parça beklenir.' : bes ? 'A 5 parça iken B bu kadar derin olmaz; sayımdan şüphelen.' : Ac === 'five_bad' ? 'A\'nın içi dalga kuralına uymuyor.' : 'A\'nın içi bu dilimde sayılamadı.'}` });
+  const C = deg != null && uc && uc.i > B.i ? legClass(mum, B, uc, esik)?.cls : null, bek = yapi === 'wxy' ? 3 : 5;
+  madde.push({ id: 'c', ...(deg == null ? { ok: null, metin: 'Fiyat bölgeye gelince bakılır.' } : C === 'five_ok' ? { ok: bek === 5, metin: bek === 5 ? 'Son bacak 5 parçayı tamamlamış görünüyor.' : 'Son bacak 5 parça; W-X-Y\'de 3 parça beklenirdi.' } : C === 'three' ? { ok: bek === 3, metin: bek === 3 ? 'Son bacak 3 parça, W-X-Y\'ye uyuyor.' : 'Son bacak şimdilik 3 parça: 5. parça eksik olabilir, acele etme.' } : C === 'five_bad' ? { ok: false, metin: 'Son bacağın içi dalga kuralına uymuyor.' } : { ok: null, metin: 'Son bacağın içi bu dilimde sayılamadı.' }) });
+  const ek = destekler({ mum, pts, giris, atr, son }, o);
+  madde.push({ id: 'destek', ok: ek.length > 0, metin: ek.length ? `0,618 ve 1,272 dışında aynı yerde: ${ek.map((x) => x.ad).join(', ')}.` : '0,618 ve 1,272 dışında aynı yere düşen ölçü yok.', ek: ek.map((x) => x.id) });
+  return { madde: madde.map((m) => ({ id: m.id, ad: HOCA_AD[m.id], ...m })), n: madde.filter((m) => m.ok === true).length, of: madde.length, yapi, hal: yavas ? 'yavas' : deg != null ? 'hizli' : 'bekle' };
+}
