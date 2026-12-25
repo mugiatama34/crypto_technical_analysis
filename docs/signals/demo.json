@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798210906937,
+ "updatedAt": 1798211811475,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8962,9 +8962,9 @@
    "sentAt": 1798209934776,
    "createdAt": 1798210906937,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 0.106266,
-    "filledAt": null,
+    "filledAt": 1798210800000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -8975,6 +8975,31 @@
      "at": 1798210906937,
      "qty": 200894,
      "price": 0.10627,
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 200894,
+     "avgPrice": 0.10627,
+     "updatedAt": 1798210919204
+    },
+    "T1": {
+     "link": "bd-e60c76036a65eec7-T1",
+     "at": 1798211811475,
+     "qty": 100447,
+     "price": 0.10754,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-e60c76036a65eec7-T2",
+     "at": 1798211811475,
+     "qty": 50223.5,
+     "price": 0.11464,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-e60c76036a65eec7-T3",
+     "at": 1798211811475,
+     "qty": 50223.5,
+     "price": 0.12122,
      "type": "Limit"
     }
    },
@@ -8987,7 +9012,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 0.10627,
@@ -9003,7 +9028,36 @@
    "riskUsd": 948.2197,
    "riskTarget": 948.22,
    "leverage": 15,
-   "lastAtCreate": 0.1063
+   "lastAtCreate": 0.1063,
+   "fill": {
+    "price": 0.10627,
+    "qty": 200894,
+    "at": 1798210919204,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.10754,
+     "qty": 100447
+    },
+    {
+     "tag": "T2",
+     "price": 0.11464,
+     "qty": 50223.5
+    },
+    {
+     "tag": "T3",
+     "price": 0.12122,
+     "qty": 50223.5
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1798210919204,
+    "paperAt": 1798210800000,
+    "minutes": -2
+   }
   }
  },
  "insts": {
@@ -12094,6 +12148,15 @@
    "entry": 0.10627,
    "stop": 0.10155,
    "lev": 15
+  },
+  {
+   "at": 1798211811475,
+   "id": "ALGO|4H|long|30|1798209934776",
+   "symbol": "ALGOUSDT",
+   "ev": "dolum",
+   "price": 0.10627,
+   "qty": 200894,
+   "paper": "active"
   }
  ],
  "lastError": null
