@@ -2,6 +2,7 @@
 import { D, gorunumK, gorunumW, takiptekiler, takipte, kurulumuTakibeAl, kurulumYukle, mumlar } from './durum.js?v=1';
 import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, grupla, donusSirasi, adBoy, adKisa, hataMetni } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
+import { bugunSatir, bugunYenile } from './bugun.js?v=1';
 import { esc } from '../format.js';
 import { $, $$, S, fi, yon, haber } from './ortak.js?v=1';
 
@@ -59,8 +60,8 @@ export function acilis(git) {
   const yeniden = (e) => { const b = e.target.closest('[data-yeniden]'); if (b) { b.disabled = true; b.textContent = 'Deneniyor'; kurulumYukle(); } };
   const [bas, acik, dug] = K.length ? [] : bosMetin(hal, D.kur);
   if (!N) {
-    kok.innerHTML = `<main class="bos">${fi(72)}<h1 tabindex="-1">${bas}</h1><p class="kucuk" role="status">${esc(acik)}</p>${dug}</main>`; kok.firstChild.addEventListener('click', yeniden);
-    return { ids: () => [], guncelle: (tur) => { if (tur === 'ilerleme') { const [, a] = bosMetin(kurulumHali(D.kur), D.kur), p = $('.bos p'), c = $('.cizgi i'), il = D.kur.ilerleme; if (p) p.textContent = a; if (c && il?.[1]) c.style.transform = `scaleX(${il[0] / il[1]})`; } else if (tur === 'kurulum' || (tur === 'takip' && takiptekiler().length)) git(); } };
+    kok.innerHTML = `<main class="bos">${fi(72)}<h1 tabindex="-1">${bas}</h1><p class="kucuk" role="status">${esc(acik)}</p>${dug}<div data-bugun-yer>${bugunSatir()}</div></main>`; kok.firstChild.addEventListener('click', yeniden);
+    return { ids: () => [], guncelle: (tur) => { if (tur === 'ilerleme') { const [, a] = bosMetin(kurulumHali(D.kur), D.kur), p = $('.bos p'), c = $('.cizgi i'), il = D.kur.ilerleme; if (p) p.textContent = a; if (c && il?.[1]) c.style.transform = `scaleX(${il[0] / il[1]})`; } else if (tur === 'kurulum' || (tur === 'takip' && takiptekiler().length)) git(); else bugunYenile(); } };
   }
   const onceki = { id: odakTip === tip ? odakId : null, sira: odakTip === tip ? odakSira : 0 };
   let L = diz(); dizi = L.map((k) => k.id); const F = tip === 'k' ? yakinlar.size : N, Un = N - F;   // F: ilk "uzak" kartın sırası
@@ -74,7 +75,7 @@ export function acilis(git) {
     return o >= F ? [UZAK, u?.[1] || 'Uzak ya da takibe alınamıyor'] : ['Kurulumlar', u?.[1] || 'Bakılacak yerler, sinyal değil'];
   };
   const basYaz = (o) => { const [a, b] = basMetni(o), h = $('[data-bas]'); if (h.dataset.v === a + b) return; h.dataset.v = a + b; h.firstElementChild.textContent = a; $('[data-alt]').textContent = b; };
-  kok.innerHTML = `<main class="akis"><div class="duraklar"></div><div class="tutucu"><header class="bas"><h1 tabindex="-1" data-bas><b></b><small data-alt></small></h1><span class="say"></span>${tip === 't' && hal !== 'bos' ? dug : ''}</header><div class="yigin"></div></div></main>`;
+  kok.innerHTML = `<main class="akis"><div class="duraklar"></div><div class="tutucu"><header class="bas"><h1 tabindex="-1" data-bas><b></b><small data-alt></small></h1><span class="say"></span>${tip === 't' && hal !== 'bos' ? dug : ''}</header><div data-bugun-yer>${bugunSatir()}</div><div class="yigin"></div></div></main>`;
   kok.firstChild.addEventListener('click', yeniden);
   const akis = $('.akis'), tut = $('.tutucu'), yig = $('.yigin'), say = $('.say'), sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let B = 0, A = 0, W = 0, kartlar = [], odak = -1, bekler = 0, sonKay = 0, parmak = false, hazir = false;
@@ -101,7 +102,8 @@ export function acilis(git) {
     const o = Math.round(p); basYaz(o); if (o !== odak) { odak = o; if (hazir) { odakId = L[o]?.id; odakSira = o; odakTip = tip; } kartlar.forEach((c, i) => { c.ic.inert = i !== o; c.e.toggleAttribute('data-odak', i === o); }); say.innerHTML = N > 1 ? `${o + 1}<i> / ${N}</i>` : ''; }
   };
   const kay = () => { sonKay = performance.now(); bekler ||= requestAnimationFrame(ciz); }; let en = innerWidth, ty = tut.clientHeight;
-  const boy = () => { if (innerWidth !== en || Math.abs(tut.clientHeight - ty) > 1) { en = innerWidth; ty = tut.clientHeight; const o = odak; hazir = false; kur(); scrollTo(0, o * A); hazir = true; odak = -1; ciz(); } };
+  const yenidenKur = () => { const o = Math.max(0, odak); hazir = false; kur(); scrollTo(0, o * A); hazir = true; odak = -1; ciz(); };
+  const boy = () => { if (innerWidth !== en || Math.abs(tut.clientHeight - ty) > 1) { en = innerWidth; ty = tut.clientHeight; yenidenKur(); } };
   const dok = async (e) => {
     const al = e.target.closest('[data-al]'); if (al) { const id = al.dataset.al, r = await takibeAlDokun(al, () => kurulumuTakibeAl(id)), c = al.closest('.alt'); if (!r.error && c) { c.innerHTML = takipDugmesi(gorunumK(D.kur.liste.find((k) => k.key === id) || L.find((k) => k.id === id).ham)); $('a', c)?.focus({ preventScroll: true }); } return; }
     const b = e.target.closest('.kbas'); if (!b) return; const i = +b.dataset.i;
@@ -114,7 +116,7 @@ export function acilis(git) {
   const yenile = () => {
     clearTimeout(zam); if (parmak || performance.now() - sonKay < 500) { zam = setTimeout(yenile, 600); return; }
     const y = ham(); if (degisti(y) || (tip === 't' && kurulumHali(D.kur) === 'liste')) { git(); return; }
-    const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); basYaz(Math.max(0, odak));
+    const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); if (bugunYenile()) yenidenKur(); basYaz(Math.max(0, odak));
     kartlar.forEach((c, i) => {
       const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k);
       const g = $('.gk', c.e); const bh = String(BOY(B, k)); if (Math.abs(i - odak) <= 1 || g.dataset.h !== bh || !g.querySelector('svg')) { g.innerHTML = kucuk(k, W, B); g.dataset.h = bh; }

@@ -60,6 +60,8 @@ export function doluluk(k, p = k.fiyat) {
 }
 /** Motor metinlerindeki TP kısaltmaları ekranda "Hedef" olur. */
 export const cevir = (m) => String(m ?? '').replace(/H([12]) \(itki ucu\)/g, 'Hedef $1').replace(/\bTP([12])\b/g, 'Hedef $1').replace(/\bTP\b/g, 'hedef').replace(/%(\d+)\.(\d)/g, '%$1,$2').replace(/^H([12])$/, 'Hedef $1').replace(/^risk (%[\d,]+) > (%[\d,]+)$/, 'Stop $1 uzakta; takip kuralı en çok $2');
+/** Motor notlarındaki noktalı ondalıklar Türkçe yazılır (52.950 → 52,950 · 1642.2 → 1.642,2); zaten Türkçe olana dokunmaz. */
+export const notOku = (m) => cevir(m).replace(/(?<![\d.,])\d+\.\d+(?!\d|\.\d|,\d)/g, (x) => sayi(+x, x.split('.')[1].length)).replace(/ ?[A-Z]{2}\/[A-Z]{2} –,?/g, '');
 const buyuk = (m) => m.charAt(0).toLocaleUpperCase('tr-TR') + m.slice(1);
 /** Plan / kayıt nedeni: Hedef sözcükleri ve büyük harfle başlama. */
 export const neden = (m) => buyuk(cevir(m));
@@ -101,6 +103,42 @@ export function paylar(v) {
   if (v.engel || v.giris == null) return {};
   if (v.h2 === v.h1) return v.erken ? { erken: y(v.pay), h1: y(1 - v.pay) } : { h1: 100 };
   return v.erken ? { erken: y(v.pay), ...(v.uc ? { h1: y(v.uc) } : {}), h2: y(1 - v.pay - (v.uc || 0)) } : { h1: 50, h2: 50 };
+}
+/**
+ * Dolar riskinden miktar. risk: stopta kaybedilecek $; m: sözleşme { adim, enAz, enAzTutar, enCokKaldirac } (yoksa yuvarlanmaz).
+ * Miktar aşağı yuvarlanır, risk aşılmaz. kaldirac: tasfiye stopun ötesinde kalsın diye üst sınır, ⌊100 / (stop% × 1,5)⌋ (botun kuralı).
+ * → { adet, tutar, zarar, stopYuzde, kaldirac, teminat, yetersiz: null | en az gereken risk $ } | null
+ */
+export function boyut(v, risk, m = null) {
+  const ara = Math.abs(v.giris - v.stop); if (!(risk > 0) || !(ara > 0) || !(v.giris > 0)) return null;
+  const ham = risk / ara, hane = m?.adim ? (String(m.adim).split('.')[1] || '').length : 0;
+  const adet = m?.adim ? +(Math.floor(ham / m.adim + 1e-9) * m.adim).toFixed(hane) : +ham.toPrecision(4);
+  const enAz = m ? Math.max(m.enAz || 0, m.adim ? Math.ceil((m.enAzTutar || 0) / v.giris / m.adim - 1e-9) * m.adim : 0) : 0;
+  const stopYuzde = (ara / v.giris) * 100, kaldirac = Math.max(1, Math.min(20, m?.enCokKaldirac || 20, Math.floor(100 / (stopYuzde * 1.5))));
+  const tutar = adet * v.giris;
+  return { adet, adetHane: hane, tutar, zarar: adet * ara, stopYuzde, kaldirac, teminat: tutar / kaldirac, yetersiz: adet < enAz || adet <= 0 ? enAz * ara : null };
+}
+/** Gidiş dönüş komisyon tahmini ($): Bybit vadeli, iki yan da piyasa emri (%0,055 + %0,055). */
+export const komisyon = (tutar) => tutar * 0.0011;
+/** Miktar planın kademelerine (ör. %50 / %25 / %25) bölünebiliyor mu: her parça en küçük emri karşılamalı. */
+export const bolunur = (v, adet, m) => !m || Object.values(paylar(v)).every((p) => (Math.floor((p / 100) * adet / (m.adim || 1e-12) + 1e-9) * (m.adim || 1e-12)) >= Math.max(m.adim || 0, m.enAz || 0) - 1e-12);
+/** Plan bütünüyle hedefe giderse kazanç (R): kademelerin paylarıyla. */
+export function planR(v) { const p = paylar(v), t = ((p.erken || 0) * (v.erkenR || 0) + (p.h1 || 0) * (v.rr1 || 0) + (p.h2 || 0) * (v.rr2 || 0)) / 100; return t > 0 ? t : null; }
+export const dolar = (x, h = 2) => (Number.isFinite(x) ? `${sayi(Math.abs(x), h)} $` : '–');
+
+/**
+ * Bugün (yerel gün) takip listesinde ne oldu. gor: kayıt → görünüm (gorunumW). Yeni olan önce.
+ * → { olaylar: [{ t, id, coin, tf, yon, ad, R }], kapanan, toplam (kapananların R'si), acik, bekleyen, acikR }
+ */
+export function bugunOf(watch, gor, simdi = Date.now()) {
+  const g = new Date(simdi); g.setHours(0, 0, 0, 0); const bas = +g, olaylar = []; let kapanan = 0, toplam = 0, acik = 0, bekleyen = 0, acikR = 0;
+  for (const w of watch) {
+    const v = gor(w), e = (t, ad, r) => { if (t >= bas && t <= simdi) olaylar.push({ t, id: w.id, coin: w.coin, tf: w.tf, yon: w.direction, ad, R: r ?? null }); };
+    e(w.addedAt, 'Takibe alındı'); e(w.activeAt, 'İşleme girildi'); e(w.earlyAt, 'Erken hedef görüldü'); e(w.tp1At, v.h2 === v.h1 ? 'Hedef görüldü' : 'Hedef 1 görüldü');
+    if (v.acik) { if (v.bekliyor) bekleyen++; else { acik++; acikR += v.R || 0; } } else { e(w.closedAt, v.durum, v.R); if (w.closedAt >= bas && w.closedAt <= simdi && v.R != null) { kapanan++; toplam += v.R; } }
+  }
+  const sira = { 'Takibe alındı': 0, 'İşleme girildi': 1, 'Erken hedef görüldü': 2 };
+  return { olaylar: olaylar.sort((a, b) => b.t - a.t || (sira[b.ad] ?? 3) - (sira[a.ad] ?? 3)), kapanan, toplam, acik, bekleyen, acikR };
 }
 /** Bildirim adresindeki kurulum: aynı anahtar, yoksa aynı coin + dilim + yön, o da yoksa undefined. */
 export const kurulumBul = (liste, key) => { const a = (x) => String(x).split('|').slice(0, 3).join('|'); return liste.find((k) => k.key === key) || liste.find((k) => a(k.key) === a(key)); };

@@ -19,6 +19,7 @@ import { fixtureProvider } from '../../data/fixture.js';
 import { loadSettings, saveSettings, effectiveDetectors } from '../settings.js';
 import { shareCardModel, shareCard } from '../share-card.js?v=1';
 import { fillChance } from '../../scan/fillchance.js?v=1';
+import { katmanlarOf, kurulumSinyali } from './cizim.js?v=1';
 import { haneOf, yer, konum, rKat, cevir, neden, hataMetni } from './bicim.js?v=1';
 
 export const FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
@@ -49,6 +50,8 @@ export function kaynagiSec() {
   }));
 }
 export const haneBul = (coin, ref, h) => haneOf(Number.isInteger(h) ? h : sozlesme?.get(`${coin}USDT`)?.hane, ref);
+/** Bybit sözleşmesinin miktar adımı ve alt sınırları; bilinmiyorsa null. */
+export const sozlesmeOf = (coin) => sozlesme?.get(`${coin}USDT`)?.miktar || null;
 export const tvAdres = (coin) => `https://www.tradingview.com/chart/?symbol=${D.borsa.toUpperCase()}:${encodeURIComponent(`${coin}USDT.P`)}`;
 
 /** Mumlar: tarama önbelleği tazeyse ondan. yas: kabul edilen en büyük yaş (ms). */
@@ -94,7 +97,7 @@ async function kurulumKos() {
     let r, j = null;
     try { r = await fetch('api/kurulumlar', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (r.ok) j = await r.json(); } catch { D.kur = { ...D.kur, yukleniyor: false, ag: true }; return; }
     if (Array.isArray(j?.kurulumlar)) {
-      D.kur = { kaynak: 'sunucu', acik: j.acik, tfs: j.tfs || [], coin: j.coin, bitti: j.bitti, hata: j.hata, liste: j.kurulumlar, ayarAt: D.kur.ayarAt };
+      D.kur = { kaynak: 'sunucu', acik: j.acik, tfs: j.tfs || [], coin: j.coin, bitti: j.bitti, hata: j.hata, liste: j.kurulumlar, bildirilen: j.bildirilen || [], ayarAt: D.kur.ayarAt };
       if (!D.sunucu) kaynagiSec();                                   // açılışta sunucuya ulaşılamamıştı
       return;
     }
@@ -180,8 +183,8 @@ export async function kontrolListesi(r) {
   try { smc = runDetectors(makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }), ['fvg', 'orderblock', 'liquidity']); } catch { smc = []; }
   return checklistOf({ plan, candles: r.live ? [...r.candles, r.live] : r.candles, btcDaily: btc?.candles || null, upCandles: ustV?.candles || null, smc, coin: r.coin });
 }
-export function katmanlar(sigs, r) {
-  const s = D.ayar, m = () => makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }), son = r.candles.length - (r.live ? 0 : 1);
+export function katmanlar(sigs, r, s = D.ayar) {
+  const m = () => makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }), son = r.candles.length - (r.live ? 0 : 1);
   let out = sigs;
   if (s.showStructure) try { out = [...out, structureOverlay(m())]; } catch { /* çizilemedi */ }
   const plan = r.best ? planKur(r) : null;
@@ -255,9 +258,10 @@ function seviyeGecildi() {
   if (gecti) { sonGecis = Date.now(); takipYenile(true); }
 }
 /** Kurulum ya da tarama satırı → takip kaydı (app.js addWatch ile aynı alanlar). → { w } | { var } | { error } */
-export async function takibeAl(satir) {
+export async function takibeAl(satir, cizim = []) {
   const var_ = takipte(satir); if (var_) return { var: var_ };
   const w = makeWatch(satir); if (w.error) return { error: neden(w.error) };
+  if (cizim.length) w.cizim = cizim;                                // kaydın ayrıntısında çizimler kalsın
   takipDegistir((l) => [w, ...l]);
   kontrolListesi(satir).then((c) => { if (!c.error) takipDegistir((l) => l.map((x) => (x.id === w.id ? { ...x, checklist: { n: c.n, of: c.of, items: c.items.map((y) => ({ id: y.id, ok: y.ok })) } } : x))); }).catch(() => {});
   return { w };
@@ -265,7 +269,8 @@ export async function takibeAl(satir) {
 export const kurulumuTakibeAl = async (id) => {
   const k = D.kur.liste.find((x) => x.key === id); if (!k) return { error: 'kurulum artık listede yok' };
   if (Date.now() - (D.fiyat.get(k.instId)?.at || 0) > 30e3) await Promise.race([fiyatTazele([k.instId]), new Promise((r) => setTimeout(r, 2500))]);
-  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }));
+  const mum = k.mum.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
+  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }), k.pts?.length === 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : []);
 };
 export const takiptenCikar = (id) => takipDegistir((l) => l.filter((w) => w.id !== id));
 export const kapananlariSil = () => takipDegistir((l) => l.filter(isOpen));

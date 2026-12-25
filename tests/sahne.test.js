@@ -77,3 +77,87 @@ test('R yuvarlanmamış seviyeden, çıkış payları plandan, uzun ad ve hata m
   assert.equal(adBoy('BTC'), ''); assert.equal(adBoy('1000PEPE'), 'u1'); assert.equal(adBoy('1000000BABYDOGE'), 'u2'); assert.equal(adKisa('1000000BABYDOGE'), '1M BABYDOGE'); assert.equal(adKisa('1000PEPE'), '1000PEPE');
   assert.equal(hataMetni('fetch failed'), 'Borsaya ulaşılamadı'); assert.doesNotMatch(hataMetni('Cannot read properties of undefined'), /Cannot/); assert.equal(neden('hedefe uzaklık < TP1'), 'Hedefe uzaklık < Hedef 1');
 });
+
+// ---- çizim katmanları, dolar riski, bugün
+import { katmanOf, katmanlarOf, kurulumSinyali, sayimHali, talimat } from '../src/ui/sahne/cizim.js';
+import { boyut, planR, bugunOf } from '../src/ui/sahne/bicim.js';
+import { makeContext } from '../src/scan/context.js';
+import { runDetectors } from '../src/scan/registry.js';
+import { fixtureProvider } from '../src/data/fixture.js';
+import { bildirilenler } from '../sunucu/cekirdek.mjs';
+
+test('çizim: her katmanın noktası gerçek mum zamanında ve o mumun tepe ya da dibinde', async () => {
+  let elliott = 0, fib = 0;
+  for (const coin of ['BTC', 'ETH', 'SOL', 'XRP', 'DOGE', 'ADA', 'LINK', 'SUI']) {
+    const { candles, live } = await fixtureProvider.candles(`${coin}-USDT-SWAP`, '1H', 400), ctx = makeContext({ candles, live, tf: '1H', symbol: coin }), mum = live ? [...candles, live] : candles, z = new Map(mum.map((c) => [c.time, c]));
+    const kat = katmanlarOf(runDetectors(ctx), { mum, atr: ctx.atrNow, hane: 3 });
+    for (const K of kat) {
+      assert.ok(!/undefined|NaN/.test(K.ad + K.metin.join() + K.nokta.map((q) => q.ad) + K.seviye.map((q) => q.ad)), K.ad);
+      assert.ok(K.uclar.every(Number.isFinite) && K.seviye.every((s) => Number.isFinite(s.f)), K.id);
+      if (K.grup === 'elliott') { elliott++; for (const q of K.nokta) { const c = z.get(q.t); assert.ok(c && (Math.abs(c.high - q.f) < 1e-9 || Math.abs(c.low - q.f) < 1e-9), `${coin} ${K.ad} ${q.ad}`); } }
+      if (K.grup === 'fib') { fib++; assert.ok(K.cizgi.length, `${K.id} bacağı çizilir`); }
+      for (const d of talimat(K, mum).draw) if (d.points) assert.ok(d.points.every((p) => p.i >= 0 && p.i < mum.length));
+    }
+  }
+  assert.ok(elliott > 0 && fib > 0);
+});
+test('çizim: kurulumun 0,618 ve 1,272 çizgileri girişte buluşur', () => {
+  // itki 100 → 200, A 150, B 189,3…: 0,618 → 138,2; B − 1,272 × 50 = 138,2
+  const pts = [[0, 100], [1, 200], [2, 150], [3, 201.8 - 0]].map(([time, price]) => ({ time, price })); pts[3].price = 138.2 + 1.272 * 50;
+  const K = katmanOf(kurulumSinyali({ pts, sig: { id: 'fib|cluster|x', name: 'Fib kesişimi 0,618×1,272', group: 'fib', entry: 138.2, meta: {} } }), { mum: [0, 1, 2, 3, 4].map((time) => ({ time, high: 210, low: 90 })), atr: 5, hane: 1 });
+  const ana = K.seviye.filter((s) => s.ana).map((s) => +s.f.toFixed(6));
+  assert.deepEqual(ana, [138.2, 138.2]);
+});
+test('iç sayım: 5-3-5 yalnız sayı tutuyorsa uyuyor; görünmeyen bacak yanlış sayılmaz', () => {
+  assert.equal(sayimHali({ cls: 'five_ok', m: 5 }, 5).hal, 'uyuyor');
+  assert.equal(sayimHali({ cls: 'three', m: 3 }, 5).hal, 'uymuyor');
+  assert.equal(sayimHali({ cls: 'five_bad', m: 5 }, 5).hal, 'uymuyor');
+  assert.equal(sayimHali({ cls: 'one', m: 1 }, 5).hal, 'belirsiz');
+  assert.equal(sayimHali(null, 3).hal, 'belirsiz');
+});
+test('dolar riski: miktar aşağı yuvarlanır, risk aşılmaz, en küçük emir ve kaldıraç sınırı', () => {
+  const v = { giris: 0.922, stop: 0.892, h1: 0.982, h2: 0.982, rr1: 2, rr2: 2 }, b = boyut(v, 1, { adim: 0.1, enAz: 0.1, enAzTutar: 5, enCokKaldirac: 50 });
+  assert.equal(b.adet, 33.3); assert.ok(b.zarar <= 1); assert.equal(b.kaldirac, 20); assert.equal(b.yetersiz, null);
+  assert.ok(Math.abs(planR(v) - 2) < 1e-9);
+  assert.ok(boyut({ giris: 100000, stop: 95000 }, 1, { adim: 0.001, enAz: 0.001, enAzTutar: 5 }).yetersiz >= 5);
+  assert.equal(boyut({ giris: 100, stop: 90 }, 1).kaldirac, 6);
+  assert.equal(boyut(v, 0), null);
+});
+test('bugün: yalnız bugünün olayları, kapananların R toplamı', () => {
+  const s = new Date(2026, 11, 25, 18).getTime(), sa = 3600e3, W = (id, o) => ({ id, coin: 'X', tf: '1H', direction: 'long', ...o });
+  const l = [W('a', { addedAt: s - 30 * sa, activeAt: s - 5 * sa, closedAt: s - sa, R: -1 }), W('b', { addedAt: s - 60 * sa, closedAt: s - 40 * sa, R: 2 }), W('c', { addedAt: s - 2 * sa, activeAt: s - sa, R: 0.5, acik: true }), W('d', { addedAt: s - sa, acik: true, bekliyor: true })];
+  const b = bugunOf(l, (w) => ({ ...w, durum: 'Stop', h1: 1, h2: 2 }), s);
+  assert.deepEqual([b.kapanan, b.toplam, b.acik, b.acikR, b.bekleyen], [1, -1, 1, 0.5, 1]);
+  assert.equal(b.olaylar.length, 5); assert.ok(b.olaylar.every((o) => o.id !== 'b'));
+  assert.deepEqual(bildirilenler({ baslangic: 10, fibAlerts: { x: { at: 10, stages: ['new'] }, y: { at: 20, stages: ['new', 'zone'] } } }, 30), [{ key: 'y', at: 20, bolge: true }]);
+});
+
+import { brokenAt } from '../src/detectors/elliott.js';
+import { effectiveDetectors, UI_DEFAULTS } from '../src/ui/settings.js';
+const P = (...l) => l.map((price, i) => ({ i, price })), M = (high, low) => [{ high, low }];
+test('bozulmuş sayım: seviye kalıba göre okunur, sağlam sayım elenmez', () => {
+  // 25.12.2026 ETH 1H zigzag: C, önceki itkinin başını (1589,49) geçmiş
+  assert.equal(brokenAt(P(1445.33, 1584.35, 1481.39, 1625), 1589.49, [], true), 1625);
+  assert.equal(brokenAt(P(0.1098, 0.1181, 0.1121, 0.1216), 0.1221, M(0.122, 0.12), true), null);
+  assert.equal(brokenAt(P(0.1098, 0.1181, 0.1121, 0.1216), 0.1221, M(0.123, 0.12), true), 0.123);
+  // dalga 4 bekleyen diagonal: seviye son noktanın altında; altına inmeden bozulmaz
+  assert.equal(brokenAt(P(100, 120, 110, 130), 110, M(131, 112)), null);
+  assert.equal(brokenAt(P(100, 120, 110, 130), 110, M(131, 109)), 109);
+  // tamamlanmış kalıp: seviye son noktanın kendisi, ancak ötesine uzarsa
+  assert.equal(brokenAt(P(100, 120, 110, 130), 130, M(129, 90)), null);
+  assert.equal(brokenAt(P(100, 120, 110, 130), 130, M(131, 120)), 131);
+  assert.equal(brokenAt(P(100, 120, 110), null, M(1, 1)), null);
+});
+test('bozulmuş sayım yalnız tarayıcı arayüzünde elenir', () => { for (const preset of ['custom', 'ict', 'elliott']) assert.equal(effectiveDetectors({ ...UI_DEFAULTS, preset }).detectorOpts.elliott.dropBroken, true); });
+import { bolunur } from '../src/ui/sahne/bicim.js';
+test('miktar: kademelere bölünemeyen küçük miktar söylenir', () => {
+  const v = { giris: 1600, stop: 1625, h1: 1557, h2: 1481, erken: 1580, pay: 0.5, uc: 0.25 }, m = { adim: 0.01, enAz: 0.01 };
+  assert.equal(bolunur(v, 0.03, m), false); assert.equal(bolunur(v, 0.04, m), true); assert.equal(bolunur(v, 0.03, null), true);
+});
+import { notOku } from '../src/ui/sahne/bicim.js';
+test('motor notu: noktalı ondalık Türkçe yazılır, Türkçe sayı bozulmaz', () => {
+  assert.equal(notOku('aralığı 52.950–62.480'), 'aralığı 52,950–62,480');
+  assert.equal(notOku('PRZ 1642.2–1664.0, 0.48×ATR.'), 'PRZ 1.642,2–1.664,0, 0,48×ATR.');
+  assert.equal(notOku('Giriş 1.575,1, fark 0,12'), 'Giriş 1.575,1, fark 0,12');
+  assert.equal(notOku('AB=CD: AB/XA –, BC/AB 0.642; D'), 'AB=CD: BC/AB 0,642; D');
+});

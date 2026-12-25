@@ -39,11 +39,12 @@ export function saveSettings(s) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* özel pencere vb. */ }
 }
 
-/** Ayarlar bölmesindeki Elliott/dalga-3 seçenekleri detektör seçeneklerine eklenir (preset'in elliott ayarları korunur). */
+/** Ayarlar bölmesindeki Elliott/dalga-3 seçenekleri detektör seçeneklerine eklenir (preset'in elliott ayarları korunur).
+ *  dropBroken: geçersizlik seviyesi aşılmış sayım listelenmez, puana da girmez (kullanıcı kararı, 25.12.2026; bot ve ölçümler hariç). */
 export function withEw(detectorOpts, ew) {
   if (!ew) return detectorOpts;
   const { ruleSet, ...w3 } = { ...EW_UI_DEFAULTS, ...ew };
-  return { ...detectorOpts, elliott: { ...(detectorOpts.elliott || {}), ruleSet, w3: { ...w3, ruleSet } } };
+  return { ...detectorOpts, elliott: { ...(detectorOpts.elliott || {}), dropBroken: true, ruleSet, w3: { ...w3, ruleSet } } };
 }
 
 /** Etkin detektör listesi ve ağırlıklar (preset ya da özel). */

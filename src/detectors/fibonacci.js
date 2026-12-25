@@ -130,6 +130,8 @@ export function detect(ctx) {
   const legs = recentLegs(ctx, o.legs, o.minLegAtr);
   if (!legs.length) return out;
   const levelsAll = [];
+  // Çizim için bacağın iki ucu (seviyelerin nereden ölçüldüğü); yalnız bilgi
+  const uclar = (li) => [legs[li].from, legs[li].to].map((p) => ({ i: p.i, price: p.price }));
   legs.forEach((leg, li) => {
     const { from, to, d, len } = leg;
     // Geri çekilme: bacağın ucundan geriye
@@ -157,7 +159,7 @@ export function detect(ctx) {
       target: leg.to.price,
       note: `Fiyat son ${leg.d === 1 ? 'yükseliş' : 'düşüş'} bacağının ${l.label} geri çekilme seviyesinde${golden ? ' (altın bölge)' : ''}.`,
       draw: [{ kind: 'hline', price: l.price, color: '#7cc4a8', label: `Fib ${l.label}`, style: 'dashed' }],
-      meta: { r: l.r, leg: l.leg, legFrom: leg.from.price, legTo: leg.to.price },
+      meta: { r: l.r, leg: l.leg, legFrom: leg.from.price, legTo: leg.to.price, bacaklar: [uclar(l.leg)] },
     }));
   }
   // 2) Çakışma: iki bacağın seviyeleri aynı fiyatta (≤ 0.5 ATR); fiyata en yakın 2 tanesi
@@ -182,7 +184,7 @@ export function detect(ctx) {
         index: ctx.last, status: dist <= o.nearAtr ? 'active' : 'forming',
         note: `Son bacağın ${x.kind === 'retr' ? 'geri çekilme' : 'uzantı'} ${x.label} ile önceki bacağın ${y.kind === 'retr' ? 'geri çekilme' : 'uzantı'} ${y.label} seviyesi çakışıyor (fiyata ${dist.toFixed(1)}×ATR).`,
         draw: [{ kind: 'hline', price: mid, color: '#7cc4a8', label: `Fib ${x.label}≈${y.label}`, style: 'solid' }],
-        meta: { a: x, b: y, dist },
+        meta: { a: x, b: y, dist, bacaklar: [uclar(0), uclar(1)] },
       }));
     }
   }
@@ -197,7 +199,7 @@ export function detect(ctx) {
       target: l.price,
       note: `Son bacağın ${l.label} uzantısı: olası hedef.`,
       draw: [{ kind: 'hline', price: l.price, color: '#7cc4a8', label: `Hedef ${l.label}`, style: 'dotted' }],
-      meta: { r: l.r },
+      meta: { r: l.r, bacaklar: [uclar(0)] },
     }));
   }
   return out;

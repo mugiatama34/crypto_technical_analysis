@@ -71,6 +71,10 @@ export function kurulumBildirimi(a) {
     etiket: `kurulum-${a.key}`, adres: `index.html#ayrinti/k/${encodeURIComponent(a.key)}`,
   };
 }
+/** Son 24 saatte bildirilen kurulumlar (uygulamadaki "Bugün" listesi): [{ key, at, bolge }]. İlk turda sessizce işaretlenenler girmez. */
+export function bildirilenler(tarama, now, saat = 24) {
+  return Object.entries(tarama?.fibAlerts || {}).filter(([, v]) => v?.at > (tarama.baslangic || 0) && now - v.at <= saat * 3600e3).map(([key, v]) => ({ key, at: v.at, bolge: !!v.stages?.includes('zone') }));
+}
 /** Bir turda en çok `n` ayrı bildirim; fazlası tek özet. */
 export function ozetle(alarmlar, n = 3) {
   if (alarmlar.length <= n) return alarmlar.map(kurulumBildirimi);

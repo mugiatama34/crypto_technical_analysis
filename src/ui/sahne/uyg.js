@@ -5,6 +5,7 @@ import { ayrinti } from './ayrinti.js?v=1';
 import { takip, bulutDurumu } from './takip.js?v=1';
 import { tara, taraBagla } from './tara.js?v=1';
 import { diger, bildirim, gorsel, gorselVer } from './diger.js?v=1';
+import { bugunAc } from './bugun.js?v=1';
 import { kurulumHali } from './bicim.js?v=1';
 import { $, S, fi, haber, yaprakBagla, yaprakKapat } from './ortak.js?v=1';
 
@@ -40,6 +41,7 @@ document.addEventListener('click', (e) => {
   const c = (s) => e.target.closest(s); let x;
   if ((x = c('[data-kopya]'))) { const m = x.dataset.kopya; navigator.clipboard ? navigator.clipboard.writeText(m).then(() => haber(`Kopyalandı: ${m.replace('.', ',')}`), () => haber('Kopyalanamadı')) : haber('Kopyalama için https gerekir'); }
   else if (c('[data-geri]')) geri();
+  else if (c('[data-bugun]')) bugunAc();
 });
 document.addEventListener('paste', (e) => { const i = [...(e.clipboardData?.items || [])].find((x) => x.type.startsWith('image/')); if (i && gorselVer(i.getAsFile())) { if (suAn === 'gorsel') yay('gorsel'); else location.hash = 'gorsel'; } });
 addEventListener('touchmove', () => { dokundu = true; }, { passive: true }); addEventListener('wheel', () => { dokundu = true; }, { passive: true });

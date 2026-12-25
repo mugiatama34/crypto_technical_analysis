@@ -1,8 +1,10 @@
 // Ayrıntı: fiyat, saydam pozisyon alanlı grafik, seviyeler; altında açılan ölçüler, check list ve sinyaller. Gelişmiş grafik üç noktada.
 // tür: 'k' açılış kurulumu · 't' takip kaydı · 's' tarama sonucu.
-import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, kurulumSatiri, katmanlar, ayarla, satirPaylas, takipPaylas, tvAdres, planOf } from './durum.js?v=1';
-import { sayi, R, imzali, yuzde, konum, paylar, kurulumBul, renk, zaman, kurulumHali, cevir, eskiMi, adBoy, hataMetni } from './bicim.js?v=1';
-import { grafik, dalgaVar } from './grafik.js?v=1';
+import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, kurulumSatiri, katmanlar, ayarla, satirPaylas, takipPaylas, tvAdres, planOf, sozlesmeOf } from './durum.js?v=1';
+import { sayi, R, imzali, yuzde, konum, paylar, kurulumBul, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, hataMetni } from './bicim.js?v=1';
+import { grafik } from './grafik.js?v=1';
+import { katmanlarOf, kurulumSinyali, saklanacak, talimat, halMetni } from './cizim.js?v=1';
+import { riskBlok, riskAc } from './risk.js?v=1';
 import { takipDugmesi, nedenHtml, takibeAlDokun } from './acilis.js?v=1';
 import { esc, fmtTime } from '../format.js';
 import { satirOf } from '../../scan/setups.js';
@@ -19,7 +21,7 @@ const bul = (tip, id) => { try {
 const DURUM = { active: 'aktif', forming: 'oluşuyor', triggered: 'tetiklendi', mitigated: 'dokunulmuş', done: 'eski', invalid: 'geçersiz' };
 const sinyal = (s, v, mum, notsuz) => {
   const f = (p) => sayi(p, v.hane), l = [s.zone && `bölge ${f(s.zone[0])} – ${f(s.zone[1])}`, Number.isFinite(s.entry) && `giriş ${f(s.entry)}`, Number.isFinite(s.stop) && `stop ${f(s.stop)}`, Number.isFinite(s.invalidation) && `geçersiz ${f(s.invalidation)}`, Number.isFinite(s.target) && `hedef ${f(s.target)}`, s.index != null && mum?.[s.index] && fmtTime(mum[s.index].time)].filter(Boolean).join(' · ');
-  return `<li class="sny"><p><b>${esc(s.name)}</b><small>güç ${Math.round((s.strength || 0) * 100)}</small></p><small>${s.direction === 'neutral' ? 'Nötr' : s.direction === 'long' ? 'Long' : 'Short'} · ${esc(GROUPS[s.group]?.label || '')} · ${DURUM[s.status] || esc(s.status)}${s.meta?.wave ? ` · ${esc(s.meta.wave.text)}` : ''}</small>${s.note && !notsuz ? `<p>${esc(cevir(s.note))}</p>` : ''}${l ? `<small>${esc(l)}</small>` : ''}</li>`;
+  return `<li class="sny"><p><b>${esc(s.name)}</b><small>güç ${Math.round((s.strength || 0) * 100)}</small></p><small>${s.direction === 'neutral' ? 'Nötr' : s.direction === 'long' ? 'Long' : 'Short'} · ${esc(GROUPS[s.group]?.label || '')} · ${DURUM[s.status] || esc(s.status)}${s.meta?.wave ? ` · ${esc(s.meta.wave.text)}` : ''}</small>${s.note && !notsuz ? `<p>${esc(notOku(s.note))}</p>` : ''}${l ? `<small>${esc(l)}</small>` : ''}</li>`;
 };
 const engeller = (po, v) => (po?.items?.length ? `<ul class="yol">${po.items.map((x) => `<li><b>${R(x.r)}</b><span>${esc(cevir(x.name))}<small>${x.kind === 'engel' ? 'engel' : 'likidite, olası dönüş'} · ${sayi(x.zone[0], v.hane)} – ${sayi(x.zone[1], v.hane)}${x.beforeTp1 ? '' : ' · Hedef 1 sonrası'}</small></span></li>`).join('')}</ul>` : '') + (po?.warnings?.length ? `<small>${po.warnings.map((x) => esc(cevir(x))).join(' · ')}</small>` : '');
 const maddeler = (l, v) => `<ul class="metin kl">${l.map((x) => `<li><b class="${x.ok === true ? '' : 'sol'}">${x.ok === true ? 'Tamam' : x.ok === false ? 'Eksik' : 'Veri yok'}</b><div>${esc(cevir(x.label))}<small>${[x.ev && `ölçüm: ${x.ev}`, x.detail].filter(Boolean).map((y) => esc(cevir(y))).join(' · ')}</small>${engeller(x.obstacles, v)}</div></li>`).join('')}</ul>`;
@@ -27,10 +29,10 @@ const bolum = (ad, sag, ic, d) => `<details data-d="${d}"><summary class="sat">$
 const olcu = (l) => `<dl class="olcu">${l.filter((x) => x && x[1] != null && x[1] !== '').map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 
 let aranan = null;                                                     // listede aranıp bulunamayan son bildirim anahtarı
-const acikD = new Set(); let sonId = '', tum = false; const gizli = new Set();
+const acikD = new Set(); let sonId = ''; const acikKat = new Set();                    // açık çizim katmanları: seçilen kalır, başka kayda geçince kapanır
 export function ayrinti(git, tip, id) {
   let v = bul(tip, id), mum = null, kl = null, birakildi = false; const kok = $('#uyg');
-  if (sonId !== tip + id) { sonId = tip + id; acikD.clear(); gizli.clear(); tum = false; }
+  if (sonId !== tip + id) { sonId = tip + id; acikD.clear(); acikKat.clear(); }
   const geri = `<button type="button" class="sim" data-geri aria-label="Geri">${S.geri}</button>`;
   if (!v) {
     // Bildirimden gelinmiş olabilir: eldeki liste eskiyse önce yenisi alınır, "artık yok" ancak ondan sonra denir.
@@ -41,9 +43,35 @@ export function ayrinti(git, tip, id) {
     return { ids: () => [], birak: () => { birakildi = true; }, guncelle: (tur) => { if ((tur === 'kurulum' && tip === 'k' && taze) || (tur === 'takip' && tip === 't' && bul(tip, id))) git(); } };
   }
   id = v.id;                                                           // bildirimdeki anahtar değişmişse bulunan kurulumunki
-  const t = tip === 't', W = () => kok.clientWidth || 390, GH = () => Math.max(296, Math.min(400, innerHeight - 562));
+  const t = tip === 't', W = () => kok.clientWidth || 390, GH = () => Math.max(296, Math.min(400, innerHeight - 562)) + (acikKat.size ? 76 : 0);
   const yuzR = (p, r) => `${imzali((p / v.giris - 1) * 100, 1, '%')} · ${R(r)}`, P = () => paylar(v), pk = (x) => (x ? `%${x} kapanır` : '');
   const seviyeler = () => { if (v.giris == null) return []; const p = P(); return [['Giriş', v.giris, '', '', ''], ['Stop', v.stop, 'eksi', yuzR(v.stop, -1), ''], ...(v.erken ? [['Erken', v.erken, 'arti', yuzR(v.erken, v.erkenR), pk(p.erken)]] : []), ...(v.h2 !== v.h1 ? [['Hedef 1', v.h1, 'arti', yuzR(v.h1, v.rr1), pk(p.h1)], ['Hedef 2', v.h2, 'arti', yuzR(v.h2, v.rr2), pk(p.h2)]] : [['Hedef', v.h1, 'arti', yuzR(v.h1, v.rr1), pk(p.h1)]])]; };
+  // ---- çizim katmanları: tarama sonucunda bütün sinyaller, kurulumda Fib kesişimi. Hesap mumlar değişince bir kez yapılır.
+  let katlar = [], katMum = null;
+  const cizMum = () => (tip === 's' && !mum ? (v.ham.live ? [...v.ham.candles, v.ham.live] : v.ham.candles) : (v.mum || []).map((m) => ({ time: m[0], open: m[1], high: m[2], low: m[3], close: m[4] })));
+  const kaynakSinyal = () => {
+    if (tip === 's') return v.ham.signals;
+    const k = t ? D.kur.liste.find((x) => !v.ham.manual && x.coin === v.coin && x.tf === v.tf && x.yon === v.yon && Math.abs(x.giris / v.giris - 1) < 1e-3) : v.ham;
+    return k?.pts?.length === 4 ? [kurulumSinyali(k)] : [];
+  };
+  const katHesap = () => {
+    // Sinyalin mum sırası taramadaki mumlara göredir; tarama sonucunda hep o mumlardan çevrilir.
+    if (tip === 's' ? katMum : katMum === v.mum) return;
+    const m = tip === 's' ? (v.ham.live ? [...v.ham.candles, v.ham.live] : v.ham.candles) : cizMum(); katMum = tip === 's' ? m : v.mum;
+    if (t && v.ham.cizim?.length) { katlar = v.ham.cizim.map((K) => ({ ...K, kume: true })); return; }
+    const once = new Set(tip === 's' ? v.ham.best.signals.map((s) => s.id) : []);
+    katlar = katmanlarOf(kaynakSinyal(), { mum: m, atr: v.atr, hane: v.hane, plan: [v.giris, v.stop, v.h1, v.h2] }).map((K) => ({ ...K, kume: tip !== 's' || once.has(K.id) }));
+  };
+  const acikler = () => katlar.filter((K) => acikKat.has(K.id));
+  const cizG = () => { katHesap(); return grafik(v, { w: W(), h: GH(), n: 66, kat: acikler() }); };
+  const cip = (K) => `<button type="button" data-kat="${esc(K.id)}" aria-pressed="${acikKat.has(K.id)}" style="--kr:${K.renk}"><i></i>${esc(K.ad)}</button>`;
+  const katSec = () => {
+    katHesap(); if (!katlar.length) return '';
+    const l = katlar.filter((K) => K.kume || acikKat.has(K.id)), ilk = l.filter((K, i) => i < 6 || acikKat.has(K.id));
+    return `<div class="kbs"><p class="kucuk">${acikKat.size ? 'Nasıl çizildi?' : 'Nasıl çizildi? Dokun, grafikte görünsün.'}</p>${acikKat.size ? '<button type="button" data-kat-temiz>Temizle</button><button type="button" data-buyut>Büyüt</button>' : ''}</div><div class="kser">${ilk.map(cip).join('')}${katlar.length > ilk.length ? `<button type="button" data-kat-hepsi>Tümü, ${katlar.length}</button>` : ''}</div>${acikler().map((K) => `<div class="kacik" style="--kr:${K.renk}"><b><i></i>${esc(K.ad)}</b>${K.metin.map((x) => `<p>${esc(x)}</p>`).join('')}${K.sayim.length ? `<ul>${K.sayim.map((x) => `<li><b>${esc(x.ad)}</b><span>${x.beklenen}'li olmalı: ${esc(x.metin)}</span><em class="${x.hal}">${halMetni(x.hal)}</em></li>`).join('')}</ul><p>${esc(K.sayimOzet)}</p>` : ''}</div>`).join('')}`;
+  };
+  const katYenile = () => { const e = $('.kat', g), kay = $('.kser', e)?.scrollLeft || 0; $('.gk', g).innerHTML = cizG(); e.innerHTML = katSec(); const s = $('.kser', e); if (s) s.scrollLeft = kay; };
+  const katDegis = (id) => { acikKat[acikKat.has(id) ? 'delete' : 'add'](id); };
   const ozetSag = () => (t ? (v.bekliyor && Number.isFinite(v.fiyat) ? `${konum(v)}<small>${esc(v.durum)}</small>` : `<b class="${v.bekliyor ? '' : renk(v.R)}">${R(v.R)}</b><small>${esc(v.durum)}</small>`)
     : `${v.giris == null ? `Puan ${v.puan} / 100` : konum(v)}<small>${eskiMi(v.fiyatAt, Date.now(), 120e3) ? 'son fiyat ' : ''}${zaman(v.fiyatAt)}</small>`);
   const fibNot = () => v.not || v.fib?.note || '';
@@ -60,8 +88,8 @@ export function ayrinti(git, tip, id) {
     const w = v.ham, r = tip === 's' ? w : null, m = r?.mtf, tr = r?.trend, diger = r ? r.clusters.slice(1).filter((c) => c.score >= D.ayar.minScore).sort((a, b) => b.score - a.score).slice(0, 3) : [];
     const olculer = t ? [['Eklendi', zaman(w.addedAt)], ['Girildi', w.activeAt && zaman(w.activeAt)], ['Erken hedef', w.earlyAt && zaman(w.earlyAt)], ['Hedef 1', w.tp1At && zaman(w.tp1At)], ['Kapandı', w.closedAt && zaman(w.closedAt)], ['Eklenince fiyat', w.priceAtAdd && sayi(w.priceAtAdd, v.hane)], ['Etiket', w.label && esc(w.label)], ['Güncellendi', zaman(w.updatedAt)]]
       : [['ATR', sayi(v.atr, v.hane)], ['Puan', v.puan != null ? `${v.puan} / 100` : null], ['Dolma şansı', v.dolma != null && v.dolma < 1 ? `yaklaşık ${yuzde(v.dolma * 100, 0)}` : null], ['Uyumlu dilimler', m ? (m.direction === r.direction ? `${m.tfs.join(', ')} · ${m.score}` : 'çelişkili') : null], ['BTC\'ye göre', tr?.rsBtc != null ? `${imzali(tr.rsBtc, 1, '%')} · ${tr.rsSide > 0 ? 'güçlü' : 'zayıf'}` : null]];
-    return `<div class="ozet"><div class="fiyat" data-f>${sayi(v.fiyat, v.hane)}</div><p data-oz>${ozetSag()}</p></div><div class="gk">${grafik(v, { w: W(), h: GH(), n: 66 })}</div>
-    ${v.giris == null ? `<section class="cam"><p class="planyok"><b>Plan kurulamadı</b><small>${esc(v.planYok || '')}</small></p></section>` : `<section class="cam"><ul class="sev">${seviyeler().map(([a, p, c, r1, pay]) => `<li><button type="button" data-kopya="${p.toFixed(v.hane)}" aria-label="${a} ${sayi(p, v.hane)}, kopyala"><small>${a}</small><b class="${c}">${sayi(p, v.hane)}</b><small class="r">${r1}${pay ? `<span>${pay}</span>` : ''}</small>${S.kopya}</button></li>`).join('')}</ul>
+    return `<div class="ozet"><div class="fiyat" data-f>${sayi(v.fiyat, v.hane)}</div><p data-oz>${ozetSag()}</p></div><div class="gk">${cizG()}</div><div class="kat">${katSec()}</div>
+    ${v.giris == null ? `<section class="cam"><p class="planyok"><b>Plan kurulamadı</b><small>${esc(v.planYok || '')}</small></p></section>` : `<section class="cam"><ul class="sev">${seviyeler().map(([a, p, c, r1, pay]) => `<li><button type="button" data-kopya="${p.toFixed(v.hane)}" aria-label="${a} ${sayi(p, v.hane)}, kopyala"><small>${a}</small><b class="${c}">${sayi(p, v.hane)}</b><small class="r">${r1}${pay ? `<span>${pay}</span>` : ''}</small>${S.kopya}</button></li>`).join('')}</ul>${t && !v.acik ? '' : `<div data-risk>${riskBlok(v, D.ayar, sozlesmeOf(v.coin))}</div>`}
     ${t ? `<input class="not" data-not aria-label="Not" autocomplete="off" placeholder="Not (ör. Bybit'te açtım, 0,5 risk)" value="${esc(w.note || '')}"><button type="button" class="dugme" data-cikar>${v.acik ? 'Takipten çıkar' : 'Kaydı sil'}</button>` : `<div class="alt">${takipDugmesi(v)}</div><div class="nd">${nedenHtml(v)}</div>`}</section>`}
     ${t ? '' : `<p class="metin uyari">${v.fib ? 'Bakılacak yer, sinyal değil. Bu kural geçmiş ölçümde kazandırmadı.' : 'Bakılacak yer, sinyal değil.'}</p>`}
     <div class="bolumler">${fibNot() ? bolum('Bölge neden burada?', '', `<p class="metin">${esc(cevir(fibNot()))}</p>${dayanak()}`, 'not') : ''}${(v.giris != null && !v.engel) || t ? klBolum() : ''}
@@ -77,7 +105,7 @@ export function ayrinti(git, tip, id) {
   const al = (tur) => {
     const y = bul(tip, id); if (!y) { if (tur === 'takip' || tur === 'kurulum') git(); return; }
     const once = v; if (y.id !== v.id) { git(); return; } v = y; if (mum) v.mum = mum;
-    if (tur === 'fiyat') { $('[data-f]', g).textContent = sayi(v.fiyat, v.hane); $('[data-oz]', g).innerHTML = ozetSag(); $('.gk', g).innerHTML = grafik(v, { w: W(), h: GH(), n: 66 }); const a = $('.alt', g), h = v.giris != null && !t && takipDugmesi(v); if (a && h && !a.querySelector('[data-al]:disabled') && once.yer !== v.yer) { a.innerHTML = h; $('.nd', g).innerHTML = nedenHtml(v); } return; }
+    if (tur === 'fiyat') { $('[data-f]', g).textContent = sayi(v.fiyat, v.hane); $('[data-oz]', g).innerHTML = ozetSag(); $('.gk', g).innerHTML = cizG(); const a = $('.alt', g), h = v.giris != null && !t && takipDugmesi(v); if (a && h && !a.querySelector('[data-al]:disabled') && once.yer !== v.yer) { a.innerHTML = h; $('.nd', g).innerHTML = nedenHtml(v); } return; }
     if (document.activeElement?.matches('.not')) return;             // not yazılırken yeniden çizme
     ciz();
   };
@@ -86,30 +114,38 @@ export function ayrinti(git, tip, id) {
   main.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-not]')) e.target.blur(); });
   main.addEventListener('click', async (e) => {
     const c = (s) => e.target.closest(s), b = c('[data-al]');
-    if (b) { const r = await takibeAlDokun(b, () => (tip === 'k' ? kurulumuTakibeAl(id) : takibeAl(v.ham))); if (!r?.error && !birakildi) ciz(); }
+    if (b) { const r = await takibeAlDokun(b, () => (tip === 'k' ? kurulumuTakibeAl(id) : takibeAl(v.ham, saklanacak(katlar.filter((K) => K.kume)).map(({ kume, ...K }) => K)))); if (!r?.error && !birakildi) ciz(); }
+    else if (c('[data-kat]')) { const x = c('[data-kat]').dataset.kat; katDegis(x); katYenile(); $$('[data-kat]', g).find((y) => y.dataset.kat === x)?.focus({ preventScroll: true }); }
+    else if (c('[data-kat-temiz]')) { acikKat.clear(); katYenile(); }
+    else if (c('[data-kat-hepsi]')) katListe();
+    else if (c('[data-buyut]')) gelismis(true);
+    else if (c('[data-risk-ac]')) riskAc(v.yon, () => { if (!birakildi) $('[data-risk]', g).innerHTML = riskBlok(v, D.ayar, sozlesmeOf(v.coin)); });
     else if (c('[data-menu]')) menu();
     else if (c('[data-cikar]') && await onayla(v.acik ? 'Takipten çıkarılsın mı?' : 'Kayıt silinsin mi?', `${v.coin} ${v.tf} bütün cihazlarından silinir. Geri alınamaz.`, v.acik ? 'Çıkar' : 'Sil')) { birakildi = true; takiptenCikar(id); haber(`${v.coin} listeden çıkarıldı`); location.hash = 'takip'; }
   });
 
   const paylas = () => (t ? takipPaylas(v.ham, haber) : satirPaylas(tip === 's' ? v.ham : { ...satirOf({ ...v.ham, fiyat: v.fiyat }), candles: D.cache.get(`${v.instId}|${v.tf}`)?.candles || [], live: D.cache.get(`${v.instId}|${v.tf}`)?.live || null }, haber));
   function menu() {
-    yaprakAc(`${v.coin} ${v.tf}`, `${satir('Gelişmiş grafik', 'Yakınlaştırma, yapı, yol engelleri', 'data-is="gelismis"')}${dalgaVar(v, 66) ? anahtar('Dalga çizgisi', 'İtki, A ve B noktaları', 'data-dalga', !document.body.classList.contains('dalgasiz')) : ''}${satir('Kart olarak paylaş', '', 'data-is="paylas"')}${satir('TradingView\'da aç', '', `href="${esc(tvAdres(v.coin))}" target="_blank" rel="noopener"`)}`, {
-      kur: (k) => { k.addEventListener('click', (e) => { const is = e.target.closest('[data-is]')?.dataset.is; if (is === 'paylas') { paylas(); yaprakKapat(); } else if (is === 'gelismis') gelismis(); }); const dl = $('[data-dalga]', k); if (dl) dl.onchange = (e) => document.body.classList.toggle('dalgasiz', !e.target.checked); },
+    yaprakAc(`${v.coin} ${v.tf}`, `${satir('Gelişmiş grafik', 'Yakınlaştırma, yapı, yol engelleri', 'data-is="gelismis"')}${satir('Kart olarak paylaş', '', 'data-is="paylas"')}${satir('TradingView\'da aç', '', `href="${esc(tvAdres(v.coin))}" target="_blank" rel="noopener"`)}`, {
+      kur: (k) => { k.addEventListener('click', (e) => { const is = e.target.closest('[data-is]')?.dataset.is; if (is === 'paylas') { paylas(); yaprakKapat(); } else if (is === 'gelismis') gelismis(); }); },
     });
   }
+  const katAnahtar = () => [[true, tip === 's' ? 'Bu kurulumu oluşturanlar' : 'Çizimler'], [false, 'Bu coinde bulunan ötekiler']].map(([kume, ad]) => { const l = katlar.filter((K) => K.kume === kume); return l.length ? `<p class="grup">${ad}</p>${l.map((K) => anahtar(esc(K.ad), '', `data-s="${esc(K.id)}"`, acikKat.has(K.id))).join('')}` : ''; }).join('');
+  function katListe() { yaprakAc('Çizimler', `<p class="metin">Az sayıda açık tut; hepsi birden açılınca grafik okunmaz.</p>${katAnahtar()}`, { kur: (k) => k.addEventListener('change', (e) => { if (e.target.dataset.s) { katDegis(e.target.dataset.s); katYenile(); } }) }); }
+  const planCizgi = () => (v.giris == null ? [] : [{ id: 'plan', name: 'Plan', draw: [['Giriş', v.giris, '#a78bfa', 'solid'], ['Stop', v.stop, '#ff8291', 'dashed'], [v.h2 !== v.h1 ? 'Hedef 1' : 'Hedef', v.h1, '#3ddc97', 'dashed'], ...(v.h2 !== v.h1 ? [['Hedef 2', v.h2, '#3ddc97', 'dashed']] : [])].map(([label, price, color, style]) => ({ kind: 'hline', price, color, label, style })) }]);
   /** Bugünkü lightweight-charts grafiği ve katmanları. */
-  async function gelismis() {
-    const s = D.ayar;
-    yaprakAc(`${v.coin} ${v.tf} grafiği`, `<div class="lw"><p class="metin">Grafik yükleniyor</p></div>${anahtar('Yapı', 'Tepe dip etiketleri, BOS', 'data-k="showStructure"', s.showStructure)}${t ? '' : `${anahtar('Senaryo okları', 'Ana ve alternatif yol; tahmin değil', 'data-k="showScenario"', s.showScenario !== false)}${anahtar('Yol engelleri', 'Ters FVG, OB ve likidite', 'data-k="showPath"', s.showPath !== false)}`}${tip === 's' ? anahtar('Tüm sinyaller', 'Kümenin dışındakiler de', 'data-tum', tum) : ''}<div class="sgn"></div>`, { sinif: 'genis', kapan: destroyChart, kur: (k) => bagla(k) });
+  async function gelismis(sade = false) {
+    // Büyüt: yalnız açık çizimler. Senaryo ve engeller kapalı başlar; kayıtlı ayar değişmez.
+    const s = sade ? { ...D.ayar, showStructure: false, showScenario: false, showPath: false } : D.ayar, ek = { ...s };
+    yaprakAc(`${v.coin} ${v.tf} grafiği`, `<div class="lw"><p class="metin">Grafik yükleniyor</p></div>${anahtar('Yapı', 'Tepe dip etiketleri, BOS', 'data-k="showStructure"', s.showStructure)}${t ? '' : `${anahtar('Senaryo okları', 'Ana ve alternatif yol; tahmin değil', 'data-k="showScenario"', s.showScenario !== false)}${anahtar('Yol engelleri', 'Ters FVG, OB ve likidite', 'data-k="showPath"', s.showPath !== false)}`}<div class="sgn"></div>`, { sinif: 'genis', kapan: () => { destroyChart(); if (!birakildi && $('.kat', g)) katYenile(); }, kur: (k) => bagla(k) });
     async function bagla(k) {
       const el = $('.lw', k); let r;
       try { await kutuphane(); r = t ? await takipSatiri() : tip === 'k' ? await kurulumSatiri(v.ham) : v.ham; } catch (e) { el.innerHTML = `<p class="metin">Grafik açılamadı. ${esc(hataMetni(e.message))}</p>`; return; }
-      const liste = () => (t ? r.sigs : tum ? r.signals : r.best.signals);
-      const cizL = () => { if (!el.isConnected) return; el.innerHTML = ''; drawRow(el, r.candles, r.live, katmanlar(liste().filter((x) => !gizli.has(x.id)), r), t ? (r.live || r.candles.at(-1)).close : r.price); };
-      const dugmeler = () => { $('.sgn', k).innerHTML = t || liste().length < 2 ? '' : `<p class="grup">Çizilen sinyaller</p>${liste().map((x) => anahtar(esc(x.name), '', `data-s="${esc(x.id)}"`, !gizli.has(x.id))).join('')}`; };
+      const cizL = () => { if (!el.isConnected) return; el.innerHTML = ''; drawRow(el, r.candles, r.live, katmanlar([...(t ? r.sigs : planCizgi()), ...acikler().map((K) => talimat(K, r.live ? [...r.candles, r.live] : r.candles))], r, ek), t ? (r.live || r.candles.at(-1)).close : r.price); };
+      const dugmeler = () => { $('.sgn', k).innerHTML = katlar.length ? katAnahtar() : ''; };
       if (!el.isConnected) return;
       dugmeler(); cizL();
-      k.addEventListener('change', (e) => { const d = e.target.dataset; if (d.k) ayarla({ [d.k]: e.target.checked }); else if ('tum' in d) { tum = e.target.checked; dugmeler(); } else if (d.s) gizli[e.target.checked ? 'delete' : 'add'](d.s); cizL(); });
+      k.addEventListener('change', (e) => { const d = e.target.dataset; if (d.k) { ek[d.k] = e.target.checked; if (!sade) ayarla({ [d.k]: e.target.checked }); } else if (d.s) katDegis(d.s); cizL(); });
     }
   }
   async function takipSatiri() {
@@ -120,10 +156,10 @@ export function ayrinti(git, tip, id) {
   }
 
   ciz();
-  const mumAl = () => ayrintiMumu(v).then((m) => { if (birakildi) return; mum = mumDizi(m, t ? 1400 : 400); v.mum = mum; $('.gk', g).innerHTML = grafik(v, { w: W(), h: GH(), n: 66 }); }).catch(() => { if (birakildi || v.mum) return; v.mumHata = true; $('.gk', g).innerHTML = grafik(v, { w: W(), h: GH(), n: 66 }); });
+  const mumAl = () => ayrintiMumu(v).then((m) => { if (birakildi) return; mum = mumDizi(m, 1400); v.mum = mum; if (tip === 's') $('.gk', g).innerHTML = cizG(); else katYenile(); }).catch(() => { if (birakildi || v.mum) return; v.mumHata = true; $('.gk', g).innerHTML = cizG(); });
   mumAl(); const sz = setInterval(() => { if (document.visibilityState === 'visible' && (!t || v.acik)) mumAl(); }, 60e3);
   if (!t && v.giris != null) { const r = tip === 's' ? v.ham : satirOf(v.ham); kontrolListesi(r).catch((e) => ({ error: e.message })).then((c) => { kl = c; if (tip === 's') kontrolYaz(r, c); if (!birakildi) ciz(); }); }
-  const boy = () => { $('.gk', g).innerHTML = grafik(v, { w: W(), h: GH(), n: 66 }); }; addEventListener('resize', boy);
+  const boy = () => { $('.gk', g).innerHTML = cizG(); }; addEventListener('resize', boy);
   return { ids: () => (t && !v.acik ? [] : [v.instId]), guncelle: (tur) => { if (!birakildi && ['fiyat', 'takip', 'hane', ...(tip === 'k' ? ['kurulum'] : [])].includes(tur)) al(tur); }, birak: () => { birakildi = true; clearInterval(sz); removeEventListener('resize', boy); } };
 }
 let kut = null;

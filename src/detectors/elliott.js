@@ -14,6 +14,7 @@ export const EW_DEFAULTS = {
   patterns: null, // ör. ['diagonal'] | ['zigzag', 'flat']: yalnız bu kalıpların sayımları (null = hepsi)
   wave3: true, // dalga-3 giriş setup'ları (preset'e özgü taramada kapatılabilir)
   maxCounts: 3, // en fazla bu kadar sayım sinyali
+  dropBroken: false, // true → kendi geçersizlik seviyesi aşılmış sayımlar üretilmez (yalnız tarayıcı arayüzü açar; bot ve ölçümler değişmez)
 };
 
 /** Sıradaki dalganın yönü: kalıp + nokta sayısı. c.d = ilk dalganın yönü. */
@@ -55,6 +56,21 @@ export function correctionLevels(pattern, label, [P0, A, B, C], prev, atr) {
       note: `Ders 2: genişleyen flat. B önceki ucu geçti, C A ucunu (${A.price.toPrecision(6)}) süpürdü; fiyat A ucunun ${d === 1 ? 'üstüne' : 'altına'} geri kapanınca ${d === 1 ? 'alış' : 'satış'}; stop C ucu ötesi; TP1 B ucu ${B.price.toPrecision(6)}.` };
   }
   return null;
+}
+
+/**
+ * Sayım kendi geçersizlik seviyesini aşmış mı? → aşan fiyat ya da null. Seviyenin yönü kalıba göre değiştiği için sinyal yönünden değil
+ * kalıptan okunur: lv (düzeltme bitti, C = 0-A-B-C) → seviye önceki itkinin başıdır, C oraya vardıysa düzeltme itkiyi bütünüyle geri almıştır;
+ * diğerleri → seviye son noktanın bir yanındadır, son noktadan sonraki fiyat öbür yana geçtiyse aşılmıştır (seviye son noktanın kendisiyse
+ * son bacak uzamış demektir). after: son noktadan sonraki mumlar.
+ */
+export function brokenAt(points, inv, after, lv = false) {
+  if (!Number.isFinite(inv) || points.length < 2) return null;
+  const son = points[points.length - 1].price, bacak = Math.sign(son - points[points.length - 2].price), eps = 1e-9 * Math.abs(inv);
+  const yan = lv ? bacak : Math.abs(son - inv) <= eps ? bacak : Math.sign(inv - son); // seviyenin aşılacağı yön
+  if (lv && yan * (son - inv) > eps) return son;
+  const uc = after.map((c) => (yan > 0 ? c.high : c.low)).filter(Number.isFinite), en = uc.length ? (yan > 0 ? Math.max(...uc) : Math.min(...uc)) : null;
+  return en != null && yan * (en - inv) > eps ? en : null;
 }
 
 /** Pivot pencerelerini kural motoruyla sayar; en iyi geçerli sayımları döndürür. */
@@ -147,6 +163,8 @@ export function detect(ctx) {
     const lastP = points[points.length - 1];
     const complete = cand.complete;
     const lv = n === 4 && (cand.pattern === 'zigzag' || cand.pattern === 'flat') ? correctionLevels(cand.pattern, cand.label, points, c.prev, ctx.atrNow) : null;
+    const broken = brokenAt(points, lv?.invalid ?? inv, ctx.all.slice(lastP.i + 1), !!lv);
+    if (broken != null && o.dropBroken) continue;
     out.push(signal({
       id: `ew|count|${cand.pattern}|${points[0].i}|${lastP.i}`,
       type: 'elliott', group: 'elliott',
@@ -172,7 +190,7 @@ export function detect(ctx) {
         ]),
         ...((lv?.invalid ?? inv) ? [{ kind: 'hline', price: lv?.invalid ?? inv, color: '#b06cf0', label: 'EW geçersiz', style: 'dotted' }] : []),
       ],
-      meta: { pattern: cand.pattern, score: cand.score, n, complete, sensitivity: c.k, ratios: cand.ratios },
+      meta: { pattern: cand.pattern, score: cand.score, n, complete, broken, sensitivity: c.k, ratios: cand.ratios },
     }));
   }
   return out;

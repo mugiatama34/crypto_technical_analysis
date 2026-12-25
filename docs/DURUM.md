@@ -529,3 +529,14 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Yeni arayüz (Ferhat: Sahne yönü, takipte Dolan kart): `index.html` + `src/ui/sahne/`; eski ekran `klasik.html`. Denetçi ve kullanıcı ajanı turu yapıldı, bulgular düzeltildi.
 - Veri kaybı düzeltildi (`watch.js` saveWatch): açık sayfanın görmediği, başka cihazdan eşitlenen kayıt "silindi" sayılıp her yerden siliniyordu. Artık yalnız sayfaya verilmiş kayıt silinebilir.
 - Elle ekleme: "95.000" canlı fiyatla binlik olarak çözülür; girişi güncel fiyattan 5 kattan uzak kayıt reddedilir. Bildirim adresleri: kurulum → o kurulumun ayrıntısı, takip → Takip ekranı.
+
+## 25.12.2026 (yerel oturum, akşam) — Fi: çizim katmanları, dolar riski, "Bugün"; bozulmuş Elliott sayımları taramadan çıktı
+- **Çizim katmanları** (`src/ui/sahne/cizim.js`): ayrıntı grafiğinde her kanıt tek tek açılır, başta hepsi kapalı. Noktalar motorun bulduğu tepe ve
+  dipler; metinde fiyatları yazar. Elliott'ta iç sayım (yarı eşikli ZigZag, `innerCount.js`; yalnız bilgi). **"Zigzag (5-3-5)" kalıbın adıdır, motor
+  bacakların içini saymaz.** Takibe alınan kayıtta en çok 4 çizim saklanır (`w.cizim`).
+- **Bozulmuş sayım** (`elliott.js` `brokenAt`, `dropBroken`): geçersizlik seviyesi aşılmış sayım listelenmez, puana girmez (kullanıcı kararı). Yalnız
+  tarayıcı arayüzünde açık (`settings.js` `withEw`); bot, ajan ve ölçümler değişmedi. Seviyenin yönü kalıba göre değişir, sinyal yönünden okunmaz.
+  60 coin × 3 dilimde 281 sayımın 18'i bozuktu; 50 coin × 2 dilimde 6 grafik etkilendi, 3'ünün puanı ya da yönü değişti. İsabete etkisi ölçülmedi.
+- **Dolar riski** (`risk.js`, `boyut`): miktar aşağı yuvarlanır, Bybit adımı / en küçük emir / kademeye bölünme / komisyon uyarısı. Risk yalnız cihazda.
+- **Bugün** (`bugun.js`): takip olayları ve kapananların R'si; `GET api/kurulumlar` artık `bildirilen` (24 saat) döndürür.
+- Testler 706 (704 geçti, 2 todo).

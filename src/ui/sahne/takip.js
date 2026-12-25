@@ -86,7 +86,7 @@ export function ekleAc() {
 }
 export function listeAc() {
   const ks = D.watch.filter((w) => !isOpen(w)).length;
-  yaprakAc('Takip listesi', `${satir('Şimdi güncelle', '', 'data-is="yenile"')}${satir('Kapananları sil', ks ? `${ks} kayıt` : 'Kapanan kayıt yok', `data-is="sil" ${ks ? '' : 'disabled'}`)}${satir('Dışa aktar', 'JSON dosyası', `data-is="disa" ${D.watch.length ? '' : 'disabled'}`)}<label class="sat"><span>İçe aktar<small>Aynı kayıtlar atlanır</small></span><span>${S.ileri}</span><input type="file" accept="application/json,.json" class="gizli"></label>${satir('Bulut kaydı', '', 'data-is="bulut"')}
+  yaprakAc('Takip listesi', `${satir('Bugün ne oldu', 'Bugünkü olaylar ve toplam R', 'data-bugun')}${satir('Şimdi güncelle', '', 'data-is="yenile"')}${satir('Kapananları sil', ks ? `${ks} kayıt` : 'Kapanan kayıt yok', `data-is="sil" ${ks ? '' : 'disabled'}`)}${satir('Dışa aktar', 'JSON dosyası', `data-is="disa" ${D.watch.length ? '' : 'disabled'}`)}<label class="sat"><span>İçe aktar<small>Aynı kayıtlar atlanır</small></span><span>${S.ileri}</span><input type="file" accept="application/json,.json" class="gizli"></label>${satir('Bulut kaydı', '', 'data-is="bulut"')}
     <p class="metin">Seviyeler takibe alındığı anda dondurulur. Bekleyen emir 24 saat geçerlidir. Sayfa açıkken 5 dakikada bir yenilenir.${D.esit ? `<br>${esc(D.esit)}` : ''}</p>`, {
     kur: (k) => {
       k.addEventListener('click', async (e) => {

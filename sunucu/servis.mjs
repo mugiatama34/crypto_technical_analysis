@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
-import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle } from './cekirdek.mjs';
+import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler } from './cekirdek.mjs';
 import { TIMEFRAMES } from '../src/data/okx.js';
 import { getCandles, getTopCoins, getSozlesmeler, sembolBul } from '../src/data/bybit.js';
 import { barsFor } from '../src/scan/scanner.js';
@@ -85,7 +85,7 @@ async function tara() {
     let hata = 0;
     await Promise.all(Array.from({ length: 6 }, async () => { for (let j; (j = isler.shift());) { try { satirlar.push(await satir(...j)); } catch { hata++; } } }));
     const now = Date.now(), ilk = tarama?.kaynak !== 'bybit'; // ilk kurulum ya da kaynak değişti: birikmiş kurulumlar sessizce işaretlenir
-    if (ilk) tarama = { kaynak: 'bybit', fibAlerts: {} };
+    if (ilk) tarama = { kaynak: 'bybit', baslangic: now, fibAlerts: {} };
     const alarmlar = fibAlerts(satirlar, tarama, now, { tfs: ayar.tfs, max: ilk ? 1e9 : 20 });
     bolgeler = satirlar.flatMap((s) => clustersOf(s, FIB_ALERT_DEFAULTS).map((k) => ({ key: k.key, instId: s.instId, coin: s.coin, tf: s.tf, entry: k.sig.entry, atr: k.atr })));
     const m = await getSozlesmeler().catch(() => null);          // fiyat hanesi Bybit'in fiyat adımından
@@ -170,7 +170,7 @@ async function yanitla(q) {
   if (yol === 'GET /api/durum') return { fi: 1, cihaz: aboneler.length, takip: belge.items.filter(isOpen).length, canliFiyatSnOnce: canli.son ? Math.round((Date.now() - canli.son) / 1000) : null, izlenen: aboneInst.size, bolge: bolgeler.length, tarama: { bitti: canli.taramaBitti || null, sn: canli.taramaSn, coin: canli.coin, hata: canli.hata } };
   if (yol === 'GET /api/acik-anahtar') return { anahtar: vapid.acik };
   if (yol === 'GET /api/ayar') return ayar;
-  if (yol === 'GET /api/kurulumlar') return { acik: ayar.tarama, tfs: ayar.tfs, coin: canli.coin, bitti: canli.taramaBitti || null, hata: canli.hata, kurulumlar: ayar.tarama ? kurulumSirala(kurulumlar.filter((k) => ayar.tfs.includes(k.tf))) : [] };
+  if (yol === 'GET /api/kurulumlar') return { acik: ayar.tarama, tfs: ayar.tfs, coin: canli.coin, bitti: canli.taramaBitti || null, hata: canli.hata, kurulumlar: ayar.tarama ? kurulumSirala(kurulumlar.filter((k) => ayar.tfs.includes(k.tf))) : [], bildirilen: bildirilenler(tarama, Date.now()) };
   if (q.method !== 'POST') return null;
   // Başka bir sitenin formu bu uçlara yazamasın: JSON başlığı ön kontrol (CORS) gerektirir.
   if (!String(q.headers['content-type'] || '').startsWith('application/json')) throw Object.assign(new Error('JSON bekleniyor'), { kod: 415 });
