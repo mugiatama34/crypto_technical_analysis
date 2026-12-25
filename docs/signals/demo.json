@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798218144114,
+ "updatedAt": 1798219047896,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8966,7 +8966,7 @@
    "sentAt": 1798209934776,
    "createdAt": 1798210906937,
    "paper": {
-    "status": "active",
+    "status": "early",
     "entry": 0.106266,
     "filledAt": 1798210800000,
     "confirmedAt": null,
@@ -8991,10 +8991,10 @@
      "qty": 100447,
      "price": 0.10754,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798211812880
+     "status": "Filled",
+     "cumExecQty": 100447,
+     "avgPrice": 0.10754,
+     "updatedAt": 1798218259143
     },
     "T2": {
      "link": "bd-e60c76036a65eec7-T2",
@@ -9019,7 +9019,13 @@
      "updatedAt": 1798211813250
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.10627,
+     "at": 1798219047896,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [],
    "symbol": "ALGOUSDT",
    "mult": 1,
@@ -9073,7 +9079,8 @@
     "exchangeAt": 1798210919204,
     "paperAt": 1798210800000,
     "minutes": -2
-   }
+   },
+   "stopLevel": 0.10627
   }
  },
  "insts": {
@@ -12180,6 +12187,14 @@
    "symbol": "VVVUSDT",
    "ev": "iptal",
    "why": "kâğıt expired"
+  },
+  {
+   "at": 1798219047896,
+   "id": "ALGO|4H|long|30|1798209934776",
+   "symbol": "ALGOUSDT",
+   "ev": "stop",
+   "price": 0.10627,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
