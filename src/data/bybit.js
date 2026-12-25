@@ -44,7 +44,7 @@ export function getSozlesmeler(opts = {}) {
       const m = new Map();
       for (let cursor = ''; ;) {
         const { result } = await bybitGet('instruments-info', { limit: '1000', ...(cursor ? { cursor } : {}) }, { onRetry: opts.onRetry });
-        for (const x of result.list) if (x.quoteCoin === 'USDT' && x.contractType === 'LinearPerpetual' && x.status === 'Trading') m.set(x.symbol, { sembol: x.symbol, coin: x.symbol.slice(0, -4), kripto: ['', 'innovation'].includes(x.symbolType ?? '') });
+        for (const x of result.list) if (x.quoteCoin === 'USDT' && x.contractType === 'LinearPerpetual' && x.status === 'Trading') m.set(x.symbol, { sembol: x.symbol, hane: (x.priceFilter?.tickSize?.split('.')[1] || '').length, coin: x.symbol.slice(0, -4), kripto: ['', 'innovation'].includes(x.symbolType ?? '') });
         if (!(cursor = result.nextPageCursor)) return m;
       }
     })();

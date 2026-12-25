@@ -61,14 +61,14 @@ export const fiyat = (p) => {
 };
 const yon = (d) => (d === 'long' ? 'Long' : 'Short');
 export function takipBildirimi(n, w) {
-  return { baslik: `${n.coin} ${n.tf} ${yon(n.direction)}`, govde: `${n.texts.join(' · ')}${w ? `\nGiriş ${fiyat(w.entry)} · Stop ${fiyat(w.stop)} · TP1 ${fiyat(w.tp1)}` : ''}`, etiket: `takip-${n.id}-${n.keys.join('-')}`, adres: 'index.html' };
+  return { baslik: `${n.coin} ${n.tf} ${yon(n.direction)}`, govde: `${n.texts.join(' · ').replace(/\bTP(?=[12]\b)/g, 'Hedef ')}${w ? `\nGiriş ${fiyat(w.entry)} · Stop ${fiyat(w.stop)} · Hedef 1 ${fiyat(w.tp1)}` : ''}`, etiket: `takip-${n.id}-${n.keys.join('-')}`, adres: 'index.html#takip' };
 }
 export function kurulumBildirimi(a) {
-  const s = a.sig, uzak = (Math.abs(a.price - s.entry) / a.price) * 100;
+  const s = a.sig, uzak = (Math.abs(a.price - s.entry) / s.entry) * 100;
   return {
     baslik: `${a.coin} ${a.tf} ${yon(s.direction)}: ${a.stage === 'zone' ? 'fiyat bölgede' : 'bölgeye yaklaşıyor'}`,
     govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}\nFib kesişimi, bakılacak yer; sinyal değil.`,
-    etiket: `kurulum-${a.key}`, adres: `coin.html#${a.coin}`,
+    etiket: `kurulum-${a.key}`, adres: `index.html#ayrinti/k/${encodeURIComponent(a.key)}`,
   };
 }
 /** Bir turda en çok `n` ayrı bildirim; fazlası tek özet. */

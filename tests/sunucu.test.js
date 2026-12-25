@@ -82,8 +82,8 @@ test('sw.js: bildirim hep gösterilir, dokununca yalnız bilinen sayfa açılır
   await cal('push', { data: { json: () => ({ baslik: 'BTC', govde: 'g', etiket: 'e', adres: 'coin.html#BTC' }) } });
   await cal('push', { data: { json: () => { throw new Error('bozuk'); } } });
   assert.equal(gor[0][0], 'BTC'); assert.equal(gor[0][1].data.adres, 'coin.html#BTC'); assert.equal(gor[1][0], 'Fi');
-  for (const adres of ['coin.html#BTC', 'https://kotu.com/', undefined]) await cal('notificationclick', { notification: { close() {}, data: { adres } } });
-  assert.deepEqual(acilan, ['https://x.com/g/coin.html#BTC', 'https://x.com/g/index.html', 'https://x.com/g/index.html']);
+  for (const adres of ['coin.html#BTC', 'https://kotu.com/', undefined, 'index.html#ayrinti/k/INJ%7C4H%7Cshort%7C1%7C2', 'index.html#x"><script>']) await cal('notificationclick', { notification: { close() {}, data: { adres } } });
+  assert.deepEqual(acilan, ['https://x.com/g/coin.html#BTC', 'https://x.com/g/index.html', 'https://x.com/g/index.html', 'https://x.com/g/index.html#ayrinti/k/INJ%7C4H%7Cshort%7C1%7C2', 'https://x.com/g/index.html']);
 });
 
 test('bybit: çarpanlı sözleşme, mum çevirisi, kripto süzgeci ve sayfalama', async () => {
@@ -111,4 +111,41 @@ test('bybit: çarpanlı sözleşme, mum çevirisi, kripto süzgeci ve sayfalama'
     const x = await getCandles('PEPE-USDT-SWAP', TIMEFRAMES['1H'], 3);
     assert.equal(x.live.close, 1.5); assert.equal(istek.at(-1).searchParams.get('symbol'), '1000PEPEUSDT');
   } finally { globalThis.fetch = asil; }
+});
+
+test('açılış kurulumları: sıralama, tekrar süzme ve takibe alınan kayıt ekrandakiyle aynı', async () => {
+  const { kurulumSirala, satirOf } = await import('../src/scan/setups.js');
+  const { makeWatch } = await import('../src/watch/watch.js?v=12');
+  const l = kurulumSirala([{ coin: 'A', tf: '1H', yon: 'long', uzak: 2 }, { coin: 'A', tf: '1H', yon: 'long', uzak: 1 }, { coin: 'A', tf: '1H', yon: 'short', uzak: 3 }, { coin: 'B', tf: '4H', yon: 'long', uzak: 0.1 }]);
+  assert.deepEqual(l.map((k) => k.uzak), [0.1, 1, 3]);
+  const k = { coin: 'INJ', instId: 'INJ-USDT-SWAP', tf: '1H', yon: 'long', fiyat: 103, atr: 1, puan: 9, sig: { id: 'fib|cluster|x', name: 'Fib', group: 'fib', detector: 'fibonacci', strength: 0.5, status: 'forming', direction: 'long', entry: 100, stop: 98, target: 105, zone: [99.9, 100.1], invalidation: 97, meta: { target2: 108 } } };
+  const w = makeWatch(satirOf(JSON.parse(JSON.stringify(k))), 1000);
+  assert.deepEqual([w.error, w.entry, w.stop, w.tp1, w.tp2, w.status], [undefined, 100, 98, 105, 108, 'waiting']);
+  // stop %5'ten uzaksa takip kaydı kurulamaz (ekran bunu `engel` ile yazar)
+  assert.match(makeWatch(satirOf({ ...k, sig: { ...k.sig, stop: 90 } })).error, /^risk %/);
+});
+
+test('takip: sayfanın görmediği kayıt (başka cihazdan eşitlenen) silinmiş sayılmaz; görülen silinir', async () => {
+  const d = new Map(); globalThis.localStorage = { getItem: (k) => d.get(k) ?? null, setItem: (k, v) => d.set(k, String(v)) };
+  try {
+    const { loadWatch, saveWatch } = await import('../src/watch/watch.js?v=12&t=gorulen');
+    const w = (id) => ({ id, coin: 'X', updatedAt: 1 });
+    let ekran = saveWatch([w('a'), ...loadWatch()]);
+    d.set('cta-watch-v1', JSON.stringify([...loadWatchHam(d), w('uzak')]));       // arka plan eşitlemesi yazdı
+    ekran = saveWatch(ekran.map((x) => ({ ...x, note: 'n' })));
+    assert.deepEqual(ekran.map((x) => x.id), ['a', 'uzak']); assert.equal(d.get('cta-watch-del-v1'), undefined);
+    ekran = saveWatch(ekran.filter((x) => x.id !== 'uzak'));
+    assert.deepEqual(ekran.map((x) => x.id), ['a']); assert.deepEqual(JSON.parse(d.get('cta-watch-del-v1')), ['uzak']);
+  } finally { delete globalThis.localStorage; }
+});
+const loadWatchHam = (d) => JSON.parse(d.get('cta-watch-v1'));
+
+test('elle fiyat: Türkçe binlik, ondalık, canlı fiyatla çözüm ve uzak fiyat uyarısı', async () => {
+  const { num, makeManualWatch } = await import('../src/watch/watch.js?v=12');
+  for (const [v, c, x] of [['95.000', 49500, 95000], ['95.000', null, 95], ['49.526,40', null, 49526.4], ['49,526.40', null, 49526.4], ['1.234.567', null, 1234567], ['0,3153', 0.31, 0.3153], ['0.028', 0.027, 0.028], ['1.466', 1.47, 1.466], ['1.234', 1200, 1234], ['5.7332', 5.2, 5.7332]]) assert.equal(num(v, c), x, `${v} @ ${c}`);
+  for (const v of ['', 'abc', '1.2.3', '1,2,3']) assert.ok(Number.isNaN(num(v)), v);
+  const f = { coin: 'BTC', tf: '1H', direction: 'short', entry: '95.000', stop: '97.000', tp1: '90.000', canli: 49500 }, w = makeManualWatch(f);
+  assert.deepEqual([w.entry, w.stop, w.tp1], [95000, 97000, 90000]);
+  assert.match(makeManualWatch({ ...f, entry: '95', stop: '97', tp1: '90' }).error, /çok uzak/);
+  assert.notEqual(makeManualWatch(f, 1).id, makeManualWatch({ ...f, stop: '98.000' }, 1).id);
 });

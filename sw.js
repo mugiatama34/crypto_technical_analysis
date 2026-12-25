@@ -1,7 +1,7 @@
 // Fi: telefon bildirimi. Önbellek yok; sayfa her zaman ağdan gelir. Yük: { baslik, govde, etiket, adres }.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-const adres = (a) => new URL(/^(index|coin|signals)\.html(#[\w-]*)?$/.test(a || '') ? a : 'index.html', self.registration.scope).href;
+const adres = (a) => new URL(/^(index|coin|signals)\.html(#[\w%/.-]*)?$/.test(a || '') ? a : 'index.html', self.registration.scope).href;
 // iPhone, gösterilmeyen bildirimde aboneliği iptal eder: yük bozuksa da bir şey gösterilir.
 self.addEventListener('push', (e) => {
   let b = {};

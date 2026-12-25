@@ -1,4 +1,5 @@
 // Fi telefon bildirimi (Web Push): izin, abonelik ve neyin bildirileceği. Yalnız sayfa Fi sunucusundan açıldığında görünür.
+// #fiBildirim varsa kutuyu kendisi çizer (klasik, coin, sinyaller); yeni uygulama yalnız dışa aktarılan işlevleri kullanır (sahne/diger.js).
 import { sunucuVar, sunucuyaYaz } from '../sync/server.js';
 
 const METIN = {
@@ -14,14 +15,14 @@ const bayt = (m) => Uint8Array.from(atob(m.replace(/-/g, '+').replace(/_/g, '/')
 const ayni = (a, b) => a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i]);
 let anahtar = null, kayit = null;
 
-async function durum() {
+export async function durum() {
   if (!destek) return iphone && navigator.standalone !== true ? 'anaEkran' : 'yok';
   if (Notification.permission === 'denied') return 'engelli';
   const a = await (await kayit).pushManager.getSubscription();
   return a && Notification.permission === 'granted' && ayni(a.options.applicationServerKey, anahtar) ? 'acik' : 'kapali';
 }
 // iPhone izin penceresini yalnız dokunuşun içinde açar: requestPermission'dan önce hiçbir şey beklenmez.
-async function ac() {
+export async function ac() {
   if (await Notification.requestPermission() !== 'granted') return;
   const pm = (await kayit).pushManager;
   let a = await pm.getSubscription();
@@ -30,10 +31,14 @@ async function ac() {
   try { await sunucuyaYaz('abone', { abonelik: a.toJSON() }); } catch (e) { await a.unsubscribe(); throw e; } // sunucu bilmiyorsa "açık" görünmesin
   await sunucuyaYaz('dene', {});
 }
-async function kapat() {
+export async function kapat() {
   const a = await (await kayit).pushManager.getSubscription();
   if (a) { await a.unsubscribe(); await sunucuyaYaz('abone-sil', { endpoint: a.endpoint }); }
 }
+
+export const ayarOku = () => fetch('api/ayar', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(`Fi sunucusu ${r.status}`); return r.json(); });
+export const ayarYaz = (a) => sunucuyaYaz('ayar', a);
+export const dene = () => sunucuyaYaz('dene', {});
 
 async function ciz(el, not = '') {
   const d = await durum(), [metin, dugme] = METIN[d];
@@ -71,7 +76,7 @@ if (await sunucuVar()) {
     }
     const el = document.querySelector('#fiBildirim');
     if (el) await ciz(el);
-    // Açılışta sessiz eşitleme: sunucu kaydı kaybettiyse yeniden bildirilir
-    if (destek && await durum() === 'acik') await sunucuyaYaz('abone', { abonelik: (await (await kayit).pushManager.getSubscription()).toJSON() });
+    // Açılışta sessiz eşitleme: sunucu kaydı kaybettiyse yeniden bildirilir. Beklenmez: bildirim servisi yanıt vermezse modül asılı kalmasın.
+    if (destek) (async () => { if (await durum() === 'acik') await sunucuyaYaz('abone', { abonelik: (await (await kayit).pushManager.getSubscription()).toJSON() }); })().catch((e) => console.warn('Fi bildirimi:', e.message));
   } catch (e) { console.warn('Fi bildirimi:', e.message); }
 }

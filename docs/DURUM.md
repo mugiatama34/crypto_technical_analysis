@@ -526,3 +526,6 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Kullanıcı isteği: işlemleri Bybit'te. `src/data/bybit.js` (okx.js ile aynı arayüz); yalnız Fi sunucusu ve oradan açılan sayfa. Bot, Telegram, Pages, geçmiş ölçümler OKX.
 - Karşılaştırma (1H, 1.099 ortak mum): kapanış farkı en çok BTC %0,03, DOGE %0,10, ATOM %0,33; boşluk yok. Evren Bybit cirosuna göre ilk 50 (yalnız kripto).
 - Telegram takibi OKX'ten izlediği için Bybit'e özgü adlar (1000PEPE, SHIB1000…) orada izlenmez; Fi izler. Testler 682 (680 geçti, 2 todo).
+- Yeni arayüz (Ferhat: Sahne yönü, takipte Dolan kart): `index.html` + `src/ui/sahne/`; eski ekran `klasik.html`. Denetçi ve kullanıcı ajanı turu yapıldı, bulgular düzeltildi.
+- Veri kaybı düzeltildi (`watch.js` saveWatch): açık sayfanın görmediği, başka cihazdan eşitlenen kayıt "silindi" sayılıp her yerden siliniyordu. Artık yalnız sayfaya verilmiş kayıt silinebilir.
+- Elle ekleme: "95.000" canlı fiyatla binlik olarak çözülür; girişi güncel fiyattan 5 kattan uzak kayıt reddedilir. Bildirim adresleri: kurulum → o kurulumun ayrıntısı, takip → Takip ekranı.

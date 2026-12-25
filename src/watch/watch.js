@@ -50,7 +50,22 @@ export function makeWatch(row, now = Date.now()) {
 }
 
 export const WATCH_TAGS = ['kendi', 'arkadaş', 'bot', 'izlenen'];
-const num = (v) => (typeof v === 'number' ? v : +String(v ?? '').trim().replace(/\s/g, '').replace(',', '.'));
+/**
+ * Yazılan fiyat → sayı. "95.000,5" ve "95,000.5": sondaki işaret ondalık. Tek virgül ondalıktır. "95.000" iki anlama gelir (95 ya da
+ * doksan beş bin): canlı fiyat biliniyorsa ona yakın olan seçilir, bilinmiyorsa ondalık sayılır.
+ */
+export function num(v, canli = null) {
+  if (typeof v === 'number') return v;
+  let t = String(v ?? '').trim().replace(/\s/g, '');
+  if (!t) return NaN;
+  const n = t.lastIndexOf('.'), k = t.lastIndexOf(','), cok = (c) => t.split(c).length > 2;
+  if (n >= 0 && k >= 0) { const bin = n > k ? ',' : '.'; if (cok(bin === ',' ? '.' : ',')) return NaN; t = t.split(bin).join('').replace(',', '.'); }
+  else if (cok('.') || cok(',')) { if (!/^\d{1,3}([.,]\d{3})+$/.test(t)) return NaN; t = t.replace(/[.,]/g, ''); }
+  else t = t.replace(',', '.');
+  const x = +t;
+  if (canli > 0 && x > 0 && k < 0 && /^[1-9]\d{0,2}\.\d{3}$/.test(t) && Math.abs(Math.log((x * 1000) / canli)) < Math.abs(Math.log(x / canli))) return Math.round(x * 1000);
+  return x;
+}
 /**
  * Elle takip kaydı (taramada olmayan işlem: arkadaşın, kendi PA işlemin…): giriş/stop/TP verilir, bot kurallarıyla izlenir.
  * tp2 boşsa tp1 (tek hedef). sentAt: kurulumun zamanı (geçmiş olabilir: o andan sonraki mumlar takip edilir).
@@ -60,18 +75,20 @@ const num = (v) => (typeof v === 'number' ? v : +String(v ?? '').trim().replace(
 export function makeManualWatch(f, now = Date.now()) {
   const coin = String(f.coin || '').trim().toUpperCase().replace(/[-/]?USDT(\.P)?$|-USDT-SWAP$/, '');
   const tf = f.tf || '1H', direction = f.direction === 'short' ? 'short' : 'long', d = direction === 'long' ? 1 : -1;
-  const entry = num(f.entry), stop = num(f.stop), tp1 = num(f.tp1), tp2 = f.tp2 === '' || f.tp2 == null ? tp1 : num(f.tp2);
+  const c = f.canli > 0 ? f.canli : null; // canlı fiyat (isteğe bağlı): binlik noktayı çözer, yanlış yazılmış fiyatı yakalar
+  const entry = num(f.entry, c), stop = num(f.stop, c), tp1 = num(f.tp1, c), tp2 = f.tp2 === '' || f.tp2 == null ? tp1 : num(f.tp2, c);
   if (!/^[A-Z0-9]{1,15}$/.test(coin)) return { error: 'Coin adı geçersiz (ör. WLD)' };
   if (![entry, stop, tp1, tp2].every((x) => Number.isFinite(x) && x > 0)) return { error: 'Giriş, stop ve TP sayı olmalı' };
+  if (c && (entry > c * 5 || entry < c / 5)) return { error: `Giriş (${entry.toLocaleString('tr-TR', { maximumFractionDigits: 8 })}) güncel fiyattan (${c.toLocaleString('tr-TR', { maximumFractionDigits: 8 })}) çok uzak; sayıyı kontrol et` };
   if (d * (entry - stop) <= 0) return { error: `Stop ${direction === 'long' ? 'girişin altında' : 'girişin üstünde'} olmalı` };
   if (d * (tp1 - entry) <= 0 || d * (tp2 - tp1) < 0) return { error: 'Hedefler kâr yönünde ve TP2 ≥ TP1 olmalı' };
-  const early = f.early === '' || f.early == null ? null : num(f.early);
+  const early = f.early === '' || f.early == null ? null : num(f.early, c);
   const ef = early == null ? {} : watchEarlyOf({ d, entry, tp1, tp2 }, early);
   if (early != null && !ef.early) return { error: 'Erken hedef giriş ile TP1 arasında olmalı' };
   const sentAt = Number.isFinite(f.sentAt) ? Math.min(f.sentAt, now) : now, risk = d * (entry - stop);
   const label = WATCH_TAGS.includes(f.label) ? f.label : 'kendi';
   return {
-    id: `${coin}|${tf}|${direction}|elle|${sentAt}`, key: `${coin}|${tf}|${direction}|elle`, coin, instId: `${coin}-USDT-SWAP`, tf, direction, d,
+    id: `${coin}|${tf}|${direction}|elle|${sentAt}|${entry}|${stop}`, key: `${coin}|${tf}|${direction}|elle`, coin, instId: `${coin}-USDT-SWAP`, tf, direction, d,
     entry, stop, tp1, tp2, rr1: +((d * (tp1 - entry)) / risk).toFixed(2), rr: +((d * (tp2 - entry)) / risk).toFixed(2), zone: [entry, entry], atr: risk, score: null,
     priceAtAdd: null, sentAt, addedAt: now, status: 'waiting', activeAt: null, signals: [`elle · ${label}`], label, manual: true,
     expireHours: Number.isFinite(num(f.expireHours)) && num(f.expireHours) > 0 ? num(f.expireHours) : PLAN_DEFAULTS.expireHours,
@@ -147,9 +164,12 @@ export function watchEventText(ev, w) {
   return watchStatusText(w);
 }
 
-export function loadWatch() {
-  try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
-}
+const depodan = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+// Sayfaya verilmiş kayıtlar. Arka plan eşitlemesi depoya başka cihazın kaydını ekleyebilir; sayfa onu görmeden kendi listesini
+// kaydederse eksik kayıt "silindi" sayılıp bütün cihazlardan silinirdi. Yalnız görülmüş kayıt silinebilir.
+const gorulen = new Set();
+const goster = (list) => { for (const w of list) gorulen.add(w.id); return list; };
+export function loadWatch() { return goster(depodan()); }
 const loadDeleted = () => { try { const a = JSON.parse(localStorage.getItem(DEL_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
 /**
  * Önceki ve yeni liste farkı (saf): listeden çıkanlar silinmiş sayılır; içeriği değişip updatedAt'i aynı kalanların
@@ -165,20 +185,22 @@ let pushTimer = null, onCloud = null;
 /** Bulut durum dinleyicisi (UI): fn(mesaj). */
 export function onWatchCloud(fn) { onCloud = fn; }
 export function saveWatch(list) {
-  const { list: diffed, removed } = diffWatch(loadWatch(), list);
+  const eldeki = depodan(), ids = new Set(list.map((w) => w.id));
+  const { list: diffed, removed } = diffWatch(eldeki, [...list, ...eldeki.filter((w) => !ids.has(w.id) && !gorulen.has(w.id))]);
   const del = new Set([...loadDeleted(), ...removed]);
   const out = diffed.filter((w) => !del.has(w.id)); // başka cihazda silinmiş kayıt eski bir listeyle geri yazılmasın
   try {
     localStorage.setItem(KEY, JSON.stringify(out));
     if (removed.length) localStorage.setItem(DEL_KEY, JSON.stringify([...del].slice(-2000)));
   } catch { /* özel pencere vb. */ }
-  if (loadCloud() || typeof document !== 'undefined') { clearTimeout(pushTimer); pushTimer = setTimeout(() => syncWatchCloud().catch((e) => onCloud?.(`☁ eşitlenemedi: ${e.message}`)), 1500); }
-  return out;
+  if (loadCloud() || typeof document !== 'undefined') { clearTimeout(pushTimer); pushTimer = setTimeout(() => esitle().catch((e) => onCloud?.(`☁ eşitlenemedi: ${e.message}`)), 1500); }
+  return goster(out);
 }
 /** Bulutla ve (varsa) Fi sunucusuyla eşitle: listeler birleşir, hepsine yazılır. İkisi de yoksa null. → birleşik liste. */
-export async function syncWatchCloud() {
+export async function syncWatchCloud() { const l = await esitle(); return l && goster(l); }
+async function esitle() {
   const cfg = loadCloud(), fi = await sunucuVar(); if (!cfg && !fi) return null;
-  let merged = { items: loadWatch(), deleted: loadDeleted() }, cloudErr = null;
+  let merged = { items: depodan(), deleted: loadDeleted() }, cloudErr = null;
   if (cfg) { try { merged = await syncDoc(cfg, CLOUD_PATH, merged); } catch (e) { if (!fi) throw e; cloudErr = e; } }
   if (fi) merged = await sunucuyaYaz('takip', { items: merged.items, deleted: merged.deleted });
   try { localStorage.setItem(KEY, JSON.stringify(merged.items)); localStorage.setItem(DEL_KEY, JSON.stringify(merged.deleted)); } catch { /* */ }

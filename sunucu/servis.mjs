@@ -2,7 +2,7 @@
 // Fi sunucu servisi: Bybit fiyatını canlı dinler (WebSocket), takip listesindeki olayları ve yeni Fib kesişimi kurulumlarını telefona
 // Web Push ile bildirir. Yalnız 127.0.0.1'i dinler; dışarıya Caddy gizli adresin altında açar. Emir göndermez, borsa anahtarı yoktur.
 // Ortam: FI_DEPO (durum klasörü), FI_PORT, FI_ILETISIM (VAPID iletişim adresi), FI_ILK (taranan coin sayısı, vars. 50).
-//   GET  api/durum · api/acik-anahtar · api/ayar     POST api/abone · api/abone-sil · api/ayar · api/takip · api/dene
+//   GET  api/durum · api/acik-anahtar · api/ayar · api/kurulumlar     POST api/abone · api/abone-sil · api/ayar · api/takip · api/dene
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,6 +14,7 @@ import { barsFor } from '../src/scan/scanner.js';
 import { watchGroups } from '../src/watch/refresh.js?v=1';
 import { isOpen } from '../src/watch/watch.js?v=12';
 import { fibAlerts, clustersOf, FIB_ALERT_DEFAULTS } from '../bot/fibalert.js';
+import { kurulumlarOf, kurulumSirala } from '../src/scan/setups.js';
 
 const env = process.env, DEPO = env.FI_DEPO || '/var/lib/fi', ILK = +(env.FI_ILK || 50), ILETISIM = env.FI_ILETISIM || 'https://example.com';
 mkdirSync(DEPO, { recursive: true });
@@ -72,7 +73,7 @@ async function gecis() {
 }
 
 // ---------- yeni kurulumlar (Fib kesişimi 0,618×1,272; bot/fibalert.js ile aynı kural) ----------
-let bolgeler = [], coinler = [], taramaSuruyor = false;
+let bolgeler = [], kurulumlar = [], coinler = [], taramaSuruyor = false;
 const satir = async (c, tf) => { const r = await getCandles(c.instId, TIMEFRAMES[tf], barsFor(tf)); return { coin: c.coin, instId: c.instId, tf, candles: r.candles, live: r.live }; };
 async function tara() {
   if (taramaSuruyor || !ayar.tarama) return;
@@ -87,6 +88,8 @@ async function tara() {
     if (ilk) tarama = { kaynak: 'bybit', fibAlerts: {} };
     const alarmlar = fibAlerts(satirlar, tarama, now, { tfs: ayar.tfs, max: ilk ? 1e9 : 20 });
     bolgeler = satirlar.flatMap((s) => clustersOf(s, FIB_ALERT_DEFAULTS).map((k) => ({ key: k.key, instId: s.instId, coin: s.coin, tf: s.tf, entry: k.sig.entry, atr: k.atr })));
+    const m = await getSozlesmeler().catch(() => null);          // fiyat hanesi Bybit'in fiyat adımından
+    kurulumlar = satirlar.flatMap((x) => kurulumlarOf(x)).map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null }));
     yaz('tarama.json', tarama);
     Object.assign(canli, { taramaBitti: now, taramaSn: Math.round((now - t0) / 1000), coin: coinler.length, hata: hata || null });
     log(`tarama: ${satirlar.length} satır, ${hata} hata, ${canli.taramaSn} sn, bölge ${bolgeler.length}, ${ilk ? `ilk tur, ${alarmlar.length} kurulum sessizce işaretlendi` : `${alarmlar.length} bildirim`}`);
@@ -167,6 +170,7 @@ async function yanitla(q) {
   if (yol === 'GET /api/durum') return { fi: 1, cihaz: aboneler.length, takip: belge.items.filter(isOpen).length, canliFiyatSnOnce: canli.son ? Math.round((Date.now() - canli.son) / 1000) : null, izlenen: aboneInst.size, bolge: bolgeler.length, tarama: { bitti: canli.taramaBitti || null, sn: canli.taramaSn, coin: canli.coin, hata: canli.hata } };
   if (yol === 'GET /api/acik-anahtar') return { anahtar: vapid.acik };
   if (yol === 'GET /api/ayar') return ayar;
+  if (yol === 'GET /api/kurulumlar') return { acik: ayar.tarama, tfs: ayar.tfs, coin: canli.coin, bitti: canli.taramaBitti || null, hata: canli.hata, kurulumlar: ayar.tarama ? kurulumSirala(kurulumlar.filter((k) => ayar.tfs.includes(k.tf))) : [] };
   if (q.method !== 'POST') return null;
   // Başka bir sitenin formu bu uçlara yazamasın: JSON başlığı ön kontrol (CORS) gerektirir.
   if (!String(q.headers['content-type'] || '').startsWith('application/json')) throw Object.assign(new Error('JSON bekleniyor'), { kod: 415 });

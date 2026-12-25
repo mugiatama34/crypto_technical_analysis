@@ -14,7 +14,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 var(--font); padding: 0 0 48px; }
-.wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px); } /* ana ekrandan açılan uygulamada durum çubuğu sayfanın üstünde */
 a { color: var(--ink-2); }
 [hidden] { display: none !important; }
 button { font-family: inherit; }

@@ -12,6 +12,7 @@ tarayıcı veriyi doğrudan OKX public API'sinden çeker.
 ## Fi (telefon uygulaması ve anlık bildirim)
 Aynı sayfa kişisel sunucudan **Fi** adıyla ana ekran uygulaması olarak da açılır (`sunucu/kur.sh`; gizli adres, emir ve borsa anahtarı yok).
 **Veri Bybit'ten gelir** (`src/data/bybit.js`; kullanıcı orada işlem yapıyor): sunucu servisi ve sunucudan açılan sayfa; coin adı ve fiyat Bybit ekranındaki gibi (1000PEPE), hisse / emtia sözleşmeleri dışarıda. GitHub Pages, bot ve ölçümler OKX'te kalır (`okx.js` `setKaynak`).
+**Arayüz:** `index.html` + `src/ui/sahne/` (telefon öncelikli: Kurulum, Takip, Tara, Diğer); eski ekran `klasik.html` (aynı yerel kayıtlar). Açılış listesi `GET api/kurulumlar` → `src/scan/setups.js` (bildirimle aynı kural; sunucu yoksa sayfa kendisi tarar). Stopu %5'ten uzak kurulum görünür ama takibe alınamaz (`engel`; plan sınırı `maxRiskPct`).
 `sunucu/servis.mjs` fiyatı WebSocket ile canlı dinler ve Web Push gönderir: (1) ★ takip listesi (botun `stepDoc` / `trackPlan` kuralı;
 kaydın eklendiği mumun kalanı `ilkMum` ile dakikalık veriden kurulur), (2) yeni Fib kesişimleri (`bot/fibalert.js` kuralı, ilk 50 coin, vars. 1H + 4H,
 15 dakikada bir tarama; fiyat bölgeye girince canlı). Saf mantık `sunucu/cekirdek.mjs`, bildirim şifrelemesi `sunucu/push.mjs`, sayfa tarafı
