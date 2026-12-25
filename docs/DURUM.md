@@ -540,3 +540,10 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - **Dolar riski** (`risk.js`, `boyut`): miktar aşağı yuvarlanır, Bybit adımı / en küçük emir / kademeye bölünme / komisyon uyarısı. Risk yalnız cihazda.
 - **Bugün** (`bugun.js`): takip olayları ve kapananların R'si; `GET api/kurulumlar` artık `bildirilen` (24 saat) döndürür.
 - Testler 706 (704 geçti, 2 todo).
+
+## 25.12.2026 (yerel oturum, gece) — Fi başkasıyla paylaşılabiliyor: kişiye özel adres
+- `phi kisi ekle|adres|yenile|kapat <ad>` (`sunucu/kisi.sh`): her kişiye ayrı gizli adres (`/k-…/`), ayrı servis (`fi@<ad>`), ayrı takip listesi, ayar ve
+  bildirim anahtarı. **Kod ortaktır** (`/opt/fi/depo`): sayfalar herkese aynı anda gelir, `phi guncelle` bütün servisleri yeniden başlatır.
+- `kisi.js` (her sayfanın ilk betiği): kişi adresinde yerel kayıtları ayrı adla tutar; iki adres aynı tarayıcıda açılırsa listeler karışmaz. Ana adres aynı.
+- Üyelik / Supabase bilinçli olarak yok; tanınmayan kişilere açılırsa yeniden düşünülür.
+- Testler 708 (706 geçti, 2 todo).

@@ -69,11 +69,14 @@ MemoryMax=800M
 [Install]
 WantedBy=multi-user.target
 SON
+# Başka kişiler için aynı servis, ayrı veri ve ayrı ayar (sunucu/kisi.sh)
+sed -e 's|^Description=.*|Description=Fi: %i icin ayri kopya (yalniz 127.0.0.1)|' -e "s|^EnvironmentFile=.*|EnvironmentFile=$A/kisi/%i.env|" -e 's|^StateDirectory=.*|StateDirectory=fi-kisi/%i|' /etc/systemd/system/fi.service > /etc/systemd/system/fi@.service
+install -d -m 700 "$A/kisi"; install -m 755 "$K/depo/sunucu/kisi.sh" /usr/local/bin/fi-kisi
 printf '%s\n' '[Unit]' 'Description=Fi: sayfalari tazele' 'Wants=network-online.target' 'After=network-online.target' '' '[Service]' 'Type=oneshot' 'ExecStart=/usr/local/bin/fi-cek' 'TimeoutStartSec=3min' > /etc/systemd/system/fi-cek.service
 printf '%s\n' '[Unit]' 'Description=Fi: sayfalari 5 dakikada bir tazele' '' '[Timer]' 'OnCalendar=*:2/5' 'AccuracySec=10s' '' '[Install]' 'WantedBy=timers.target' > /etc/systemd/system/fi-cek.timer
 cat > /usr/local/bin/phi <<SON
 #!/usr/bin/env bash
-# Fi kısa komutları: phi adres | durum | dene | gunluk [satır] | guncelle
+# Fi kısa komutları: phi adres | durum | dene | gunluk [satır] | guncelle | kisi
 set -euo pipefail
 . $A/ayar.env
 U=http://127.0.0.1:\$FI_PORT/api
@@ -82,8 +85,9 @@ case "\${1:-}" in
   durum)    echo "servis: \$(systemctl is-active fi), tazeleme: \$(systemctl show -P Result fi-cek)"; curl -fsS "\$U/durum"; echo ;;
   dene)     curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "\$U/dene"; echo ;;
   gunluk)   journalctl -u fi -u fi-cek --no-pager -n "\${2:-60}" ;;
-  guncelle) fi-cek && systemctl restart fi && echo "Güncellendi." ;;
-  *)        echo "Kullanım: phi adres | durum | dene | gunluk [satır] | guncelle"; exit 1 ;;
+  guncelle) fi-cek && install -m 755 $K/depo/sunucu/kisi.sh /usr/local/bin/fi-kisi && systemctl restart fi "fi@*" && echo "Güncellendi." ;;
+  kisi)     shift; exec fi-kisi "\$@" ;;
+  *)        echo "Kullanım: phi adres | durum | dene | gunluk [satır] | guncelle | kisi"; exit 1 ;;
 esac
 SON
 chmod 755 /usr/local/bin/phi; rm -f /usr/local/bin/fi   # "fi" kabukta ayrılmış sözcük
