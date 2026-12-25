@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798214525286,
+ "updatedAt": 1798215431100,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8777,10 +8777,10 @@
      "qty": 615.71,
      "price": 31.784,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798127716789,
+     "updatedAt": 1798214526625,
      "cancelAt": 1798214525286
     }
    },
@@ -8793,7 +8793,7 @@
     "qtyStep": "0.01",
     "minQty": 0.01
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 31.784,
@@ -8810,7 +8810,9 @@
    "riskTarget": 946.97,
    "leverage": 13,
    "lastAtCreate": 33.453,
-   "cancelWhy": "kâğıt expired"
+   "cancelWhy": "kâğıt expired",
+   "reason": "kâğıt expired",
+   "closedAt": 1798215431100
   },
   "ALGO|4H|long|29|1798132530984": {
    "id": "ALGO|4H|long|29|1798132530984",
@@ -12171,6 +12173,13 @@
    "price": 0.10627,
    "qty": 200894,
    "paper": "active"
+  },
+  {
+   "at": 1798215431100,
+   "id": "VVV|4H|long|26|1798127131998",
+   "symbol": "VVVUSDT",
+   "ev": "iptal",
+   "why": "kâğıt expired"
   }
  ],
  "lastError": null
