@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { createPublicKey, verify } from 'node:crypto';
 import { sifrele, vapidUret, vapidBaslik, abonelikTemizle, yolla } from '../sunucu/push.mjs';
-import { ayarTemizle, ilkMumGerek, belgeBirlestir, seviyeGecildi, takipAdimi, ozetle, fiyat } from '../sunucu/cekirdek.mjs';
+import { ayarTemizle, taranacaklar, ilkMumGerek, belgeBirlestir, seviyeGecildi, takipAdimi, ozetle, fiyat } from '../sunucu/cekirdek.mjs';
 
 const KEYS = { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' };
 
@@ -52,8 +52,17 @@ test('belge: bozuk kayıt elenir, silinen geri gelmez, meta taşınmaz', () => {
   const r = belgeBirlestir({ items: [kayit({ id: 'yeni' }), { id: 'x' }, kayit({ id: 'k', tf: '<b>' })], deleted: ['eski'], meta: { watchNotify: {} } }, { items: [kayit({ id: 'eski' })], deleted: [] });
   assert.deepEqual(r.items.map((x) => x.id), ['yeni']); assert.deepEqual(Object.keys(r), ['items', 'deleted']);
 });
+test('kendi coin listesi: hacim sırası dışında da taranır, ayar ekranı listeyi silmez', () => {
+  const a = ayarTemizle({ coinler: ['ATOM', 'ATOM', 'x"y', 5, 'BTC'] });
+  assert.deepEqual(a.coinler, ['ATOM', 'BTC']);
+  assert.deepEqual(ayarTemizle({ takip: false, tarama: true, tfs: ['1H'] }, a).coinler, ['ATOM', 'BTC']);
+  assert.deepEqual(ayarTemizle({ coinler: [] }, a).coinler, []);
+  const l = ['BTC', 'ETH', 'XRP', 'ATOM'].map((coin) => ({ coin }));
+  assert.deepEqual(taranacaklar(l, 2, [...a.coinler, 'YOK']).map((c) => c.coin), ['BTC', 'ETH', 'ATOM']);
+  assert.equal(taranacaklar(l, 2).length, 2);
+});
 test('ayar ve özet', () => {
-  assert.deepEqual(ayarTemizle({ tfs: ['4H', '1D'], takip: 'x' }), { takip: true, tarama: true, tfs: ['4H'] });
+  assert.deepEqual(ayarTemizle({ tfs: ['4H', '1D'], takip: 'x' }), { takip: true, tarama: true, tfs: ['4H'], coinler: [] });
   assert.deepEqual(ayarTemizle({ tfs: [] }).tfs, ['1H', '4H']);
   const a = (i) => ({ coin: `C${i}`, tf: '1H', stage: 'new', key: `k${i}`, price: 101, sig: { direction: 'long', entry: 100, stop: 95, target: 110 } });
   assert.equal(ozetle([1, 2, 3].map(a)).length, 3);

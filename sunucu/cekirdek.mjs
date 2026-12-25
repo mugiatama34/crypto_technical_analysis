@@ -4,11 +4,15 @@ import { mergeDocs } from '../src/sync/cloud.js';
 import { isOpen } from '../src/watch/watch.js?v=12';
 import { TIMEFRAMES } from '../src/data/okx.js';
 
-export const AYAR0 = Object.freeze({ takip: true, tarama: true, tfs: ['1H', '4H'] });
+export const AYAR0 = Object.freeze({ takip: true, tarama: true, tfs: ['1H', '4H'], coinler: [] });
+/** coinler: kişinin kendi listesi; hacim sırasına bakılmadan taranır (en çok 40). */
 export function ayarTemizle(v, eski = AYAR0) {
   const tfs = Array.isArray(v?.tfs) ? ['15m', '1H', '4H'].filter((t) => v.tfs.includes(t)) : eski.tfs;
-  return { takip: typeof v?.takip === 'boolean' ? v.takip : eski.takip, tarama: typeof v?.tarama === 'boolean' ? v.tarama : eski.tarama, tfs: tfs.length ? tfs : eski.tfs };
+  return { takip: typeof v?.takip === 'boolean' ? v.takip : eski.takip, tarama: typeof v?.tarama === 'boolean' ? v.tarama : eski.tarama, tfs: tfs.length ? tfs : eski.tfs,
+    coinler: Array.isArray(v?.coinler) ? [...new Set(v.coinler.filter((c) => typeof c === 'string' && /^[A-Z0-9]{1,20}$/.test(c)))].slice(0, 40) : eski.coinler || [] };
 }
+/** Taranacaklar: hacim sırasındaki ilk n + kişinin listesinden Bybit'te olanlar. */
+export const taranacaklar = (sirali, n, ek = []) => sirali.filter((c, i) => i < n || ek.includes(c.coin));
 
 const kayitGecerli = (w) => w && typeof w.id === 'string' && w.id.length < 200 && /^[A-Z0-9]{1,20}$/.test(w.coin || '') && w.instId === `${w.coin}-USDT-SWAP`
   && !!TIMEFRAMES[w.tf] && ['long', 'short'].includes(w.direction) && [w.entry, w.stop, w.tp1, w.sentAt].every(Number.isFinite);

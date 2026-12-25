@@ -547,3 +547,8 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - `kisi.js` (her sayfanın ilk betiği): kişi adresinde yerel kayıtları ayrı adla tutar; iki adres aynı tarayıcıda açılırsa listeler karışmaz. Ana adres aynı.
 - Üyelik / Supabase bilinçli olarak yok; tanınmayan kişilere açılırsa yeniden düşünülür.
 - Testler 708 (706 geçti, 2 todo).
+
+## 25.12.2026 (yerel oturum, gece 2) — Fi: kişinin kendi coin listesi de taranır
+- Sebep: ATOM 4H kesişimi kurala uyuyordu ama hacimde ilk 50'nin dışındaydı, hiç taranmadı. Artık ilk 50 + `ayar.coinler` (en çok 40, kişi başına).
+- `phi coinler [BTC ETH … | -]`: listeyi gösterir / değiştirir. Liste yalnız sunucuda durur, repoda değil. Kural ve bot değişmedi; yalnız kapsam.
+- Testler 709 (707 geçti, 2 todo).

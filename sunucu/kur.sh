@@ -76,7 +76,7 @@ printf '%s\n' '[Unit]' 'Description=Fi: sayfalari tazele' 'Wants=network-online.
 printf '%s\n' '[Unit]' 'Description=Fi: sayfalari 5 dakikada bir tazele' '' '[Timer]' 'OnCalendar=*:2/5' 'AccuracySec=10s' '' '[Install]' 'WantedBy=timers.target' > /etc/systemd/system/fi-cek.timer
 cat > /usr/local/bin/phi <<SON
 #!/usr/bin/env bash
-# Fi kısa komutları: phi adres | durum | dene | gunluk [satır] | guncelle | kisi
+# Fi kısa komutları: phi adres | durum | dene | gunluk [satır] | guncelle | kisi | coinler [BTC ETH … | -]
 set -euo pipefail
 . $A/ayar.env
 U=http://127.0.0.1:\$FI_PORT/api
@@ -86,8 +86,10 @@ case "\${1:-}" in
   dene)     curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "\$U/dene"; echo ;;
   gunluk)   journalctl -u fi -u fi-cek --no-pager -n "\${2:-60}" ;;
   guncelle) fi-cek && install -m 755 $K/depo/sunucu/kisi.sh /usr/local/bin/fi-kisi && systemctl restart fi "fi@*" && echo "Güncellendi." ;;
+  coinler)  shift   # hacim sırasına bakılmadan taranacak coinler; "-" listeyi boşaltır
+            if [ \$# -gt 0 ]; then L=""; [ "\$1" = - ] || L="\$(printf '"%s",' "\$@")"; curl -fsS -X POST -H 'Content-Type: application/json' -d "{\"coinler\":[\${L%,}]}" "\$U/ayar"; else curl -fsS "\$U/ayar"; fi; echo ;;
   kisi)     shift; exec fi-kisi "\$@" ;;
-  *)        echo "Kullanım: phi adres | durum | dene | gunluk [satır] | guncelle | kisi"; exit 1 ;;
+  *)        echo "Kullanım: phi adres | durum | dene | gunluk [satır] | guncelle | kisi | coinler"; exit 1 ;;
 esac
 SON
 chmod 755 /usr/local/bin/phi; rm -f /usr/local/bin/fi   # "fi" kabukta ayrılmış sözcük

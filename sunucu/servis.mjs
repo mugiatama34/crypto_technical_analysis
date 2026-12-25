@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
-import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler } from './cekirdek.mjs';
+import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler, taranacaklar } from './cekirdek.mjs';
 import { TIMEFRAMES } from '../src/data/okx.js';
 import { getCandles, getTopCoins, getSozlesmeler, sembolBul } from '../src/data/bybit.js';
 import { barsFor } from '../src/scan/scanner.js';
@@ -80,7 +80,7 @@ async function tara() {
   taramaSuruyor = true;
   const t0 = Date.now();
   try {
-    coinler = await getTopCoins(ILK);
+    coinler = taranacaklar(await getTopCoins(Infinity), ILK, ayar.coinler);
     const isler = coinler.flatMap((c) => ayar.tfs.map((tf) => [c, tf])), satirlar = [];
     let hata = 0;
     await Promise.all(Array.from({ length: 6 }, async () => { for (let j; (j = isler.shift());) { try { satirlar.push(await satir(...j)); } catch { hata++; } } }));
