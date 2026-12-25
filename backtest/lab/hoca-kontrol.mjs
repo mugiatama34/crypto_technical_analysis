@@ -33,6 +33,7 @@ export function seriKos(coin, tf, c, h1) {
     if (r.outcome === 'invalid') continue;
     dolu = s.i + (r.waitBars || 1) + (r.bars || 0);
     const t = { coin, tf, direction: p.direction, time: c[s.i].time, entry: p.entry, stop: p.stop, tp1: p.tp1, tp2: p.tp2, ...r };
+    if (FILLED.has(t.outcome)) t.pts = s.pts;
     if (FILLED.has(t.outcome)) t.tags = etiketle(c, s, s.i + (r.waitBars || 1));
     out.push(t);
   }

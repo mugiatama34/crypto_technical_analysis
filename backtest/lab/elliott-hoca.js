@@ -100,10 +100,10 @@ export function goldenSetups(c4, o = EH) {
   return out.sort((a, b) => a.i - b.i);
 }
 // pivotsAsOf ile aynı sonuç; yalnız son pivotlar gerektiği için ikili arama (36 aylık seride hız)
-function asOfTail(zz, candles, i) {
+export function asOfTail(zz, candles, i, son = 4) {
   const P = zz.pivots; let lo = 0, hi = P.length;
   while (lo < hi) { const m = (lo + hi) >> 1; if ((P[m].at ?? P[m].i) <= i) lo = m + 1; else hi = m; }
-  return pivotsAsOf({ pivots: P.slice(Math.max(0, lo - 4), lo) }, candles, i);
+  return pivotsAsOf({ pivots: P.slice(Math.max(0, lo - son), lo) }, candles, i);
 }
 
 /**
