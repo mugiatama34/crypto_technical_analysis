@@ -1,0 +1,87 @@
+// Fi sunucusu: Web Push şifreleme (RFC 8291 örneği), VAPID imzası, takip adımı ve seviye geçişi.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import { createPublicKey, verify } from 'node:crypto';
+import { sifrele, vapidUret, vapidBaslik, abonelikTemizle, yolla } from '../sunucu/push.mjs';
+import { ayarTemizle, ilkMumGerek, belgeBirlestir, seviyeGecildi, takipAdimi, ozetle, fiyat } from '../sunucu/cekirdek.mjs';
+
+const KEYS = { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' };
+
+test('push: RFC 8291 bölüm 5 örneği bayt bayt aynı', () => {
+  const c = sifrele('When I grow up, I want to be a watermelon', KEYS, { tuz: 'DGv6ra1nlYgDCS1FRnbzlw', ozel: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw' });
+  assert.equal(c.toString('base64url'), 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN');
+});
+test('push: VAPID imzası açık anahtarla doğrulanır, hedef yalnız kök adres', () => {
+  const v = vapidUret(), h = vapidBaslik('https://web.push.apple.com/abc', v, 'https://ornek.com', 1e12);
+  const [, t, k] = /^vapid t=(\S+), k=(\S+)$/.exec(h), [a, b, c] = t.split('.');
+  assert.equal(k, v.acik); assert.equal(Buffer.from(k, 'base64url').length, 65);
+  assert.deepEqual(JSON.parse(Buffer.from(b, 'base64url')), { aud: 'https://web.push.apple.com', exp: 1e9 + 43200, sub: 'https://ornek.com' });
+  const { d, ...acik } = v.ozel;
+  assert.ok(d && verify('sha256', Buffer.from(`${a}.${b}`), { key: createPublicKey({ key: acik, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(c, 'base64url')));
+});
+test('push: yalnız bilinen servis adresleri; 410 ölü sayılır', async () => {
+  assert.ok(abonelikTemizle({ endpoint: 'https://web.push.apple.com/x', keys: KEYS }));
+  for (const e of ['http://web.push.apple.com/x', 'https://push.apple.com.kotu.com/x', 'https://127.0.0.1/x', 'https://web.push.apple.com:8443/x']) assert.equal(abonelikTemizle({ endpoint: e, keys: KEYS }), null);
+  assert.equal(abonelikTemizle(null), null);
+  const r = await yolla({ endpoint: 'https://web.push.apple.com/x', keys: KEYS }, { baslik: 'a' }, { vapid: vapidUret(), iletisim: 'https://o.com', fetchImpl: async () => ({ ok: false, status: 410 }) });
+  assert.deepEqual(r, { ok: false, durum: 410, olu: true });
+});
+
+const H = 3600e3, T0 = 1_700_000_000_000 - (1_700_000_000_000 % H);
+const kayit = (x = {}) => ({ id: 'BTC|1H|1', coin: 'BTC', instId: 'BTC-USDT-SWAP', tf: '1H', direction: 'long', d: 1, status: 'waiting', entry: 100, stop: 95, tp1: 110, tp2: 120, sentAt: T0, addedAt: T0, updatedAt: T0, ...x });
+const mum = (i, o, h, l, c) => ({ time: T0 + i * H, open: o, high: h, low: l, close: c, volume: 1 });
+
+test('takip: giriş dolunca tek bildirim, ikinci adımda yineleme yok', () => {
+  const belge = { items: [kayit()], deleted: [] }, once = new Map([['BTC-USDT-SWAP|1H', [mum(1, 104, 105, 103, 104)]]]);
+  const a = takipAdimi(belge, {}, once, T0 + 1.5 * H);
+  assert.equal(a.notlar.length, 0);
+  const cs = new Map([['BTC-USDT-SWAP|1H', [mum(1, 104, 105, 103, 104), mum(2, 104, 104, 99, 101)]]]);
+  const b = takipAdimi(a.belge, a.defter, cs, T0 + 2.5 * H);
+  assert.equal(b.notlar.length, 1); assert.ok(b.notlar[0].keys.includes('active')); assert.ok(b.degisti);
+  assert.equal(takipAdimi(b.belge, b.defter, cs, T0 + 2.6 * H).notlar.length, 0);
+});
+test('takip: seviye geçişi iki yönde, kapalı kayıt ve başka coin sayılmaz', () => {
+  const l = [kayit()];
+  assert.ok(seviyeGecildi(l, 'BTC-USDT-SWAP', 101, 100)); assert.ok(seviyeGecildi(l, 'BTC-USDT-SWAP', 109, 111));
+  assert.ok(!seviyeGecildi(l, 'BTC-USDT-SWAP', 101, 102)); assert.ok(!seviyeGecildi(l, 'ETH-USDT-SWAP', 101, 99));
+  assert.ok(!seviyeGecildi(l, 'BTC-USDT-SWAP', undefined, 99)); assert.ok(!seviyeGecildi([kayit({ status: 'done' })], 'BTC-USDT-SWAP', 101, 99));
+});
+test('belge: bozuk kayıt elenir, silinen geri gelmez, meta taşınmaz', () => {
+  const r = belgeBirlestir({ items: [kayit({ id: 'yeni' }), { id: 'x' }, kayit({ id: 'k', tf: '<b>' })], deleted: ['eski'], meta: { watchNotify: {} } }, { items: [kayit({ id: 'eski' })], deleted: [] });
+  assert.deepEqual(r.items.map((x) => x.id), ['yeni']); assert.deepEqual(Object.keys(r), ['items', 'deleted']);
+});
+test('ayar ve özet', () => {
+  assert.deepEqual(ayarTemizle({ tfs: ['4H', '1D'], takip: 'x' }), { takip: true, tarama: true, tfs: ['4H'] });
+  assert.deepEqual(ayarTemizle({ tfs: [] }).tfs, ['1H', '4H']);
+  const a = (i) => ({ coin: `C${i}`, tf: '1H', stage: 'new', key: `k${i}`, price: 101, sig: { direction: 'long', entry: 100, stop: 95, target: 110 } });
+  assert.equal(ozetle([1, 2, 3].map(a)).length, 3);
+  const o = ozetle([1, 2, 3, 4, 5].map(a)); assert.equal(o.length, 3); assert.equal(o[2].baslik, '3 kurulum daha');
+  assert.equal(fiyat(46395.3), '46.395,3'); assert.equal(fiyat(0.0001234), '0,0001234');
+});
+
+test('takip: eklendiği mumun içinde dolan giriş hemen bildirilir, eklenmeden önceki dokunuş sayılmaz', () => {
+  const w = kayit({ tf: '4H', sentAt: T0 + 10 * 60e3 }), M = 60e3, now = T0 + 30 * M; // T0 4H sınırında olmasa da olur
+  const bas = Math.floor(w.sentAt / (4 * H)) * 4 * H, buyuk = [{ time: bas, open: 104, high: 105, low: 98, close: 104, volume: 1 }];
+  const alt = (...x) => new Map([[w.id, x.map(([dk, l]) => ({ time: T0 + dk * M, open: 104, high: 105, low: l, close: 104, volume: 1 }))]]);
+  const cs = new Map([['BTC-USDT-SWAP|4H', buyuk]]), belge = { items: [w], deleted: [] };
+  const a = takipAdimi(belge, { [w.id]: [] }, cs, now, alt([5, 98], [12, 103]));       // 98'e eklenmeden önce indi
+  assert.equal(a.notlar.length, 0); assert.equal(a.belge.items[0].status, 'waiting');
+  const b = takipAdimi(a.belge, a.defter, cs, now + 5 * M, alt([5, 98], [12, 103], [31, 99.5]));
+  assert.equal(b.notlar.length, 1); assert.equal(b.belge.items[0].status, 'active');
+  const c = takipAdimi(b.belge, b.defter, cs, now + 6 * M, alt([5, 98], [12, 103], [31, 99.5], [35, 103]));
+  assert.equal(c.notlar.length, 0); assert.equal(c.belge.items[0].status, 'active');
+  assert.equal(ilkMumGerek(w, bas + 9 * H), null); // eski kayıt: geriye dönük kurulmaz
+});
+test('sw.js: bildirim hep gösterilir, dokununca yalnız bilinen sayfa açılır', async () => {
+  const d = {}, gor = [], acilan = [];
+  const self = { addEventListener: (t, f) => { d[t] = f; }, skipWaiting() {}, clients: { claim() {}, matchAll: async () => [], openWindow: async (u) => acilan.push(u) }, registration: { scope: 'https://x.com/g/', showNotification: async (...a) => gor.push(a) } };
+  vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), { self, URL });
+  const cal = async (t, e) => { let p; d[t]({ ...e, waitUntil: (x) => { p = x; } }); await p; };
+  await cal('push', { data: { json: () => ({ baslik: 'BTC', govde: 'g', etiket: 'e', adres: 'coin.html#BTC' }) } });
+  await cal('push', { data: { json: () => { throw new Error('bozuk'); } } });
+  assert.equal(gor[0][0], 'BTC'); assert.equal(gor[0][1].data.adres, 'coin.html#BTC'); assert.equal(gor[1][0], 'Fi');
+  for (const adres of ['coin.html#BTC', 'https://kotu.com/', undefined]) await cal('notificationclick', { notification: { close() {}, data: { adres } } });
+  assert.deepEqual(acilan, ['https://x.com/g/coin.html#BTC', 'https://x.com/g/index.html', 'https://x.com/g/index.html']);
+});

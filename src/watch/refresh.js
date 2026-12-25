@@ -1,7 +1,7 @@
 // ★ Takip listesi yenileme mantığı (saf, DOM yok): hangi coin / TF için kaç mum gerekir ve gelen mumlarla kayıtların
 // güncellenmesi. Sayfa (src/ui/app.js refreshWatch) ve uygulama kapalıyken çalışan takip bildirimi (bot/watch/) AYNI işlevleri
 // kullanır ki ikisi ayrışmasın. watch.js sürümü (?v=) app.js'tekiyle aynı tutulmalı (tek modül örneği).
-import { updateWatch, isOpen, watchEventText } from './watch.js?v=11';
+import { updateWatch, isOpen, watchEventText } from './watch.js?v=12';
 import { barsFor } from '../scan/scanner.js';
 import { TIMEFRAMES } from '../data/okx.js';
 

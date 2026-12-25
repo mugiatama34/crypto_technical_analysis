@@ -9,6 +9,14 @@ tarayıcı veriyi doğrudan OKX public API'sinden çeker.
 
 > Yatırım tavsiyesi değildir. Otomatik yapı tespiti hatalı olabilir; grafiği kendin kontrol et.
 
+## Fi (telefon uygulaması ve anlık bildirim)
+Aynı sayfa kişisel sunucudan **Fi** adıyla ana ekran uygulaması olarak da açılır (`sunucu/kur.sh`; gizli adres, emir ve borsa anahtarı yok).
+`sunucu/servis.mjs` OKX fiyatını WebSocket ile canlı dinler ve Web Push gönderir: (1) ★ takip listesi (botun `stepDoc` / `trackPlan` kuralı;
+kaydın eklendiği mumun kalanı `ilkMum` ile dakikalık veriden kurulur), (2) yeni Fib kesişimleri (`bot/fibalert.js` kuralı, ilk 50 coin, vars. 1H + 4H,
+15 dakikada bir tarama; fiyat bölgeye girince canlı). Saf mantık `sunucu/cekirdek.mjs`, bildirim şifrelemesi `sunucu/push.mjs`, sayfa tarafı
+`src/ui/fi.js` + `src/sync/server.js` + `sw.js`; test `tests/sunucu.test.js`. GitHub Pages'te `api/` olmadığından bu bölüm görünmez.
+Sunucu komutları: `fi durum | dene | gunluk | guncelle | adres` (sayfalar 5 dakikada bir kendiliğinden tazelenir; servis kodu `fi guncelle` ile).
+
 ## Devam etmek için (yeni sohbet)
 Yeni bir Claude Code oturumunda "devam edelim" demek yeter: kökteki `CLAUDE.md` proje belleğidir (otomatik okunur) ve
 `docs/DURUM.md` tarihli durum günlüğüdür (bulgular, canlı ayarlar, açık işler, sıradaki adım). Oturum sonunda DURUM.md

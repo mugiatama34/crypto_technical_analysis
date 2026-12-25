@@ -7,7 +7,7 @@ import { runDetectors } from '../scan/registry.js';
 import { UP_TF } from '../scan/regime.js';
 import { buildPlan } from '../../bot/plan.js';
 import { scenarioSignal } from '../scan/scenario.js';
-import { makeWatch, makeManualWatch, WATCH_TAGS, updateWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText, watchEventText } from '../watch/watch.js?v=11'; // sürüm: yeni dışa aktarım eklenince artır (eski önbellekle sayfa açılmaz)
+import { makeWatch, makeManualWatch, WATCH_TAGS, updateWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText, watchEventText } from '../watch/watch.js?v=12'; // sürüm: yeni dışa aktarım eklenince artır (eski önbellekle sayfa açılmaz)
 import { watchGroups, applyWatchCandles, watchEventLine } from '../watch/refresh.js?v=1';
 import { mountCloudForm } from '../sync/cloud-ui.js';
 import { DETECTORS, GROUPS } from '../scan/registry.js';

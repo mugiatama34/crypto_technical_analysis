@@ -192,3 +192,14 @@ footer a { color: var(--ink-2); }
 .manual-grid label.wide { grid-column: 1 / -1; }
 .manual-grid input, .manual-grid select { width: 100%; min-width: 0; }
 .badge.tag { border-style: dashed; }
+
+/* ---------------- Fi: marka ve telefon bildirimi ---------------- */
+.marka { display: flex; align-items: center; gap: 9px; font-size: 22px; }
+.marka img { border-radius: 7px; }
+.fi-kutu { display: grid; gap: 8px; margin-top: 10px; padding: 12px 14px; background: #1a1233; border: 1px solid #3b2d6b; border-radius: var(--radius); }
+.fi-ust { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fi-ust p { margin: 0; font-size: 15px; font-weight: 600; }
+.fi-kutu .btn.ac { background: #a78bfa; border-color: #a78bfa; color: #1a1233; font-size: 14px; }
+.fi-ayar { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.fi-ayar label { display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); font-size: 14px; color: var(--ink-2); }
+.fi-ayar input { width: 20px; height: 20px; accent-color: #a78bfa; }

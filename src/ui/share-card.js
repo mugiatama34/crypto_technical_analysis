@@ -3,7 +3,7 @@
 // Üç katman: shareCardModel (saf, test edilir; DOM yok) → drawShareCard (canvas çizimi) → shareCard (paylaş / kopyala / indir).
 // Resimde kişisel veri yok: hesap, not, takip notu, etiket yazılmaz.
 import { fmtPrice } from './format.js';
-import { watchEarlyOf, watchEarlyR, watchThree } from '../watch/watch.js?v=11';
+import { watchEarlyOf, watchEarlyR, watchThree } from '../watch/watch.js?v=12';
 
 export const CARD_W = 1080;
 export const CARD_COLORS = Object.freeze({

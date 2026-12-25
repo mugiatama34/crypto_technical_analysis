@@ -513,3 +513,11 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Kural `src/ew/wave4.js`'e taşındı, ölçüm de oradan okuyor; yeniden koşulan ölçüm birebir aynı. Tarayıcıda TP1 = 3'ün ucu, TP2 = −0,236
   (ölçümde tek hedef −0,236 idi; notta yazıyor). 4H dışı zaman dilimi ölçülmedi (notta yazıyor).
 - Gerçek OKX verisiyle bakıldı (200 coin, 15m + 4H): 18 kurulum, konsol hatası yok. Testler 672 (670 geçti + 2 todo).
+
+## 25.12.2026 (yerel oturum) — Fi: sunucu uygulaması ve anlık bildirim (1. adım)
+- Kullanıcı kararı: tarayıcı kişisel sunucuya, ad **Fi**, simge φ (gece moru), bildirimler uygulama kapalıyken anlık. Yeni `sunucu/` (README "Fi").
+- GitHub Actions botu, Telegram ve Variables **değişmedi**; bot 2. adımda taşınacak (ikisi aynı anda sinyal göndermesin).
+- Bulgu: `trackPlan` kaydın eklendiği mumu atlıyor → 4H takip kaydı 4 saate kadar kördü (Telegram takibi dahil). Yalnız Fi sunucusu `ilkMum` alanıyla
+  kapatır; bulut kaydı üzerinden gelen `ilkMum`'u sayfa ve Telegram takibi de kullanır. `ilkMum` yoksa davranış eskisi gibi.
+- Bildirim sıklığı sayımı (son 5 gün, ilk 50 coin; yaklaşıyor + bölgede): 15m ≈ 30, 1H ≈ 8,6, 4H ≈ 1,2 / gün → varsayılan 1H + 4H. İzleme bildirimi, sinyal değil.
+- Testler 681 (679 geçti, 2 todo).

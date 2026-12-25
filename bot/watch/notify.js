@@ -7,7 +7,7 @@
 // Sıra: önce defter yazılır (sha kilidiyle), sonra gönderilir; gönderim kesin başarısızsa defter geri alınır.
 // Gizlilik: ana depo (ve Actions logu) herkese açık → log yalnız sayı ve hata sınıfı içerir; coin / seviye / not / depo adı yok.
 import { pull, push, validRepo } from '../../src/sync/cloud.js';
-import { CLOUD_PATH, WATCH_LABEL, watchEventText } from '../../src/watch/watch.js?v=11';
+import { CLOUD_PATH, WATCH_LABEL, watchEventText } from '../../src/watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles } from '../../src/watch/refresh.js?v=1';
 import { CLOSED } from '../plan.js';
 import { esc } from '../telegram.js';

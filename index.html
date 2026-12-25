@@ -5,22 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0d0d">
-<title>Kripto TA Tarayıcı</title>
+<title>Fi</title>
 <meta name="description" content="OKX USDT perp piyasalarını birden çok zaman diliminde tarar: ICT/SMC (BOS, CHoCH, FVG, order block, likidite), Elliott Wave, Fibonacci, harmonik, klasik formasyonlar, uyumsuzluk, Wyckoff ve indikatör sinyalleri; confluence puanı ile sıralar.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 24 L9 12 L13 18 L22 4 L30 14' fill='none' stroke='%233987e5' stroke-width='3' stroke-linejoin='round'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="fi/simge-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="fi/simge-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fi">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="fi/acilis-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="fi/acilis-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="fi/acilis-1206x2622.png">
 <!--
   Statik sayfa: framework yok, build adımı yok, CDN yok — GitHub Pages dosyaları olduğu gibi sunar.
   Veri: tarayıcı doğrudan OKX public API'sine gider (API anahtarı gerekmez). Motor: src/scan, src/detectors.
   Ekran görüntüsü yorumu: kullanıcının kendi Anthropic API anahtarı (yalnızca bu tarayıcının localStorage'ında).
   ?fixture=1 → OKX yerine sentetik veri (geliştirme/test).
 -->
-<link rel="stylesheet" href="src/ui/styles.css?v=5">
+<link rel="stylesheet" href="src/ui/styles.css?v=6">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Kripto TA Tarayıcı</h1>
+      <h1 class="marka"><img src="fi/simge-192.png" width="30" height="30" alt=""> Fi</h1>
       <p class="sub">ICT/SMC · Elliott Wave · Fibonacci · Harmonik · Formasyonlar · Uyumsuzluk · Wyckoff · İndikatörler — OKX USDT perp, çoklu zaman dilimi, confluence puanı</p>
     </div>
     <nav class="nav">
@@ -28,6 +36,8 @@
       <a href="https://github.com/mugiatama34/crypto_technical_analysis" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </header>
+
+  <div id="fiBildirim"></div>
 
   <section class="toolbar" aria-label="Tarama ayarları">
     <div class="field"><span>Zaman dilimleri</span><div class="chips" id="tfChips" role="group" aria-label="Zaman dilimleri"></div></div>
@@ -146,6 +156,7 @@
   </footer>
 </div>
 <script src="lib/lightweight-charts.standalone.production.js"></script>
-<script type="module" src="src/ui/app.js?v=15"></script>
+<script type="module" src="src/ui/app.js?v=16"></script>
+<script type="module" src="src/ui/fi.js?v=1"></script>
 </body>
 </html>

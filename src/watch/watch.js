@@ -5,6 +5,7 @@
 import { buildPlan, trackPlan, CLOSED, PLAN_DEFAULTS, earlyPriceOf, midOk } from '../../bot/plan.js';
 import { finalR, planOpenR, earlyR } from '../ui/signals-lib.js';
 import { loadCloud, syncDoc } from '../sync/cloud.js';
+import { sunucuVar, sunucuyaYaz } from '../sync/server.js';
 
 const KEY = 'cta-watch-v1', DEL_KEY = 'cta-watch-del-v1';
 /** Özel depodaki takip belgesi (sayfa eşitlemesi + takip bildirimi botu bot/watch/; yalnız Node tarafı içe aktarır). */
@@ -81,6 +82,9 @@ export function makeManualWatch(f, now = Date.now()) {
 /** Güncelle: candles (kapanmış + canlı) ile durum; değişen olaylar döner. Kapalı kayıtlar değişmez. */
 export function updateWatch(item, candles, now = Date.now()) {
   if (CLOSED.has(item.status) || !candles?.length) return { item, events: [] };
+  // trackPlan, kaydın eklendiği mumu atlar (öncesini de içerir). Fi sunucusu o mumun eklendikten SONRAKİ kalanını dakikalık
+  // mumlardan kurup kayda yazar (ilkMum); varsa atlanan mumun yerine geçer → 4H kayıtta ilk saatler kör kalmaz.
+  if (item.ilkMum?.time > item.sentAt) candles = [...candles.filter((c) => c.time <= item.sentAt), item.ilkMum, ...candles.filter((c) => c.time > item.ilkMum.time)];
   const r = trackPlan(item, candles, now, { expireHours: item.expireHours ?? PLAN_DEFAULTS.expireHours });
   const next = { ...item, ...r.patch, status: r.status, lastPrice: candles[candles.length - 1].close, updatedAt: now };
   for (const ev of r.events) {
@@ -168,15 +172,18 @@ export function saveWatch(list) {
     localStorage.setItem(KEY, JSON.stringify(out));
     if (removed.length) localStorage.setItem(DEL_KEY, JSON.stringify([...del].slice(-2000)));
   } catch { /* özel pencere vb. */ }
-  if (loadCloud()) { clearTimeout(pushTimer); pushTimer = setTimeout(() => syncWatchCloud().catch((e) => onCloud?.(`☁ eşitlenemedi: ${e.message}`)), 1500); }
+  if (loadCloud() || typeof document !== 'undefined') { clearTimeout(pushTimer); pushTimer = setTimeout(() => syncWatchCloud().catch((e) => onCloud?.(`☁ eşitlenemedi: ${e.message}`)), 1500); }
   return out;
 }
-/** Bulutla eşitle: yerel + bulut birleşir, ikisine de yazılır. Bulut kapalıysa null. → birleşik liste. */
+/** Bulutla ve (varsa) Fi sunucusuyla eşitle: listeler birleşir, hepsine yazılır. İkisi de yoksa null. → birleşik liste. */
 export async function syncWatchCloud() {
-  const cfg = loadCloud(); if (!cfg) return null;
-  const merged = await syncDoc(cfg, CLOUD_PATH, { items: loadWatch(), deleted: loadDeleted() });
+  const cfg = loadCloud(), fi = await sunucuVar(); if (!cfg && !fi) return null;
+  let merged = { items: loadWatch(), deleted: loadDeleted() }, cloudErr = null;
+  if (cfg) { try { merged = await syncDoc(cfg, CLOUD_PATH, merged); } catch (e) { if (!fi) throw e; cloudErr = e; } }
+  if (fi) merged = await sunucuyaYaz('takip', { items: merged.items, deleted: merged.deleted });
   try { localStorage.setItem(KEY, JSON.stringify(merged.items)); localStorage.setItem(DEL_KEY, JSON.stringify(merged.deleted)); } catch { /* */ }
-  onCloud?.(`☁ eşitlendi ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · ${merged.items.length} kayıt`);
+  if (cloudErr) onCloud?.(`☁ eşitlenemedi: ${cloudErr.message}`);
+  else onCloud?.(`${cfg ? '☁' : 'Fi sunucusuyla'} eşitlendi ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · ${merged.items.length} kayıt`);
   return merged.items;
 }
 

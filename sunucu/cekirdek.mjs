@@ -1,0 +1,79 @@
+// Fi sunucusunun saf mantığı (ağ yok): canlı fiyatın seviye geçişi, takip adımı, bildirim metinleri, ayar ve belge temizliği.
+import { stepDoc } from '../bot/watch/notify.js';
+import { mergeDocs } from '../src/sync/cloud.js';
+import { isOpen } from '../src/watch/watch.js?v=12';
+import { TIMEFRAMES } from '../src/data/okx.js';
+
+export const AYAR0 = Object.freeze({ takip: true, tarama: true, tfs: ['1H', '4H'] });
+export function ayarTemizle(v, eski = AYAR0) {
+  const tfs = Array.isArray(v?.tfs) ? ['15m', '1H', '4H'].filter((t) => v.tfs.includes(t)) : eski.tfs;
+  return { takip: typeof v?.takip === 'boolean' ? v.takip : eski.takip, tarama: typeof v?.tarama === 'boolean' ? v.tarama : eski.tarama, tfs: tfs.length ? tfs : eski.tfs };
+}
+
+const kayitGecerli = (w) => w && typeof w.id === 'string' && w.id.length < 200 && /^[A-Z0-9]{1,20}$/.test(w.coin || '') && w.instId === `${w.coin}-USDT-SWAP`
+  && !!TIMEFRAMES[w.tf] && ['long', 'short'].includes(w.direction) && [w.entry, w.stop, w.tp1, w.sentAt].every(Number.isFinite);
+/** Telefondan gelen takip belgesi sunucudakiyle birleşir (id başına yeni olan kazanır, silinen düşer). meta sunucuda ayrı tutulur. */
+export function belgeBirlestir(gelen, eldeki) {
+  const items = (Array.isArray(gelen?.items) ? gelen.items : []).filter(kayitGecerli);
+  const deleted = (Array.isArray(gelen?.deleted) ? gelen.deleted : []).filter((x) => typeof x === 'string');
+  const m = mergeDocs({ items, deleted }, { items: eldeki?.items || [], deleted: eldeki?.deleted || [] });
+  return { items: m.items.slice(0, 1000), deleted: m.deleted };
+}
+
+/** Son iki fiyat arasında kayıtlardan birinin seviyesine değildi mi? */
+export function seviyeGecildi(kayitlar, instId, once, simdi) {
+  if (!(once > 0) || !(simdi > 0) || once === simdi) return false;
+  const lo = Math.min(once, simdi), hi = Math.max(once, simdi);
+  return kayitlar.some((w) => w.instId === instId && isOpen(w) && [w.entry, w.stop, w.early, w.tp1, w.tp2].some((p) => Number.isFinite(p) && p >= lo && p <= hi));
+}
+
+/** Kaydın eklendiği mumun kalanı için gereken alt mumlar: { tf, bas, son } ya da null (gerekmiyor / tamamlandı / çok eski). */
+export function ilkMumGerek(w, now) {
+  const ms = TIMEFRAMES[w.tf]?.ms;
+  if (!ms || !isOpen(w) || w.ilkMum?.tam || w.sentAt > now) return null;
+  const son = Math.floor(w.sentAt / ms) * ms + ms;
+  return now > son + ms ? null : { tf: ms <= 4 * 3600e3 ? '1m' : '5m', bas: w.sentAt, son };
+}
+/** Alt mumlardan kalan mum: yalnız eklendikten sonra başlayanlar (en çok bir alt mum kör kalır). */
+export function ilkMumYap(w, alt, now) {
+  const g = ilkMumGerek(w, now), l = g ? alt.filter((c) => c.time > g.bas && c.time < g.son) : [];
+  if (!l.length) return null;
+  return { time: w.sentAt + 1, open: l[0].open, high: Math.max(...l.map((c) => c.high)), low: Math.min(...l.map((c) => c.low)), close: l.at(-1).close, volume: 0, ...(now > g.son + 5000 ? { tam: true } : {}) };
+}
+
+/** Botun takip adımı (bot/watch/notify.js) + sunucunun ayrı defteri → { belge, defter, notlar, degisti }. */
+export function takipAdimi(belge, defter, mumlar, now, altMumlar = new Map()) {
+  let ek = false;
+  belge = { ...belge, items: belge.items.map((w) => {
+    const m = altMumlar.has(w.id) && ilkMumYap(w, altMumlar.get(w.id), now);
+    if (!m || JSON.stringify(m) === JSON.stringify(w.ilkMum)) return w;
+    ek = true; return { ...w, ilkMum: m, updatedAt: (w.updatedAt || 0) + 1 };
+  }) };
+  const r = stepDoc({ ...belge, meta: { watchNotify: { sent: defter } } }, mumlar, now);
+  const ayni = JSON.stringify(r.doc.meta.watchNotify.sent) === JSON.stringify(defter);
+  return { belge: { items: r.doc.items, deleted: r.doc.deleted }, defter: r.doc.meta.watchNotify.sent, notlar: r.notes, degisti: r.changed || !ayni || ek };
+}
+
+export const fiyat = (p) => {
+  if (!Number.isFinite(p)) return '–';
+  const d = p >= 1000 ? 1 : p >= 100 ? 2 : p >= 1 ? 4 : Math.min(8, Math.ceil(-Math.log10(p)) + 3);
+  return p.toLocaleString('tr-TR', { maximumFractionDigits: d });
+};
+const yon = (d) => (d === 'long' ? 'Long' : 'Short');
+export function takipBildirimi(n, w) {
+  return { baslik: `${n.coin} ${n.tf} ${yon(n.direction)}`, govde: `${n.texts.join(' · ')}${w ? `\nGiriş ${fiyat(w.entry)} · Stop ${fiyat(w.stop)} · TP1 ${fiyat(w.tp1)}` : ''}`, etiket: `takip-${n.id}-${n.keys.join('-')}`, adres: 'index.html' };
+}
+export function kurulumBildirimi(a) {
+  const s = a.sig, uzak = (Math.abs(a.price - s.entry) / a.price) * 100;
+  return {
+    baslik: `${a.coin} ${a.tf} ${yon(s.direction)}: ${a.stage === 'zone' ? 'fiyat bölgede' : 'bölgeye yaklaşıyor'}`,
+    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}\nFib kesişimi, bakılacak yer; sinyal değil.`,
+    etiket: `kurulum-${a.key}`, adres: `coin.html#${a.coin}`,
+  };
+}
+/** Bir turda en çok `n` ayrı bildirim; fazlası tek özet. */
+export function ozetle(alarmlar, n = 3) {
+  if (alarmlar.length <= n) return alarmlar.map(kurulumBildirimi);
+  const kalan = alarmlar.slice(n - 1);
+  return [...alarmlar.slice(0, n - 1).map(kurulumBildirimi), { baslik: `${kalan.length} kurulum daha`, govde: kalan.map((a) => `${a.coin} ${a.tf} ${yon(a.sig.direction)}`).join(', '), etiket: `kurulum-ozet-${kalan[0].key}`, adres: 'index.html' }];
+}
