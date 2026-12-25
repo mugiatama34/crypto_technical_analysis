@@ -43,7 +43,8 @@ export function fibSignalOf(best, direction) {
   const sigs = best?.signals || [];
   if (sigs.length !== 1) return null;
   const s = sigs[0];
-  return /^fib\|(cluster|wave4)/.test(String(s.id || '')) && s.direction === direction && Number.isFinite(s.entry) && Number.isFinite(s.stop) && s.zone ? s : null;
+  // meta.hocaPlan: yalnız tarayıcı arayüzünün ABC seviyeleri (hocaSeviye); bot sinyallerinde bulunmaz
+  return (/^fib\|(cluster|wave4)/.test(String(s.id || '')) || s.meta?.hocaPlan) && s.direction === direction && Number.isFinite(s.entry) && Number.isFinite(s.stop) && s.zone ? s : null;
 }
 
 /** Satırdan plan; uygun değilse { ok:false, reason }. opts.fibPlan: tek fib kesişimi kümesinde detektörün planı. */

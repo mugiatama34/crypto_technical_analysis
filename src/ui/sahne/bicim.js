@@ -45,7 +45,9 @@ const YAKIN = 5;                                                     // girişe 
  */
 export function grupla(l, oncekiYakin = new Set()) {
   const s = [...l].sort((a, b) => uzaklik(a) - uzaklik(b)), y = (k) => !k.engel && !['stop', 'hedef'].includes(yer(k)) && uzaklik(k) <= YAKIN + (oncekiYakin.has(k.id) ? 0.5 : 0);
-  return { yakin: s.filter(y), uzak: s.filter((k) => !y(k)) };
+  // Hocanın "hızlı geldi, alma" dediği kartlar yakınların sonuna iner; kart gizlenmez.
+  const hizli = (k) => +(k.hoca?.hal === 'hizli');
+  return { yakin: s.filter(y).sort((a, b) => hizli(a) - hizli(b)), uzak: s.filter((k) => !y(k)) };
 }
 /** Geri dönünce hangi kart: aynı kimlik; listeden düştüyse en yakın sıra. */
 export const donusSirasi = (kimlikler, id, sira) => { const i = kimlikler.indexOf(id); return i >= 0 ? i : Math.max(0, Math.min(sira || 0, kimlikler.length - 1)); };

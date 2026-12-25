@@ -2,6 +2,7 @@
 import { stepDoc } from '../bot/watch/notify.js';
 import { mergeDocs } from '../src/sync/cloud.js';
 import { isOpen } from '../src/watch/watch.js?v=12';
+import { hocaSay } from '../src/scan/hoca.js';
 import { TIMEFRAMES } from '../src/data/okx.js';
 
 export const AYAR0 = Object.freeze({ takip: true, tarama: true, tfs: ['1H', '4H'], coinler: [] });
@@ -67,21 +68,30 @@ const yon = (d) => (d === 'long' ? 'Long' : 'Short');
 export function takipBildirimi(n, w) {
   return { baslik: `${n.coin} ${n.tf} ${yon(n.direction)}`, govde: `${n.texts.join(' · ').replace(/\bTP(?=[12]\b)/g, 'Hedef ')}${w ? `\nGiriş ${fiyat(w.entry)} · Stop ${fiyat(w.stop)} · Hedef 1 ${fiyat(w.tp1)}` : ''}`, etiket: `takip-${n.id}-${n.keys.join('-')}`, adres: 'index.html#takip' };
 }
-export function kurulumBildirimi(a) {
+const GELIS = { yavas: 'yavaş geliş', hizli: 'hızlı geliş', bekle: 'henüz erken' };
+export function kurulumBildirimi(a, hoca = null) {
   const s = a.sig, uzak = (Math.abs(a.price - s.entry) / s.entry) * 100;
   return {
     baslik: `${a.coin} ${a.tf} ${yon(s.direction)}: ${a.stage === 'zone' ? 'fiyat bölgede' : 'bölgeye yaklaşıyor'}`,
-    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}\nFib kesişimi, bakılacak yer; sinyal değil.`,
+    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}${hoca ? `\nHoca: ${hocaSay(hoca).map((n, i) => n && `${n} ${['uyuyor', 'uymuyor', 'belli değil'][i]}`).filter(Boolean).join(', ')}; ${GELIS[hoca.hal]}` : ''}\nFib kesişimi, bakılacak yer; sinyal değil.`,
     etiket: `kurulum-${a.key}`, adres: `index.html#ayrinti/k/${encodeURIComponent(a.key)}`,
   };
 }
 /** Son 24 saatte bildirilen kurulumlar (uygulamadaki "Bugün" listesi): [{ key, at, bolge }]. İlk turda sessizce işaretlenenler girmez. */
 export function bildirilenler(tarama, now, saat = 24) {
-  return Object.entries(tarama?.fibAlerts || {}).filter(([, v]) => v?.at > (tarama.baslangic || 0) && now - v.at <= saat * 3600e3).map(([key, v]) => ({ key, at: v.at, bolge: !!v.stages?.includes('zone') }));
+  return Object.entries(tarama?.fibAlerts || {}).filter(([, v]) => v?.at > (tarama.baslangic || 0) && !v.sessiz && now - v.at <= saat * 3600e3).map(([key, v]) => ({ key, at: v.at, bolge: !!v.stages?.includes('zone') }));
+}
+/** Hoca kontrolü kaydının bir satırı. */
+export const hocaSatiri = (k, at) => ({ key: k.key, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.n, yapi: k.hoca.yapi, madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, m.ok])) });
+/** Listede kartı olmayan (takibe alınamayan) kurulum bildirilmez ve "Bugün"de sayılmaz; sonradan alınabilir olursa sonraki aşamada bildirilir. */
+export function bildirilecekler(alarmlar, kurulumlar, tarama) {
+  const var_ = new Set(kurulumlar.map((k) => k.key));
+  return alarmlar.filter((a) => { const v = tarama?.fibAlerts?.[a.key], y = var_.has(a.key); if (v) { if (y) delete v.sessiz; else v.sessiz = true; } return y; });
 }
 /** Bir turda en çok `n` ayrı bildirim; fazlası tek özet. */
-export function ozetle(alarmlar, n = 3) {
-  if (alarmlar.length <= n) return alarmlar.map(kurulumBildirimi);
+export function ozetle(alarmlar, n = 3, kurulumlar = []) {
+  const B = (a) => kurulumBildirimi(a, kurulumlar.find((k) => k.key === a.key)?.hoca);
+  if (alarmlar.length <= n) return alarmlar.map(B);
   const kalan = alarmlar.slice(n - 1);
-  return [...alarmlar.slice(0, n - 1).map(kurulumBildirimi), { baslik: `${kalan.length} kurulum daha`, govde: kalan.map((a) => `${a.coin} ${a.tf} ${yon(a.sig.direction)}`).join(', '), etiket: `kurulum-ozet-${kalan[0].key}`, adres: 'index.html' }];
+  return [...alarmlar.slice(0, n - 1).map(B), { baslik: `${kalan.length} kurulum daha`, govde: kalan.map((a) => `${a.coin} ${a.tf} ${yon(a.sig.direction)}`).join(', '), etiket: `kurulum-ozet-${kalan[0].key}`, adres: 'index.html' }];
 }

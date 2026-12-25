@@ -10,7 +10,8 @@ import { UP_TF } from '../../scan/regime.js';
 import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
-import { satirOf, kurulumlarOf, kurulumSirala } from '../../scan/setups.js';
+import { satirOf, kurulumlarOf, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
+import { hocaCanli } from '../../scan/hoca.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
 import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
@@ -131,13 +132,14 @@ async function istemciTara() {
 // ------------------------------------------------------------------ görünümler (ekranın kullandığı ortak biçim)
 const erkenOf = (p) => { const e = p.early != null ? p : watchEarlyOf(p); if (e.early == null) return {}; const x = { ...p, ...e }; return { erken: e.early, erkenR: watchEarlyR(x), pay: e.earlyPortion, uc: watchThree(x) ? e.midPortion : null }; };
 export function gorunumK(k) {
-  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, ham: k };
+  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, ham: k };
   if (!k.engel) Object.assign(v, erkenOf({ d: k.yon === 'long' ? 1 : -1, tf: k.tf, entry: k.giris, stop: k.stop, tp1: k.h1, tp2: k.h2 }));
   // Son mum hâlâ açıksa fiyatla birlikte yürür
   const s = v.mum?.at(-1), ms = TIMEFRAMES[k.tf]?.ms;
   if (s && v.fiyatAt > (D.kur.bitti || 0) && v.fiyatAt < s[0] + ms) v.mum = [...v.mum.slice(0, -1), [s[0], s[1], Math.max(s[2], v.fiyat), Math.min(s[3], v.fiyat), v.fiyat]];
-  v.fib = k.sig;
-  return bitir(v);
+  v.fib = k.sig; bitir(v);
+  if (v.yer === 'bolgede') v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
+  return v;
 }
 /** R'ler yuvarlanmamış seviyelerden; fiyatın yeri tek işlevden. */
 const bitir = (v) => { if (v.giris != null) { v.rr1 = rKat(v, v.h1); v.rr2 = rKat(v, v.h2); } v.yer = yer(v); return v; };
@@ -162,7 +164,7 @@ export { isOpen };
 /** Kurulumun mumlu satırı (gelişmiş grafik, check list, paylaşım): çizimli sinyal aynı mumlardan yeniden kurulur. */
 export async function kurulumSatiri(k) {
   const v = await mumlar(k.instId, k.tf), r = { ...satirOf(k), candles: v.candles, live: v.live };
-  let s = null; try { s = clustersOf({ coin: k.coin, tf: k.tf, candles: v.candles, live: v.live }).find((c) => c.key === k.key)?.sig; } catch { /* çizimsiz kalır */ }
+  let s = null; try { s = clustersOf({ coin: k.coin, tf: k.tf, candles: v.candles, live: v.live }, FI_KURAL).find((c) => c.key === k.key)?.sig; } catch { /* çizimsiz kalır */ }
   if (s) r.best = { ...r.best, signals: [{ ...s, ...k.sig, meta: s.meta, draw: s.draw }] };
   return r;
 }
@@ -258,9 +260,10 @@ function seviyeGecildi() {
   if (gecti) { sonGecis = Date.now(); takipYenile(true); }
 }
 /** Kurulum ya da tarama satırı → takip kaydı (app.js addWatch ile aynı alanlar). → { w } | { var } | { error } */
-export async function takibeAl(satir, cizim = []) {
+export async function takibeAl(satir, cizim = [], hoca = null) {
   const var_ = takipte(satir); if (var_) return { var: var_ };
   const w = makeWatch(satir); if (w.error) return { error: neden(w.error) };
+  if (hoca) w.hoca = hoca;                                          // eklendiği andaki hoca kontrolü
   if (cizim.length) w.cizim = cizim;                                // kaydın ayrıntısında çizimler kalsın
   takipDegistir((l) => [w, ...l]);
   kontrolListesi(satir).then((c) => { if (!c.error) takipDegistir((l) => l.map((x) => (x.id === w.id ? { ...x, checklist: { n: c.n, of: c.of, items: c.items.map((y) => ({ id: y.id, ok: y.ok })) } } : x))); }).catch(() => {});
@@ -270,7 +273,7 @@ export const kurulumuTakibeAl = async (id) => {
   const k = D.kur.liste.find((x) => x.key === id); if (!k) return { error: 'kurulum artık listede yok' };
   if (Date.now() - (D.fiyat.get(k.instId)?.at || 0) > 30e3) await Promise.race([fiyatTazele([k.instId]), new Promise((r) => setTimeout(r, 2500))]);
   const mum = k.mum.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
-  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }), k.pts?.length === 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : []);
+  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }), k.pts?.length === 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : [], gorunumK(k).hoca);
 };
 export const takiptenCikar = (id) => takipDegistir((l) => l.filter((w) => w.id !== id));
 export const kapananlariSil = () => takipDegistir((l) => l.filter(isOpen));

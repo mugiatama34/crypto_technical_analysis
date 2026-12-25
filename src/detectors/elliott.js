@@ -14,6 +14,7 @@ export const EW_DEFAULTS = {
   patterns: null, // ör. ['diagonal'] | ['zigzag', 'flat']: yalnız bu kalıpların sayımları (null = hepsi)
   wave3: true, // dalga-3 giriş setup'ları (preset'e özgü taramada kapatılabilir)
   maxCounts: 3, // en fazla bu kadar sayım sinyali
+  hocaSeviye: false, // true → biten ABC'nin seviyeleri hocanın ölçüsüyle (yalnız tarayıcı arayüzü açar)
   dropBroken: false, // true → kendi geçersizlik seviyesi aşılmış sayımlar üretilmez (yalnız tarayıcı arayüzü açar; bot ve ölçümler değişmez)
 };
 
@@ -56,6 +57,27 @@ export function correctionLevels(pattern, label, [P0, A, B, C], prev, atr) {
       note: `Ders 2: genişleyen flat. B önceki ucu geçti, C A ucunu (${A.price.toPrecision(6)}) süpürdü; fiyat A ucunun ${d === 1 ? 'üstüne' : 'altına'} geri kapanınca ${d === 1 ? 'alış' : 'satış'}; stop C ucu ötesi; TP1 B ucu ${B.price.toPrecision(6)}.` };
   }
   return null;
+}
+
+/**
+ * Hocanın ABC seviyeleri (ders 1, 2, 4; log ölçek): giriş A'nın B'den 1,272 uzantısı, stop itkinin 0,886'sı ve C ucunun ötesi, hedef itki ucu,
+ * sonra −0,236. C 1,618'i geçtiyse orası C değildir → null. Zigzag ve flat aynı ölçü; genişleyen flat correctionLevels'ta kalır.
+ */
+export function hocaSeviyeleri([P0, A, B, C], prev, atr) {
+  const d = Math.sign(P0.price - A.price) || 1, uz = (e) => B.price * (A.price / P0.price) ** e, buf = 0.2 * atr;
+  if (!prev || d * (P0.price - prev.price) <= 0 || d * (C.price - uz(1.618)) < 0) return null;
+  const gc = (r) => P0.price * (prev.price / P0.price) ** r, entry = uz(1.272), uc = d === 1 ? Math.min(gc(0.886), C.price) : Math.max(gc(0.886), C.price), stop = uc - d * buf;
+  if (d * (entry - stop) <= 0 || d * (P0.price - entry) <= 0) return null;
+  const ayni = Math.abs(entry - gc(0.618)) <= 0.5 * atr, y = (x) => x.toPrecision(6);
+  return { hoca: true, entry, stop, tp1: P0.price, tp2: gc(-0.236), invalid: prev.price,
+    note: `Hocanın ölçüsü (log): A'nın B'den 1,272 uzantısı ${y(entry)}, itkinin 0,618'i ${y(gc(0.618))}: ${ayni ? 'aynı yerdeler' : 'aynı yere düşmüyor, hocaya göre zayıf bölge'}. Stop 0,886 ve C ucunun ötesi; hedef itki ucu ${y(P0.price)}, sonra −0,236 ${y(gc(-0.236))}. C 1,618'i geçerse bu sayım biter.` };
+}
+
+/** Hocaya göre biten ABC sayımı: C (ya da sonraki fiyat) önceki itkinin başını kırdı ya da C, A'nın 1,618 uzantısını geçti. */
+export function abcBozuldu([P0, A, B, C], prev, after = []) {
+  const d = Math.sign(P0.price - A.price) || 1;
+  if (!prev || d * (P0.price - prev.price) <= 0) return false;
+  return d * (C.price - B.price * (A.price / P0.price) ** 1.618) < 0 || brokenAt([P0, A, B, C], prev.price, after, true) != null;
 }
 
 /**
@@ -162,7 +184,8 @@ export function detect(ctx) {
     const lbl = labelsOf(cand.pattern);
     const lastP = points[points.length - 1];
     const complete = cand.complete;
-    const lv = n === 4 && (cand.pattern === 'zigzag' || cand.pattern === 'flat') ? correctionLevels(cand.pattern, cand.label, points, c.prev, ctx.atrNow) : null;
+    if (o.hocaSeviye && o.dropBroken && n === 4 && ['zigzag', 'flat'].includes(cand.pattern) && abcBozuldu(points, c.prev, ctx.all.slice(lastP.i + 1))) continue;
+    const lv = n === 4 && (cand.pattern === 'zigzag' || cand.pattern === 'flat') ? (o.hocaSeviye && !/expanded\)/.test(cand.label) ? hocaSeviyeleri(points, c.prev, ctx.atrNow) : correctionLevels(cand.pattern, cand.label, points, c.prev, ctx.atrNow)) : null;
     const broken = brokenAt(points, lv?.invalid ?? inv, ctx.all.slice(lastP.i + 1), !!lv);
     if (broken != null && o.dropBroken) continue;
     out.push(signal({
@@ -171,9 +194,9 @@ export function detect(ctx) {
       name: `EW ${cand.label}${complete ? ' tamam' : ` ${lbl[n - 1]}'de`}`,
       direction: nd === 1 ? 'long' : nd === -1 ? 'short' : 'neutral',
       strength: Math.min(1, (cand.score / 100) * (complete ? 0.9 : 0.75)),
-      zone: [Math.min(lastP.price, ctx.price) - 0.2 * ctx.atrNow, Math.max(lastP.price, ctx.price) + 0.2 * ctx.atrNow],
+      zone: lv?.hoca ? [lv.entry - 0.25 * ctx.atrNow, lv.entry + 0.25 * ctx.atrNow] : [Math.min(lastP.price, ctx.price) - 0.2 * ctx.atrNow, Math.max(lastP.price, ctx.price) + 0.2 * ctx.atrNow],
       index: lastP.i,
-      status: c.tentative ? 'forming' : 'active',
+      status: c.tentative || (lv?.hoca && Math.abs(ctx.price - lv.entry) > 0.35 * ctx.atrNow) ? 'forming' : 'active',
       invalidation: lv?.invalid ?? inv, target: lv ? lv.tp1 : target,
       ...(lv ? { entry: lv.entry, stop: lv.stop } : {}),
       note: `${cand.label}, ${n} nokta, kural skoru ${cand.score}/100${cand.warns ? ` (${cand.warns} uyarı)` : ''}. ${lv ? lv.note : `${cand.targets?.title || ''}${target ? `: ilk hedef ${target.toPrecision(6)}` : ''}.`}`,
@@ -190,7 +213,7 @@ export function detect(ctx) {
         ]),
         ...((lv?.invalid ?? inv) ? [{ kind: 'hline', price: lv?.invalid ?? inv, color: '#b06cf0', label: 'EW geçersiz', style: 'dotted' }] : []),
       ],
-      meta: { pattern: cand.pattern, score: cand.score, n, complete, broken, sensitivity: c.k, ratios: cand.ratios },
+      meta: { pattern: cand.pattern, score: cand.score, n, complete, broken, sensitivity: c.k, ratios: cand.ratios, ...(lv?.hoca ? { hocaPlan: true, target2: lv.tp2 } : {}) },
     }));
   }
   return out;

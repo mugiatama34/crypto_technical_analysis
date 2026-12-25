@@ -30,3 +30,24 @@ Diğer dört madde (itki 5 parça, düzeltmenin yapısı, son bacak, üçüncü 
 
 ## Bilinen sınırlar
 Aynı 36 ay akraba soruları gördü; evren bugünün coinleri. Hocanın göz kararı (senaryo, RSI çizgisi, kanal okuması) kodlanmadı. Coinler birlikte oynar.
+
+## Sonuç (25.12.2026; `docs/backtest/hoca-kontrol.json`, 49 coin, 1504 dolan işlem)
+**Sıra hatası:** ölçüm, ön kayıt commit'inden 22 saniye ÖNCE bitti (19:47:17 / 19:47:39; commit çağrısı geri çevrildi, aynı anda verilen koşu çalıştı). Yukarıdaki metin ve kod koşudan
+önce yazılmıştı ve sonuçtan sonra değişmedi, ama git geçmişi bunu kanıtlamaz; commit başlığındaki "koşudan önce" yanlıştır.
+
+| Satır | Eğitim ort. R / PF (n) | Doğrulama ort. R / PF (n) | Hedge'li eğ / doğr |
+|---|---|---|---|
+| **Yavaş geliş** | +0,030 / 1,04 (592) | +0,003 / 1,00 (468) | −0,024 / −0,052 |
+| **Hızlı geliş** | −0,184 / 0,77 (254) | −0,029 / 0,96 (190) | −0,201 / −0,060 |
+
+- Fark +0,136R, %95 aralık −0,070 … +0,339 (hedge'li +0,105, −0,055 … +0,268) → **geçmedi**. İki dilimde de yavaş taraf iyi ama rastlantıdan ayırt edilemiyor.
+- "Yavaş" tek başına da kural değil (≈ 0R). Diğer maddeler dilimler arasında işaret değiştiriyor ya da çok seyrek; "üçüncü ölçü" ✓ olanlar iki dilimde de ✗'ten kötü.
+- Kullanım: Fi kartında yalnız okuma yardımı; bota, bildirime ve filtreye girmez. İleriye dönük kayıt sunucuda (`hoca-kayit.jsonl`). Başka eşik denenmez.
+
+### Bağımsız inceleme notları (25.12.2026)
+- Birincil dört hücre ayrı kodla yeniden hesaplandı, aynı çıktı. Bot kuralı 2.725 pencerede değişmedi.
+- Bekleyen emir de yeni sinyali engelliyor (metin yalnız "açık işlem" diyordu); yalnız açık işlem engelleyince tablo ve karar aynı.
+- 1504 dolumun 523'ünde fiyat dolumdan önce sinyal anındaki B'yi aşmıştı: "yapı", "son bacak", "üçüncü ölçü" bilgi satırları bu işlemlerde eski B ile. Birincil etiket etkilenmez.
+- "İç −0,236" bağımsız ölçü değil: B, A'nın tamamına yakınını geri alınca 1,272 ile kendiliğinden çakışır. Ders öyle saydığı için maddede kalır.
+- Fi, bölgeye 0,35 ATR yaklaşmayı "geldi" sayar; ölçüm tam değmeyi.
+- **Ekran tanımı değişti (sonuçtan sonra, iki incelemenin ortak bulgusu):** yalnız "iç −0,236" tutuyorsa üçüncü ölçü artık ✓ sayılmaz. Yukarıdaki "üçüncü ölçü" ve ✓ sayısı satırları eski tanımladır; birincil test etkilenmez.

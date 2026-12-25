@@ -4,17 +4,17 @@
 // Ortam: FI_DEPO (durum klasörü), FI_PORT, FI_ILETISIM (VAPID iletişim adresi), FI_ILK (taranan coin sayısı, vars. 50).
 //   GET  api/durum · api/acik-anahtar · api/ayar · api/kurulumlar     POST api/abone · api/abone-sil · api/ayar · api/takip · api/dene
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
-import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler, taranacaklar } from './cekirdek.mjs';
+import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler, taranacaklar, hocaSatiri, bildirilecekler } from './cekirdek.mjs';
 import { TIMEFRAMES } from '../src/data/okx.js';
 import { getCandles, getTopCoins, getSozlesmeler, sembolBul } from '../src/data/bybit.js';
 import { barsFor } from '../src/scan/scanner.js';
 import { watchGroups } from '../src/watch/refresh.js?v=1';
 import { isOpen } from '../src/watch/watch.js?v=12';
 import { fibAlerts, clustersOf, FIB_ALERT_DEFAULTS } from '../bot/fibalert.js';
-import { kurulumlarOf, kurulumSirala } from '../src/scan/setups.js';
+import { kurulumlarOf, kurulumSirala, FI_KURAL } from '../src/scan/setups.js';
 
 const env = process.env, DEPO = env.FI_DEPO || '/var/lib/fi', ILK = +(env.FI_ILK || 50), ILETISIM = env.FI_ILETISIM || 'https://example.com';
 mkdirSync(DEPO, { recursive: true });
@@ -75,6 +75,16 @@ async function gecis() {
 // ---------- yeni kurulumlar (Fib kesişimi 0,618×1,272; bot/fibalert.js ile aynı kural) ----------
 let bolgeler = [], kurulumlar = [], coinler = [], taramaSuruyor = false;
 const satir = async (c, tf) => { const r = await getCandles(c.instId, TIMEFRAMES[tf], barsFor(tf)); return { coin: c.coin, instId: c.instId, tf, candles: r.candles, live: r.live }; };
+// Hoca kontrolünün ileriye dönük kaydı: kurulum bölgede ilk görüldüğünde işaretleri saklanır. Yalnız ölçüm için; bildirimi ve listeyi etkilemez.
+let kayitli = null;
+function hocaKaydet(l, now) {
+  try {
+    if (!kayitli) { let m = ''; try { m = readFileSync(join(DEPO, 'hoca-kayit.jsonl'), 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; } kayitli = new Set(m.split('\n').flatMap((x) => { try { return [JSON.parse(x).key]; } catch { return []; } })); }
+    const y = l.filter((k) => k.bolgede && !kayitli.has(k.key)).map((k) => hocaSatiri(k, now));
+    if (y.length) appendFileSync(join(DEPO, 'hoca-kayit.jsonl'), y.map((x) => `${JSON.stringify(x)}\n`).join(''), { mode: 0o600 });
+    for (const x of y) kayitli.add(x.key);
+  } catch (e) { log(`hoca kaydı: ${e.message}`); }
+}
 async function tara() {
   if (taramaSuruyor || !ayar.tarama) return;
   taramaSuruyor = true;
@@ -86,15 +96,17 @@ async function tara() {
     await Promise.all(Array.from({ length: 6 }, async () => { for (let j; (j = isler.shift());) { try { satirlar.push(await satir(...j)); } catch { hata++; } } }));
     const now = Date.now(), ilk = tarama?.kaynak !== 'bybit'; // ilk kurulum ya da kaynak değişti: birikmiş kurulumlar sessizce işaretlenir
     if (ilk) tarama = { kaynak: 'bybit', baslangic: now, fibAlerts: {} };
-    const alarmlar = fibAlerts(satirlar, tarama, now, { tfs: ayar.tfs, max: ilk ? 1e9 : 20 });
-    bolgeler = satirlar.flatMap((s) => clustersOf(s, FIB_ALERT_DEFAULTS).map((k) => ({ key: k.key, instId: s.instId, coin: s.coin, tf: s.tf, entry: k.sig.entry, atr: k.atr })));
+    const adaylar = fibAlerts(satirlar, tarama, now, { tfs: ayar.tfs, max: ilk ? 1e9 : 20, fib: FI_KURAL.fib });
+    bolgeler = satirlar.flatMap((s) => clustersOf(s, FI_KURAL).map((k) => ({ key: k.key, instId: s.instId, coin: s.coin, tf: s.tf, entry: k.sig.entry, atr: k.atr })));
     const m = await getSozlesmeler().catch(() => null);          // fiyat hanesi Bybit'in fiyat adımından
     kurulumlar = satirlar.flatMap((x) => kurulumlarOf(x)).map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null }));
+    const alarmlar = bildirilecekler(adaylar, kurulumlar, tarama);
+    hocaKaydet(kurulumlar, now);
     yaz('tarama.json', tarama);
     Object.assign(canli, { taramaBitti: now, taramaSn: Math.round((now - t0) / 1000), coin: coinler.length, hata: hata || null });
     log(`tarama: ${satirlar.length} satır, ${hata} hata, ${canli.taramaSn} sn, bölge ${bolgeler.length}, ${ilk ? `ilk tur, ${alarmlar.length} kurulum sessizce işaretlendi` : `${alarmlar.length} bildirim`}`);
     abonelikYenile();
-    if (!ilk) for (const b of ozetle(alarmlar)) await bildir(b);
+    if (!ilk) for (const b of ozetle(alarmlar, 3, kurulumlar)) await bildir(b);
   } catch (e) { canli.hata = e.message; log(`tarama: ${e.message}`); } finally { taramaSuruyor = false; }
 }
 const sonBakis = new Map();
@@ -103,10 +115,13 @@ async function bolgeyeBak(b) {                                          // canl�
   sonBakis.set(b.key, Date.now());
   try {
     const s = await satir(b, b.tf);
-    const alarmlar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf] });
+    const k = kurulumlarOf(s).map((x) => ({ ...x, hane: kurulumlar.find((y) => y.coin === x.coin)?.hane ?? null }));
+    kurulumlar = [...kurulumlar.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...k]; hocaKaydet(k, Date.now());
+    const adaylar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf], fib: FI_KURAL.fib }), alarmlar = bildirilecekler(adaylar, k, tarama);
+    if (adaylar.length) yaz('tarama.json', tarama);
     if (!alarmlar.length) return;
-    yaz('tarama.json', tarama); log('canlı: bölge bildirimi');
-    for (const x of ozetle(alarmlar)) await bildir(x);
+    log('canlı: bölge bildirimi');
+    for (const x of ozetle(alarmlar, 3, k)) await bildir(x);
   } catch (e) { log(`canlı: ${e.message}`); }
 }
 

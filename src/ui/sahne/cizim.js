@@ -43,21 +43,22 @@ export function katmanOf(sinyal, { mum, atr, hane = 4, plan = [] }) {
   const cz = (p, tur = 'ana') => K.cizgi.push({ tur, p: p.map((q) => ({ t: q.t ?? T(q.i), f: q.price })) });
   const nk = (q, ad, ust) => K.nokta.push({ t: q.t ?? T(q.i), f: q.price, ad, ust });
   /** Fib merdiveni: 0 = bacağın ucu, 1 = başı. ana: öne çıkan oranlar. */
-  const merdiven = (a, b, ana, oranlar = ORAN) => { for (const r of [...new Set([...oranlar, ...ana])]) K.seviye.push({ f: b.price - r * (b.price - a.price), t: b.t ?? T(b.i), ad: r === 0 || r === 1 ? '' : oranTxt(r), ana: ana.includes(r) }); };
+  const G = (a, b, r) => (m.log ? Math.exp(Math.log(b) - r * Math.log(b / a)) : b - r * (b - a));   // a→b bacağının b'den r geri çekilmesi
+  const merdiven = (a, b, ana, oranlar = ORAN) => { for (const r of [...new Set([...oranlar, ...ana])]) K.seviye.push({ f: G(a.price, b.price, r), t: b.t ?? T(b.i), ad: r === 0 || r === 1 ? '' : oranTxt(r), ana: ana.includes(r) }); };
 
   if (m.points?.length === 4 && m.ext) {                                  // Fib kesişimi: itki 0-1, düzeltme A-B
-    const [P0, P1, A, B] = m.points, d = P1.price > P0.price ? 1 : -1, L = P1.price - P0.price, lenA = Math.abs(P1.price - A.price), le = B.price - d * m.ext * lenA;
+    const [P0, P1, A, B] = m.points, d = P1.price > P0.price ? 1 : -1, le = m.log ? B.price * (A.price / P1.price) ** m.ext : B.price - d * m.ext * Math.abs(P1.price - A.price);
     cz([P0, P1]); cz([P1, A, B]); cz([B, { i: son, price: s.entry }], 'kesik');
     nk(P0, 'İtki başı', d < 0); nk(P1, 'İtki ucu', d > 0); nk(A, 'A', d < 0); nk(B, 'B', d > 0);
     merdiven(P0, P1, [m.retr]); K.seviye.push({ f: le, t: B.t ?? T(B.i), ad: `${oranTxt(m.ext)} × A`, ana: true });
-    K.metin.push(`İtki ${F(P0.price)} → ${F(P1.price)}. Bunun ${oranTxt(m.retr)} geri çekilmesi ${F(P1.price - m.retr * L)}.`, `A bacağı ${F(P1.price)} → ${F(A.price)}, B ${F(B.price)}. B'den ${oranTxt(m.ext)} × A uzantısı ${F(le)}.`, 'İki ölçü aynı yere düştüğü için giriş orada.');
+    K.metin.push(`İtki ${F(P0.price)} → ${F(P1.price)}. Bunun ${oranTxt(m.retr)} geri çekilmesi ${F(G(P0.price, P1.price, m.retr))}.`, `A bacağı ${F(P1.price)} → ${F(A.price)}, B ${F(B.price)}. B'den ${oranTxt(m.ext)} × A uzantısı ${F(le)}.`, 'İki ölçü aynı yere düştüğü için giriş orada.', ...(m.log ? ['Oranlar log ölçekte, hocanın ayarı. TradingView\'da "Log ölçeğine göre Fib seviyeleri" açıkken aynı çıkar.'] : []));
   } else if (m.bacaklar?.length) {                                        // Fib seviyesi / çakışması / hedefi
     const sec = m.a ? [m.a, m.b] : [{ leg: 0, r: m.r, kind: /\|ext\|/.test(s.id) ? 'ext' : 'retr' }];
     m.bacaklar.forEach(([a, b], j) => {
       const l = sec.filter((x) => (m.a ? x.leg === j : true)); cz([a, b], j ? 'ic' : 'ana'); const ek = m.a ? ['', ''] : l[0]?.kind === 'ext' ? ['0', '1'] : ['1', '0']; nk(a, ek[0], a.price > b.price); nk(b, ek[1], b.price > a.price);
-      for (const x of l) if (x.kind === 'ext') K.seviye.push({ f: a.price + x.r * (b.price - a.price), t: T(b.i), ad: oranTxt(x.r), ana: true });
+      for (const x of l) if (x.kind === 'ext') K.seviye.push({ f: G(b.price, a.price, x.r), t: T(b.i), ad: oranTxt(x.r), ana: true });
       const g = l.filter((x) => x.kind === 'retr').map((x) => x.r); if (g.length) merdiven(a, b, g, m.a ? [] : ORAN);
-      K.metin.push(`${m.bacaklar.length > 1 ? (j ? 'Önceki bacak' : 'Son bacak') : 'Ölçülen bacak'} ${F(a.price)} → ${F(b.price)}: ${l.map((x) => `${oranTxt(x.r)} ${x.kind === 'ext' ? 'uzantısı' : 'geri çekilmesi'} ${F(x.kind === 'ext' ? a.price + x.r * (b.price - a.price) : b.price - x.r * (b.price - a.price))}`).join(', ')}.`);
+      K.metin.push(`${m.bacaklar.length > 1 ? (j ? 'Önceki bacak' : 'Son bacak') : 'Ölçülen bacak'} ${F(a.price)} → ${F(b.price)}: ${l.map((x) => `${oranTxt(x.r)} ${x.kind === 'ext' ? 'uzantısı' : 'geri çekilmesi'} ${F(x.kind === 'ext' ? G(b.price, a.price, x.r) : G(a.price, b.price, x.r))}`).join(', ')}.`);
     });
   } else {
     // Planın kendi seviyeleri grafikte zaten var; aynı çizgi ikinci kez çizilmez.

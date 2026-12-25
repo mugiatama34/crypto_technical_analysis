@@ -29,7 +29,7 @@ const fmtP = (p) => {
 
 /** Bir satırın (coin × TF) 0,618×1,272 kesişimleri: [{ key, sig, dist, pts }]. */
 export function clustersOf(row, o = FIB_ALERT_DEFAULTS) {
-  const ctx = makeContext({ candles: row.candles, live: row.live || null, tf: row.tf, symbol: row.coin, opts: { fibonacci: { only: 'cluster', clusterKs: o.ks, clusterRetr: [0.618], clusterExt: [1.272], bRetr: o.bRetr } } });
+  const ctx = makeContext({ candles: row.candles, live: row.live || null, tf: row.tf, symbol: row.coin, opts: { fibonacci: { only: 'cluster', clusterKs: o.ks, clusterRetr: [0.618], clusterExt: [1.272], bRetr: o.bRetr, ...(o.fib || {}) } } });
   if (ctx.n < 50 || !(ctx.atrNow > 0)) return [];
   return detect(ctx).filter((s) => s.id.startsWith('fib|cluster')).map((s) => {
     const pts = s.meta.points.map((p) => ({ price: p.price, time: ctx.candles[p.i]?.time }));

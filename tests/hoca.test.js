@@ -20,7 +20,7 @@ test('yavaş geliş: itkiden uzun süren düzeltme ✓, kısa süren ✗, bölge
   const y = hocaKontrol(kur(10, 8, 116.5, 8, 107.5)); assert.equal(y.hal, 'yavas'); assert.equal(madde(y, 'yavas').ok, true);
   const h = hocaKontrol(kur(3, 3, 116.5, 3, 107.5)); assert.equal(h.hal, 'hizli'); assert.equal(madde(h, 'yavas').ok, false);
   const b = hocaKontrol(kur(3, 3, 116.5, 3, 112)); assert.equal(b.hal, 'bekle'); assert.equal(madde(b, 'yavas').ok, null); assert.match(madde(b, 'yavas').metin, /en erken \d+ saat sonra/);
-  assert.equal(madde(b, 'c').ok, null); assert.equal(y.of, 5); assert.deepEqual(y.madde.map((x) => x.id), Object.keys(HOCA_AD)); assert.equal(y.n, y.madde.filter((x) => x.ok).length);
+  assert.equal(madde(b, 'c').ok, null); assert.ok(madde(b, 'c').bekler && madde(b, 'yavas').bekler); assert.ok(!madde(y, 'yavas').bekler); assert.equal(y.of, 5); assert.deepEqual(y.madde.map((x) => x.id), Object.keys(HOCA_AD)); assert.equal(y.n, y.madde.filter((x) => x.ok).length);
 });
 test('itkinin içi 5 parça ✓; tek parça itki "sayılamadı"', () => {
   assert.equal(madde(hocaKontrol(kur(10, 8, 116.5, 8, 107.5)), 'itki').ok, true);
@@ -43,4 +43,54 @@ test('ölçüm: etiket yalnız dolanlara, dolum mumu girişe değer; fark aralı
   const y = (R, g) => Array.from({ length: 60 }, (_, i) => ({ R, time: (g + i) * 86400e3, tf: '1H' })), f = farkAraligi(y(1, 0), y(0, 0)); assert.equal(f.fark, 1); assert.deepEqual(f.ga95, [1, 1]);
   const S = (n, a) => ({ train: { n, avgR: a, hedgedR: a }, valid: { n, avgR: a, hedgedR: a } });
   assert.equal(karar(S(99, 1), S(200, 0), { ga95: [1, 1] }), 'sonuçsuz'); assert.equal(karar(S(200, 1), S(200, 0), { ga95: [0.1, 1] }), 'geçti (aday)'); assert.equal(karar(S(200, 1), S(200, 0), { ga95: [-0.1, 1] }), 'geçmedi');
+});
+
+test('Fi kuralı: log ölçek ve −0,236; varsayılan (bot) değişmez', async () => {
+  const { fibClusterOf, FIB_DEFAULTS } = await import('../src/detectors/fibonacci.js'), { FI_KURAL } = await import('../src/scan/setups.js'), { FIB_ALERT_DEFAULTS } = await import('../bot/fibalert.js');
+  assert.equal(FIB_DEFAULTS.log, false); assert.equal(FIB_DEFAULTS.tp2Ext, 0.272); assert.equal(FIB_ALERT_DEFAULTS.fib, undefined);
+  const p = [100, 150, 128, 141].map((price) => ({ price })), o = { ...FIB_DEFAULTS, clusterRetr: [0.618], clusterExt: [1.272], clusterTolAtr: 2, ...FI_KURAL.fib }, k = fibClusterOf(p, 4, o), L = Math.log(1.5);
+  const yakin = (a, b) => assert.ok(Math.abs(a / b - 1) < 1e-6, `${a} ${b}`);
+  yakin(k.lr, 150 * Math.exp(-0.618 * L)); yakin(k.le, 141 * (128 / 150) ** 1.272); yakin(k.tp2, 150 * Math.exp(0.236 * L)); yakin(k.stop, 150 * Math.exp(-0.886 * L) - 0.8); assert.equal(k.tp1, 150); assert.equal(k.invalid, 100);
+  assert.equal(fibClusterOf([{ price: 0 }, ...p.slice(1)], 3, o), null);
+  assert.equal(fibClusterOf(p, 4, { ...o, log: false, tp2Ext: undefined }).tp2, 150 + 0.272 * 50);
+});
+test('hocanın ABC seviyeleri: 1,272 giriş, 0,886 stop, −0,236 hedef; 1,618 geçilirse yok', async () => {
+  const { hocaSeviyeleri, abcBozuldu } = await import('../src/detectors/elliott.js'), P = (price) => ({ price }), z = hocaSeviyeleri([P(150), P(128), P(141), P(117)], P(100), 4), L = Math.log(1.5);
+  assert.ok(Math.abs(z.entry - 141 * (128 / 150) ** 1.272) < 1e-9); assert.ok(Math.abs(z.stop - (150 * Math.exp(-0.886 * L) - 0.8)) < 1e-9); assert.equal(z.tp1, 150); assert.ok(Math.abs(z.tp2 - 150 * Math.exp(0.236 * L)) < 1e-9); assert.match(z.note, /aynı yerdeler/);
+  assert.equal(hocaSeviyeleri([P(150), P(128), P(141), P(105)], P(100), 3), null); assert.equal(hocaSeviyeleri([P(150), P(128), P(141), P(117)], null, 3), null);
+  assert.equal(abcBozuldu([P(150), P(128), P(141), P(117)], P(100)), false); assert.equal(abcBozuldu([P(150), P(128), P(141), P(105)], P(100)), true); assert.equal(abcBozuldu([P(150), P(128), P(141), P(117)], P(100), [{ high: 118, low: 99 }]), true); assert.equal(abcBozuldu([P(150), P(128), P(141), P(105)], P(160)), false);
+});
+test('kurulum: hoca kontrolü eklenir, çizim seviyeleri girişle aynı yerde; bildirim ve kayıt satırı', async () => {
+  const { kurulumlarOf } = await import('../src/scan/setups.js'), { katmanlarOf, kurulumSinyali } = await import('../src/ui/sahne/cizim.js'), { ozetle, hocaSatiri } = await import('../sunucu/cekirdek.mjs'), { grupla } = await import('../src/ui/sahne/bicim.js');
+  let bulundu = null;
+  for (let s0 = 1; s0 < 400 && !bulundu; s0++) { let s = s0 * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, m = []; let p = 100; for (let i = 0; i < 260; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.04; m.push({ time: i * 3600e3, open: o, high: Math.max(o, p) * 1.003, low: Math.min(o, p) * 0.997, close: p, volume: 1 }); } [bulundu] = kurulumlarOf({ coin: 'X', instId: 'X-USDT-SWAP', tf: '1H', candles: m }); }
+  const k = bulundu; assert.ok(k); assert.equal(k.hoca.of, 5); assert.equal(k.sig.meta.log, true);
+  const [K] = katmanlarOf([kurulumSinyali(k)], { mum: k.mum.map((m) => ({ time: m[0], open: m[1], high: m[2], low: m[3], close: m[4] })), atr: k.atr, hane: 4 }), ana = K.seviye.filter((x) => x.ana).map((x) => x.f);
+  assert.equal(ana.length, 2); assert.ok(Math.abs((ana[0] + ana[1]) / 2 / k.sig.entry - 1) < 2e-3);
+  const a = { key: k.key, coin: 'X', tf: '1H', stage: 'zone', price: k.fiyat, sig: k.sig }; assert.match(ozetle([a], 3, [k])[0].govde, /Hoca: \d /); assert.doesNotMatch(ozetle([a])[0].govde, /Hoca/);
+  assert.deepEqual(Object.keys(hocaSatiri(k, 1).madde), Object.keys(HOCA_AD));
+  const g = (id, fiyat, hal) => ({ id, yon: 'long', giris: 100, stop: 90, h1: 120, fiyat, atr: 1, hoca: { hal } }); assert.deepEqual(grupla([g('a', 101, 'hizli'), g('b', 102, 'yavas')]).yakin.map((x) => x.id), ['b', 'a']);
+});
+
+test('takibe alınamayan kurulum bildirilmez, "Bugün"de sayılmaz; sonradan alınabilirse sayılır', async () => {
+  const { bildirilecekler, bildirilenler } = await import('../sunucu/cekirdek.mjs'), t = { baslangic: 0, fibAlerts: { a: { at: 5, stages: ['new'] }, b: { at: 5, stages: ['new'] } } }, l = [{ key: 'a' }, { key: 'b' }];
+  assert.deepEqual(bildirilecekler(l, [{ key: 'a' }], t).map((x) => x.key), ['a']); assert.deepEqual(bildirilenler(t, 10).map((x) => x.key), ['a']);
+  bildirilecekler(l, l, t); assert.equal(bildirilenler(t, 10).length, 2);
+});
+
+test('canlı fiyat taramadan sonra bölgeye girince: süre belli olur, son bacak sonraki taramaya kalır', async () => {
+  const { hocaCanli, hocaSay } = await import('../src/scan/hoca.js'), h = hocaKontrol(kur(3, 3, 116.5, 3, 112)), P = [0, 19, 22, 25].map((i) => ({ time: i * 3600e3, price: 1 }));
+  const z = hocaCanli(h, P, 30 * 3600e3); assert.equal(z.hal, 'hizli'); assert.equal(madde(z, 'yavas').ok, false); assert.match(madde(z, 'c').metin, /sonraki taramada/); assert.equal(hocaCanli(h, P, 60 * 3600e3).hal, 'yavas');
+  assert.equal(hocaSay(z).reduce((a, b) => a + b), 5); const y = hocaKontrol(kur(10, 8, 116.5, 8, 107.5)); assert.equal(hocaCanli(y, P, 60 * 3600e3), y);
+});
+test('Tara: hocanın ABC seviyeleri planın kendisidir (ekran ve not aynı sayı); bot sinyali değişmez', async () => {
+  const { buildPlan } = await import('../bot/plan.js'), { detect } = await import('../src/detectors/elliott.js'), { makeContext } = await import('../src/scan/context.js');
+  let s = 11, n = 0; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let q = 0; q < 150; q++) {
+    const m = []; let p = 100; for (let i = 0; i < 260; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.02; m.push({ time: i * 3600e3, open: o, high: Math.max(o, p) * 1.002, low: Math.min(o, p) * 0.998, close: p, volume: 1 }); }
+    const L = (e) => detect(makeContext({ candles: m, tf: '1H', opts: { elliott: { patterns: ['zigzag', 'flat'], wave3: false, minScore: 50, ...e } } }));
+    assert.ok(L({}).every((x) => !x.meta.hocaPlan));
+    for (const x of L({ hocaSeviye: true, dropBroken: true }).filter((y) => y.meta.hocaPlan)) { const c = makeContext({ candles: m, tf: '1H' }), pl = buildPlan({ coin: 'X', tf: '1H', price: c.price, atr: c.atrNow, score: 50, direction: x.direction, best: { zone: x.zone, score: 50, groups: ['elliott'], direction: x.direction, signals: [{ detector: 'elliott', ...x }] } }, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, maxRiskPct: 99, fibPlan: true }); if (pl.ok) { n++; assert.ok(Math.abs(pl.entry / x.entry - 1) < 1e-5 && Math.abs(pl.stop / x.stop - 1) < 1e-5 && Math.abs(pl.tp2 / x.meta.target2 - 1) < 1e-5); } }
+  }
+  assert.ok(n > 5, `plan sayısı ${n}`);
 });

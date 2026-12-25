@@ -44,7 +44,9 @@ export function saveSettings(s) {
 export function withEw(detectorOpts, ew) {
   if (!ew) return detectorOpts;
   const { ruleSet, ...w3 } = { ...EW_UI_DEFAULTS, ...ew };
-  return { ...detectorOpts, elliott: { ...(detectorOpts.elliott || {}), dropBroken: true, ruleSet, w3: { ...w3, ruleSet } } };
+  // Hocanın ayarı (ders 1-2): bütün Fib'lerde log ölçek ve −0,236; biten ABC'de 1,272 giriş, 0,886 stop. Bot ve ölçümler hariç.
+  const fib = { fibonacci: { ...(detectorOpts.fibonacci || {}), log: true, tp2Ext: 0.236 } };
+  return { ...detectorOpts, ...fib, elliott: { ...(detectorOpts.elliott || {}), dropBroken: true, hocaSeviye: true, ruleSet, w3: { ...w3, ruleSet } } };
 }
 
 /** Etkin detektör listesi ve ağırlıklar (preset ya da özel). */

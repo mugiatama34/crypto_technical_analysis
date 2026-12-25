@@ -4,6 +4,7 @@ import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, gr
 import { grafik } from './grafik.js?v=1';
 import { bugunSatir, bugunYenile } from './bugun.js?v=1';
 import { esc } from '../format.js';
+import { hocaSay } from '../../scan/hoca.js';
 import { $, $$, S, fi, yon, haber } from './ortak.js?v=1';
 
 const PAY = 70, AR = 34;                                                       // küçük kartın görünen payı
@@ -24,12 +25,14 @@ export async function takibeAlDokun(b, isle) {
   if (r.error) { b.disabled = false; b.textContent = 'Takibe al'; haber(`Takibe alınamadı. ${r.error}`); } else haber(r.w ? `${r.w.coin} takibe alındı` : 'Zaten takipte');
   return r;
 }
-const BOY = (B, k) => Math.max(150, B - 62 - 46 - 18 - 58 - 50 - 16 - (k.tip === 'k' && nedenHtml(k) ? 28 : 0));
+/** Kartta tek satır: kaç ders maddesi uyuyor, uymuyor, belli değil; geliş hızı. */
+export const hocaOzet = (k) => { if (!k.hoca) return ''; const [a, b, c] = hocaSay(k.hoca); return `<span>Hoca: ${[a && `${a} uyuyor`, b && `${b} uymuyor`].filter(Boolean).join(', ')}${c ? `<i>${a + b ? ', ' : ''}${c} belirsiz</i>` : ''}</span><b class="${k.hoca.hal}">${{ yavas: 'Yavaş geliş', hizli: 'Hızlı geliş', bekle: 'Henüz erken' }[k.hoca.hal]}</b>`; };
+const BOY = (B, k) => Math.max(120, B - (k.hoca ? 24 : 0) - 62 - 46 - 18 - 58 - 50 - 16 - (k.tip === 'k' && nedenHtml(k) ? 28 : 0));
 const kucuk = (k, W, B) => grafik(k, { w: W, h: BOY(B, k), n: 46, kisa: 1 });
 function kart(k, i, W, B) {
   const t = k.tip === 't';
   return `<article class="kart ${k.yer === 'bolgede' ? 'iceride' : ''}" data-id="${esc(k.id)}" style="height:${B}px" aria-label="${esc(k.coin)} ${k.tf}"><button type="button" class="kbas" data-i="${i}"><span class="ad"><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf}</small>${yon(k.yon)}</span><span class="uz">${sag(k)}</span></button>
-  <div class="kic"><div class="fiy"><span data-f>${sayi(k.fiyat, k.hane)}</span><small data-an>${anMetni(k)}</small></div><div class="gk">${kucuk(k, W, B)}</div>
+  <div class="kic"><div class="fiy"><span data-f>${sayi(k.fiyat, k.hane)}</span><small data-an>${anMetni(k)}</small></div>${k.hoca ? `<p class="hk" data-hk>${hocaOzet(k)}</p>` : ''}<div class="gk">${kucuk(k, W, B)}</div>
   <dl class="uc"><div><dt>Giriş</dt><dd>${sayi(k.giris, k.hane)}</dd></div><div><dt>Stop</dt><dd class="eksi">${sayi(k.stop, k.hane)}</dd></div><div><dt>Hedef · ${R(k.rr1)}</dt><dd class="arti">${sayi(k.h1, k.hane)}</dd></div></dl>
   <div class="${t ? 'tekli' : 'ikili'}"><a class="dugme" href="#ayrinti/${k.tip}/${encodeURIComponent(k.id)}">Ayrıntı</a>${t ? '' : `<div class="alt">${takipDugmesi(k)}</div>`}</div><div class="nd">${t ? '' : nedenHtml(k)}</div></div></article>`;
 }
@@ -50,18 +53,21 @@ export function bosMetin(hal, k) {
   }[hal];
 }
 
+/** Açılışta yalnız takibe alınabilen kurulumlar: stop ya da hedef 1'i geçen kart düşer (takiptekiler Takip ekranında durur). */
+const alinabilir = () => D.kur.liste.map(gorunumK).filter((k) => !nedenAlinamaz(k));
+const listeHali = () => kurulumHali({ ...D.kur, liste: alinabilir() });
 export function acilis(git) {
-  const hal = kurulumHali(D.kur), K = hal === 'liste' ? D.kur.liste : [], T = hal === 'yukleniyor' ? [] : takiptekiler(), N = K.length || T.length, tip = K.length ? 'k' : 't';
+  const hal = listeHali(), K = hal === 'liste' ? alinabilir() : [], T = hal === 'yukleniyor' ? [] : takiptekiler(), N = K.length || T.length, tip = K.length ? 'k' : 't';
   // Sıra ekran açılınca kurulur; fiyat oynadıkça kartlar yer değiştirmez, yalnız bölüm (yakın / uzak) değişirse yeniden dizilir.
   let yakinlar = new Set(), dizi = [];
-  const ham = () => (tip === 'k' ? D.kur.liste.map(gorunumK) : takiptekiler().map(gorunumW)), kok = $('#uyg');
+  const ham = () => (tip === 'k' ? alinabilir() : takiptekiler().map(gorunumW)), kok = $('#uyg');
   const diz = () => { const l = ham(); if (tip === 't') return l; const g = grupla(l, yakinlar); yakinlar = new Set(g.yakin.map((k) => k.id)); return [...g.yakin, ...g.uzak]; };
   const degisti = (l) => { if (l.length !== dizi.length || l.some((k) => !dizi.includes(k.id))) return true; if (tip === 't') return false; const y = grupla(l, yakinlar).yakin; return y.length !== yakinlar.size || y.some((k) => !yakinlar.has(k.id)); };
   const yeniden = (e) => { const b = e.target.closest('[data-yeniden]'); if (b) { b.disabled = true; b.textContent = 'Deneniyor'; kurulumYukle(); } };
   const [bas, acik, dug] = K.length ? [] : bosMetin(hal, D.kur);
   if (!N) {
     kok.innerHTML = `<main class="bos">${fi(72)}<h1 tabindex="-1">${bas}</h1><p class="kucuk" role="status">${esc(acik)}</p>${dug}<div data-bugun-yer>${bugunSatir()}</div></main>`; kok.firstChild.addEventListener('click', yeniden);
-    return { ids: () => [], guncelle: (tur) => { if (tur === 'ilerleme') { const [, a] = bosMetin(kurulumHali(D.kur), D.kur), p = $('.bos p'), c = $('.cizgi i'), il = D.kur.ilerleme; if (p) p.textContent = a; if (c && il?.[1]) c.style.transform = `scaleX(${il[0] / il[1]})`; } else if (tur === 'kurulum' || (tur === 'takip' && takiptekiler().length)) git(); else bugunYenile(); } };
+    return { ids: () => [], guncelle: (tur) => { if (tur === 'ilerleme') { const [, a] = bosMetin(listeHali(), D.kur), p = $('.bos p'), c = $('.cizgi i'), il = D.kur.ilerleme; if (p) p.textContent = a; if (c && il?.[1]) c.style.transform = `scaleX(${il[0] / il[1]})`; } else if (tur === 'kurulum' || (tur === 'takip' && takiptekiler().length)) git(); else bugunYenile(); } };
   }
   const onceki = { id: odakTip === tip ? odakId : null, sira: odakTip === tip ? odakSira : 0 };
   let L = diz(); dizi = L.map((k) => k.id); const F = tip === 'k' ? yakinlar.size : N, Un = N - F;   // F: ilk "uzak" kartın sırası
@@ -72,7 +78,7 @@ export function acilis(git) {
     if (tip === 't') return [bas, acik];
     const u = uyari();
     if (!F) return [u?.[0] || 'Şu an yakında kurulum yok', u ? u[1] : `${Un} uzak kurulum var, yalnız izle`];
-    return o >= F ? [UZAK, u?.[1] || 'Uzak ya da takibe alınamıyor'] : ['Kurulumlar', u?.[1] || 'Bakılacak yerler, sinyal değil'];
+    return o >= F ? [UZAK, u?.[1] || 'Fiyat girişten uzak'] : ['Kurulumlar', u?.[1] || 'Bakılacak yerler, sinyal değil'];
   };
   const basYaz = (o) => { const [a, b] = basMetni(o), h = $('[data-bas]'); if (h.dataset.v === a + b) return; h.dataset.v = a + b; h.firstElementChild.textContent = a; $('[data-alt]').textContent = b; };
   kok.innerHTML = `<main class="akis"><div class="duraklar"></div><div class="tutucu"><header class="bas"><h1 tabindex="-1" data-bas><b></b><small data-alt></small></h1><span class="say"></span>${tip === 't' && hal !== 'bos' ? dug : ''}</header><div data-bugun-yer>${bugunSatir()}</div><div class="yigin"></div></div></main>`;
@@ -115,10 +121,10 @@ export function acilis(git) {
   let zam = 0;
   const yenile = () => {
     clearTimeout(zam); if (parmak || performance.now() - sonKay < 500) { zam = setTimeout(yenile, 600); return; }
-    const y = ham(); if (degisti(y) || (tip === 't' && kurulumHali(D.kur) === 'liste')) { git(); return; }
+    const y = ham(); if (degisti(y) || (tip === 't' && listeHali() === 'liste')) { git(); return; }
     const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); if (bugunYenile()) yenidenKur(); basYaz(Math.max(0, odak));
     kartlar.forEach((c, i) => {
-      const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k);
+      const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k); const hk = $('[data-hk]', c.e); if (hk) hk.innerHTML = hocaOzet(k);
       const g = $('.gk', c.e); const bh = String(BOY(B, k)); if (Math.abs(i - odak) <= 1 || g.dataset.h !== bh || !g.querySelector('svg')) { g.innerHTML = kucuk(k, W, B); g.dataset.h = bh; }
       const a = $('.alt', c.e); if (a && !a.querySelector('[data-al]:disabled')) { const h = takipDugmesi(k); if (a.dataset.h !== h) { a.innerHTML = h; a.dataset.h = h; } $('.nd', c.e).innerHTML = nedenHtml(k); }
     });

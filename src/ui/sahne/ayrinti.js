@@ -8,6 +8,7 @@ import { riskBlok, riskAc } from './risk.js?v=1';
 import { takipDugmesi, nedenHtml, takibeAlDokun } from './acilis.js?v=1';
 import { esc, fmtTime } from '../format.js';
 import { satirOf } from '../../scan/setups.js';
+import { hocaSay } from '../../scan/hoca.js';
 import { CHECKS } from '../../scan/checklist.js?v=12';
 import { GROUPS } from '../../scan/registry.js';
 import { drawRow, destroyChart } from '../chart.js';
@@ -26,6 +27,10 @@ const sinyal = (s, v, mum, notsuz) => {
 const engeller = (po, v) => (po?.items?.length ? `<ul class="yol">${po.items.map((x) => `<li><b>${R(x.r)}</b><span>${esc(cevir(x.name))}<small>${x.kind === 'engel' ? 'engel' : 'likidite, olası dönüş'} · ${sayi(x.zone[0], v.hane)} – ${sayi(x.zone[1], v.hane)}${x.beforeTp1 ? '' : ' · Hedef 1 sonrası'}</small></span></li>`).join('')}</ul>` : '') + (po?.warnings?.length ? `<small>${po.warnings.map((x) => esc(cevir(x))).join(' · ')}</small>` : '');
 const maddeler = (l, v) => `<ul class="metin kl">${l.map((x) => `<li><b class="${x.ok === true ? '' : 'sol'}">${x.ok === true ? 'Tamam' : x.ok === false ? 'Eksik' : 'Veri yok'}</b><div>${esc(cevir(x.label))}<small>${[x.ev && `ölçüm: ${x.ev}`, x.detail].filter(Boolean).map((y) => esc(cevir(y))).join(' · ')}</small>${engeller(x.obstacles, v)}</div></li>`).join('')}</ul>`;
 const bolum = (ad, sag, ic, d) => `<details data-d="${d}"><summary class="sat">${ad}<span>${sag} ${S.ileri}</span></summary>${ic}</details>`;
+/** Hoca kontrolü: ders maddeleri. Üç hâl: uyuyor, uymuyor, henüz belli değil. */
+const HOCA_HAL = (x) => (x.ok === true ? 'Uyuyor' : x.ok === false ? 'Uymuyor' : x.bekler ? 'Bekliyor' : 'Net değil');
+const belirsiz = (h) => { const [, y, n] = hocaSay(h); return `${y ? ` ${y} madde uymuyor.` : ''}${n ? ` ${n} madde henüz belli değil.` : ''}`; };
+const hocaBolum = (h, eklenince) => (h?.madde ? bolum('Hoca kontrolü', `${h.n} uyuyor`, `<p class="metin alt0">${eklenince ? 'Takibe alındığı andaki hâli. ' : ''}Kurulumun derslerdeki kurallara uyumu.${belirsiz(h)}</p><p class="metin alt0">36 aylık ölçümde yavaş gelenler hızlı gelenlerden biraz iyi çıktı ama fark rastlantıdan ayırt edilemedi: okuma yardımı, kazandıran kural değil.</p><ul class="metin kl">${h.madde.map((x) => `<li><b class="${x.ok === true ? '' : x.ok === false ? 'eksi' : 'sol'}">${HOCA_HAL(x)}</b><div>${esc(x.ad)}<small>${esc(x.metin)}</small></div></li>`).join('')}</ul>`, 'hoca') : '');
 const olcu = (l) => `<dl class="olcu">${l.filter((x) => x && x[1] != null && x[1] !== '').map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 
 let aranan = null;                                                     // listede aranıp bulunamayan son bildirim anahtarı
@@ -49,9 +54,10 @@ export function ayrinti(git, tip, id) {
   // ---- çizim katmanları: tarama sonucunda bütün sinyaller, kurulumda Fib kesişimi. Hesap mumlar değişince bir kez yapılır.
   let katlar = [], katMum = null;
   const cizMum = () => (tip === 's' && !mum ? (v.ham.live ? [...v.ham.candles, v.ham.live] : v.ham.candles) : (v.mum || []).map((m) => ({ time: m[0], open: m[1], high: m[2], low: m[3], close: m[4] })));
+  const kurulumu = () => (tip === 'k' ? v.ham : t ? D.kur.liste.find((x) => !v.ham.manual && x.coin === v.coin && x.tf === v.tf && x.yon === v.yon && Math.abs(x.giris / v.giris - 1) < 1e-3) : null);
   const kaynakSinyal = () => {
     if (tip === 's') return v.ham.signals;
-    const k = t ? D.kur.liste.find((x) => !v.ham.manual && x.coin === v.coin && x.tf === v.tf && x.yon === v.yon && Math.abs(x.giris / v.giris - 1) < 1e-3) : v.ham;
+    const k = kurulumu();
     return k?.pts?.length === 4 ? [kurulumSinyali(k)] : [];
   };
   const katHesap = () => {
@@ -87,12 +93,12 @@ export function ayrinti(git, tip, id) {
   const govde = () => {
     const w = v.ham, r = tip === 's' ? w : null, m = r?.mtf, tr = r?.trend, diger = r ? r.clusters.slice(1).filter((c) => c.score >= D.ayar.minScore).sort((a, b) => b.score - a.score).slice(0, 3) : [];
     const olculer = t ? [['Eklendi', zaman(w.addedAt)], ['Girildi', w.activeAt && zaman(w.activeAt)], ['Erken hedef', w.earlyAt && zaman(w.earlyAt)], ['Hedef 1', w.tp1At && zaman(w.tp1At)], ['Kapandı', w.closedAt && zaman(w.closedAt)], ['Eklenince fiyat', w.priceAtAdd && sayi(w.priceAtAdd, v.hane)], ['Etiket', w.label && esc(w.label)], ['Güncellendi', zaman(w.updatedAt)]]
-      : [['ATR', sayi(v.atr, v.hane)], ['Puan', v.puan != null ? `${v.puan} / 100` : null], ['Dolma şansı', v.dolma != null && v.dolma < 1 ? `yaklaşık ${yuzde(v.dolma * 100, 0)}` : null], ['Uyumlu dilimler', m ? (m.direction === r.direction ? `${m.tfs.join(', ')} · ${m.score}` : 'çelişkili') : null], ['BTC\'ye göre', tr?.rsBtc != null ? `${imzali(tr.rsBtc, 1, '%')} · ${tr.rsSide > 0 ? 'güçlü' : 'zayıf'}` : null]];
+      : [['ATR', sayi(v.atr, v.hane)], ['Puan', tip === 's' && v.puan != null ? `${v.puan} / 100` : null], ['Dolma şansı', v.dolma != null && v.dolma < 1 ? `yaklaşık ${yuzde(v.dolma * 100, 0)}` : null], ['Uyumlu dilimler', m ? (m.direction === r.direction ? `${m.tfs.join(', ')} · ${m.score}` : 'çelişkili') : null], ['BTC\'ye göre', tr?.rsBtc != null ? `${imzali(tr.rsBtc, 1, '%')} · ${tr.rsSide > 0 ? 'güçlü' : 'zayıf'}` : null]];
     return `<div class="ozet"><div class="fiyat" data-f>${sayi(v.fiyat, v.hane)}</div><p data-oz>${ozetSag()}</p></div><div class="gk">${cizG()}</div><div class="kat">${katSec()}</div>
     ${v.giris == null ? `<section class="cam"><p class="planyok"><b>Plan kurulamadı</b><small>${esc(v.planYok || '')}</small></p></section>` : `<section class="cam"><ul class="sev">${seviyeler().map(([a, p, c, r1, pay]) => `<li><button type="button" data-kopya="${p.toFixed(v.hane)}" aria-label="${a} ${sayi(p, v.hane)}, kopyala"><small>${a}</small><b class="${c}">${sayi(p, v.hane)}</b><small class="r">${r1}${pay ? `<span>${pay}</span>` : ''}</small>${S.kopya}</button></li>`).join('')}</ul>${t && !v.acik ? '' : `<div data-risk>${riskBlok(v, D.ayar, sozlesmeOf(v.coin))}</div>`}
     ${t ? `<input class="not" data-not aria-label="Not" autocomplete="off" placeholder="Not (ör. Bybit'te açtım, 0,5 risk)" value="${esc(w.note || '')}"><button type="button" class="dugme" data-cikar>${v.acik ? 'Takipten çıkar' : 'Kaydı sil'}</button>` : `<div class="alt">${takipDugmesi(v)}</div><div class="nd">${nedenHtml(v)}</div>`}</section>`}
     ${t ? '' : `<p class="metin uyari">${v.fib ? 'Bakılacak yer, sinyal değil. Bu kural geçmiş ölçümde kazandırmadı.' : 'Bakılacak yer, sinyal değil.'}</p>`}
-    <div class="bolumler">${fibNot() ? bolum('Bölge neden burada?', '', `<p class="metin">${esc(cevir(fibNot()))}</p>${dayanak()}`, 'not') : ''}${(v.giris != null && !v.engel) || t ? klBolum() : ''}
+    <div class="bolumler">${hocaBolum(t ? v.ham.hoca : v.hoca, t)}${fibNot() ? bolum('Bölge neden burada?', '', `<p class="metin">${esc(cevir(fibNot()))}</p>${dayanak()}`, 'not') : ''}${(v.giris != null && !v.engel) || t ? klBolum() : ''}
     ${bolum(t ? 'Kayıt' : 'Ölçüler', '', `${olcu(olculer)}${v.giris == null || v.engel ? '' : `<p class="metin alt0">${cikis()}</p>`}`, 'olcu')}
     ${t ? ((w.signals || []).length ? bolum('Sinyaller', `${w.signals.length}`, `<p class="metin">${esc(w.signals.join(' · '))}</p>`, 'sin') : '') : r ? bolum('Sinyaller', `${r.best.signals.length}`, `<ul class="snl">${r.best.signals.map((s) => sinyal(s, v, r.candles, s === v.fib)).join('')}</ul>${r.signals.length > r.best.signals.length ? bolum('Kümenin dışındakiler', `${r.signals.length - r.best.signals.length}`, `<ul class="snl">${r.signals.filter((s) => !r.best.signals.includes(s)).map((s) => sinyal(s, v, r.candles)).join('')}</ul>`, 'sin2') : ''}`, 'sin') : bolum('Sinyal', '1', `<ul class="snl">${sinyal(w.sig, v, null, 1)}</ul>`, 'sin')}
     ${diger.length ? bolum('Diğer kümeler', `${diger.length}`, `<ul class="snl">${diger.map((c) => `<li class="sny"><p>${yon(c.direction)}<small>puan ${c.score}</small></p><small>${sayi(c.zone[0], v.hane)} – ${sayi(c.zone[1], v.hane)}</small><p>${c.signals.map((s) => esc(s.name)).join(' · ')}</p></li>`).join('')}</ul>`, 'kume') : ''}

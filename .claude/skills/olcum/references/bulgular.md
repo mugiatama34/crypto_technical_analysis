@@ -103,3 +103,7 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
   0,382 limiti (stop 0,5 ötesi, hedef −0,236) **geçmedi** — eğ −0,164R PF 0,81 n 317 hedge'li −0,113 · doğr +0,454R PF 1,63 n 217 hedge'li
   −0,059 (artı, BTC düşüşündeki short'lardan). Onaylı giriş (0,618 × 1,272 değmesi + 1H kurallı 5'li + 2'sinden giriş) **sonuçsuz**: 329 değmede 0 işlem;
   yalnız 0,618 ile bile değmelerin %0,7'sinde 5'li (12 işlem). "Yavaş geliş" ayrımı iyileştirmedi (n 22 / 19). Başka eşik denenmez.
+- **Hoca kontrolü, "yavaş gelirse al" (25.12, `docs/arastirma/on-kayit-hoca-kontrol.md`; `hoca-kontrol.json`, 36 ay, 49 coin, 1H + 4H, kesişime kör limit):**
+  yavaş − hızlı farkı +0,136R, %95 [−0,070; +0,339] → **geçmedi**. Yavaş: eğ +0,030R PF 1,04 n 592 hedge'li −0,024 · doğr +0,003R PF 1,00 n 468 hedge'li −0,052. Hızlı: eğ
+  −0,184R n 254 · doğr −0,029R n 190. İşaret iki dilimde aynı, kanıt değil. İtki 5 parça, düzeltmenin yapısı, son bacak, üçüncü ölçü yalnız bilgi: tutarlı ayrım yok. Koşu ön kayıt
+  commit'inden 22 sn önce bitti (sıra hatası, dosyada yazılı). Başka eşik denenmez.

@@ -16,6 +16,9 @@ export const FIB_DEFAULTS = {
   clusterTolAtr: 0.5, // iki seviye arasındaki fark en fazla bu × ATR
   minImpulseAtr: 3, // itki boyu en az bu × ATR
   bRetr: [0.382, 0.886], // B, A'yı bu aralıkta geri almalı
+  // Hocanın ayarı (yalnız Fi ve tarayıcı arayüzü açar; bot ve eski ölçümler doğrusal ve 0,272 ile kalır)
+  log: false, // true → oranlar log ölçekte
+  tp2Ext: 0.272, // ikinci hedef: itki ucunun ötesi (hocada 0,236)
   only: null, // 'cluster' → yalnız Fib kesişimi sinyali · 'wave4' → yalnız 4. dalga kurulumu (preset; varsayılanda çalışmaz)
   clusterKs: null, // kesişim için denenecek ZigZag eşikleri (× ATR); null → yalnız swingK. Küçük TF'de [2,3,4] gürültüyü aşar
   // İç dalga sayımı (itki / A sınıfı) meta.wave'e her zaman yazılır (yalnız bilgi). waveNote: true → not metnine de eklenir
@@ -30,6 +33,14 @@ export const FIB_DEFAULTS = {
  */
 export function fibClusterOf([P0, P1, A, B], atr, o = FIB_DEFAULTS) {
   if (!P0 || !P1 || !A || !B || !(atr > 0)) return null;
+  if (o.log) {
+    const l = [P0, P1, A, B].map((p) => ({ price: Math.log(p.price) })), e = (x) => +Math.exp(x).toPrecision(8), px = B.price;
+    if (!l.every((p) => Number.isFinite(p.price))) return null;
+    const k = fibClusterOf(l, atr / px, { ...o, log: false });
+    if (!k) return null;
+    const s886 = Math.exp(l[1].price - k.d * 0.886 * k.L);
+    return { ...k, lr: e(k.lr), le: e(k.le), mid: e(k.mid), stop: +(s886 - k.d * 0.2 * atr).toPrecision(8), tp1: P1.price, tp2: e(l[1].price + k.d * (o.tp2Ext ?? 0.272) * k.L), invalid: P0.price, L: Math.abs(P1.price - P0.price), lenA: Math.abs(A.price - P1.price) };
+  }
   const dI = P1.price > P0.price ? 1 : -1, L = Math.abs(P1.price - P0.price), lenA = Math.abs(A.price - P1.price);
   if (L < (o.minImpulseAtr ?? 3) * atr || !(lenA > 0)) return null;
   if (dI * (P1.price - A.price) <= 0) return null; // A itkiye ters olmalı
@@ -49,7 +60,7 @@ export function fibClusterOf([P0, P1, A, B], atr, o = FIB_DEFAULTS) {
   if (dI * (A.price - mid) <= 0) return null; // bölge A'nın ötesinde olmalı (C, A'yı aşar)
   if (dI * (mid - P0.price) <= 0) return null; // itki başını aşmamalı
   const stop = P1.price - dI * 0.886 * L - dI * 0.2 * atr;
-  return { lr: +best.lr.toPrecision(8), le: +best.le.toPrecision(8), mid: +mid.toPrecision(8), retr: best.r, ext: best.e, diff: +(best.diff / atr).toFixed(2), d: dI, stop: +stop.toPrecision(8), tp1: P1.price, tp2: +(P1.price + dI * 0.272 * L).toPrecision(8), invalid: P0.price, L, lenA, bRet: +bRet.toFixed(3) };
+  return { lr: +best.lr.toPrecision(8), le: +best.le.toPrecision(8), mid: +mid.toPrecision(8), retr: best.r, ext: best.e, diff: +(best.diff / atr).toFixed(2), d: dI, stop: +stop.toPrecision(8), tp1: P1.price, tp2: +(P1.price + dI * (o.tp2Ext ?? 0.272) * L).toPrecision(8), invalid: P0.price, L, lenA, bRet: +bRet.toFixed(3) };
 }
 
 const trNum = (x, ref) => { const a = Math.abs(ref), d = a >= 1000 ? 1 : a >= 100 ? 2 : a >= 1 ? 4 : Math.min(8, Math.ceil(-Math.log10(a)) + 3); return x.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -119,10 +130,10 @@ export function detect(ctx) {
         strength: (golden ? 0.75 : 0.6) * (dist <= 1 ? 1 : 0.85),
         zone: [c.mid - 0.25 * ctx.atrNow, c.mid + 0.25 * ctx.atrNow], index: ctx.last, status: dist <= o.nearAtr ? 'active' : 'forming',
         entry: c.mid, stop: c.stop, target: c.tp1, invalidation: c.invalid,
-        note: `İtki ${trNum(pts[0].price, c.mid)} → ${trNum(pts[1].price, c.mid)}: %${(c.retr * 100).toFixed(1).replace('.0', '').replace('.', ',')} geri çekilmesi ${trNum(c.lr, c.mid)}. A bacağı ${trNum(pts[1].price, c.mid)} → ${trNum(pts[2].price, c.mid)}, B ${trNum(pts[3].price, c.mid)}: C = B ${c.d === 1 ? '−' : '+'} ${fibTxt(c.ext)}×A → ${trNum(c.le, c.mid)}. İkisi aynı yerde (fark ${String(c.diff).replace('.', ',')}×ATR); yön itkinin yönü. Hedef itki ucu ${trNum(c.tp1, c.mid)}, sonra ${trNum(c.tp2, c.mid)}.${wv && o.waveNote ? ` İç sayım (ZigZag ${fibTxt(wv.kIn)}×ATR): ${wv.text} (yalnız bilgi; 16.11 ölçümünde sonucu ayırmadı).` : ''}`,
+        note: `İtki ${trNum(pts[0].price, c.mid)} → ${trNum(pts[1].price, c.mid)}: %${(c.retr * 100).toFixed(1).replace('.0', '').replace('.', ',')} geri çekilmesi ${trNum(c.lr, c.mid)}. A bacağı ${trNum(pts[1].price, c.mid)} → ${trNum(pts[2].price, c.mid)}, B ${trNum(pts[3].price, c.mid)}: C = B ${c.d === 1 ? '−' : '+'} ${fibTxt(c.ext)}×A → ${trNum(c.le, c.mid)}. İkisi aynı yerde (fark ${String(c.diff).replace('.', ',')}×ATR); yön itkinin yönü.${o.log ? ' Oranlar log ölçekte.' : ''} Hedef itki ucu ${trNum(c.tp1, c.mid)}, sonra ${trNum(c.tp2, c.mid)}.${wv && o.waveNote ? ` İç sayım (ZigZag ${fibTxt(wv.kIn)}×ATR): ${wv.text} (yalnız bilgi; 16.11 ölçümünde sonucu ayırmadı).` : ''}`,
         draw: [{ kind: 'hline', price: c.mid, color: '#7cc4a8', label: `Giriş ${c.retr}×${c.ext}`, style: 'solid' }, { kind: 'hline', price: c.stop, color: '#ef7d7d', label: 'Stop', style: 'dashed' }, { kind: 'hline', price: c.tp1, color: '#4cc24c', label: 'H1 (itki ucu)', style: 'dotted' }, { kind: 'hline', price: c.tp2, color: '#4cc24c', label: 'H2', style: 'dotted' },
           ...clusterDraw(pts, c, ctx.last)],
-        meta: { retr: c.retr, ext: c.ext, diffAtr: c.diff, target2: c.tp2, bRet: c.bRet, points: pts.map((p) => ({ i: p.i, price: p.price })), k: pick.k, ...(wv ? { wave: { imp: wv.imp.cls, a: wv.a.cls, impM: wv.imp.m, aM: wv.a.m, kIn: wv.kIn, text: wv.text } } : {}) },
+        meta: { retr: c.retr, ext: c.ext, ...(o.log ? { log: true } : {}), diffAtr: c.diff, target2: c.tp2, bRet: c.bRet, points: pts.map((p) => ({ i: p.i, price: p.price })), k: pick.k, ...(wv ? { wave: { imp: wv.imp.cls, a: wv.a.cls, impM: wv.imp.m, aM: wv.a.m, kIn: wv.kIn, text: wv.text } } : {}) },
       }));
     }
   }
@@ -136,12 +147,12 @@ export function detect(ctx) {
     const { from, to, d, len } = leg;
     // Geri çekilme: bacağın ucundan geriye
     for (const r of o.retr) {
-      const p = to.price - d * r * len;
+      const p = o.log ? to.price * (from.price / to.price) ** r : to.price - d * r * len;
       levelsAll.push({ leg: li, kind: 'retr', r, price: p, dir: d === 1 ? 'long' : 'short', label: `%${(r * 100).toFixed(1).replace('.0', '')}` });
     }
     // Uzantı: bacağın bitiminden sonraki düzeltmeden hedef — basitçe ucun ötesi
     for (const r of o.ext) {
-      const p = from.price + d * r * len;
+      const p = o.log ? from.price * (to.price / from.price) ** r : from.price + d * r * len;
       levelsAll.push({ leg: li, kind: 'ext', r, price: p, dir: d === 1 ? 'long' : 'short', label: `${r}×` });
     }
   });
@@ -159,7 +170,7 @@ export function detect(ctx) {
       target: leg.to.price,
       note: `Fiyat son ${leg.d === 1 ? 'yükseliş' : 'düşüş'} bacağının ${l.label} geri çekilme seviyesinde${golden ? ' (altın bölge)' : ''}.`,
       draw: [{ kind: 'hline', price: l.price, color: '#7cc4a8', label: `Fib ${l.label}`, style: 'dashed' }],
-      meta: { r: l.r, leg: l.leg, legFrom: leg.from.price, legTo: leg.to.price, bacaklar: [uclar(l.leg)] },
+      meta: { r: l.r, leg: l.leg, legFrom: leg.from.price, legTo: leg.to.price, ...(o.log ? { log: true } : {}), bacaklar: [uclar(l.leg)] },
     }));
   }
   // 2) Çakışma: iki bacağın seviyeleri aynı fiyatta (≤ 0.5 ATR); fiyata en yakın 2 tanesi
@@ -184,7 +195,7 @@ export function detect(ctx) {
         index: ctx.last, status: dist <= o.nearAtr ? 'active' : 'forming',
         note: `Son bacağın ${x.kind === 'retr' ? 'geri çekilme' : 'uzantı'} ${x.label} ile önceki bacağın ${y.kind === 'retr' ? 'geri çekilme' : 'uzantı'} ${y.label} seviyesi çakışıyor (fiyata ${dist.toFixed(1)}×ATR).`,
         draw: [{ kind: 'hline', price: mid, color: '#7cc4a8', label: `Fib ${x.label}≈${y.label}`, style: 'solid' }],
-        meta: { a: x, b: y, dist, bacaklar: [uclar(0), uclar(1)] },
+        meta: { a: x, b: y, dist, ...(o.log ? { log: true } : {}), bacaklar: [uclar(0), uclar(1)] },
       }));
     }
   }
@@ -199,7 +210,7 @@ export function detect(ctx) {
       target: l.price,
       note: `Son bacağın ${l.label} uzantısı: olası hedef.`,
       draw: [{ kind: 'hline', price: l.price, color: '#7cc4a8', label: `Hedef ${l.label}`, style: 'dotted' }],
-      meta: { r: l.r, bacaklar: [uclar(0)] },
+      meta: { r: l.r, ...(o.log ? { log: true } : {}), bacaklar: [uclar(0)] },
     }));
   }
   return out;

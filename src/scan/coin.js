@@ -19,7 +19,7 @@ export const FAMILIES = [
   { id: 'wyckoff', label: 'Wyckoff', detectors: ['wyckoff'] },
 ];
 export const detectorsFor = (familyIds) => [...new Set(FAMILIES.filter((f) => familyIds.includes(f.id)).flatMap((f) => f.detectors))];
-const DET_OPTS = { fibonacci: { clusterKs: [2, 3, 4], bRetr: [0.382, 1.0] } };
+const DET_OPTS = { fibonacci: { clusterKs: [2, 3, 4], bRetr: [0.382, 1.0], log: true, tp2Ext: 0.236 } }; // log, −0,236: Fi ile aynı
 const TF_W = { '1D': 3, '4H': 2, '1H': 1, '15m': 0.5, '5m': 0.25 };
 
 /** Son iki tepe ve iki dibe göre yapı: up (HH+HL), down (LH+LL), mixed. Fiyat son dibin altına/tepenin üstüne çıktıysa kırılım. */

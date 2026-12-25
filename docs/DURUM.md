@@ -552,3 +552,16 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Sebep: ATOM 4H kesişimi kurala uyuyordu ama hacimde ilk 50'nin dışındaydı, hiç taranmadı. Artık ilk 50 + `ayar.coinler` (en çok 40, kişi başına).
 - `phi coinler [BTC ETH … | -]`: listeyi gösterir / değiştirir. Liste yalnız sunucuda durur, repoda değil. Kural ve bot değişmedi; yalnız kapsam.
 - Testler 709 (707 geçti, 2 todo).
+
+## 25.12.2026 (yerel oturum, gece 3) — Fi hocanın derslerine göre gözden geçirildi: Hoca kontrolü, log ölçek, −0,236
+- **Hoca kontrolü** (`src/scan/hoca.js`, saf): kesişim kurulumunda 5 madde ✓ / ✗ / belli değil: yavaş geliş, itki 5 parça, düzeltmenin yapısı (zikzak / flat / W-X-Y), son bacak,
+  üçüncü ölçü (iç −0,236, kanal, yatay seviye, hacim). Kartta "Hoca: x uyuyor, y uymuyor", ayrıntıda gerekçesi. Kart elenmez; hızlı gelen, yakınların sonuna iner. Kurulumda "Puan / 100" kalktı
+  (yalnız fiyatın yakınlığını ölçüyordu).
+- **Ölçü hocanın ayarına çekildi, yalnız Fi ve tarayıcı arayüzünde:** Fib log ölçekte, ikinci hedef −0,236 (`FI_KURAL`, `withEw`); biten ABC'de plan giriş 1,272, stop 0,886, hedef −0,236 (`hocaSeviye`, `meta.hocaPlan`).
+  Bot, Telegram ve eski ölçümler doğrusal / 0,272 ile aynen kalır. Son 48 saatte 50 coinde kurulum sayısı doğrusal 16, log 22.
+- **Ölçüm:** "yavaş gelirse al" geçmedi (`docs/arastirma/on-kayit-hoca-kontrol.md`); bu yüzden filtre değil, okuma yardımı.
+- Sunucu, kurulum bölgede ilk görüldüğünde işaretleri `hoca-kayit.jsonl` dosyasına yazar (ileriye dönük ölçüm için).
+- Kodlanmayan ders konuları: RSI çizgisi kırılması, üçgenin E'si, X'ten giriş, iki senaryo. Sayım kural seti ("Kurs") zaten bu derslerin föylerinden; kırılmaz kurallarla çelişki bulunmadı.
+- Takibe alınamayan kurulum (stop > %5, stop ya da hedef 1 geçilmiş) Fi'de listelenmez ve bildirilmez (kullanıcı kararı). Telegram botu aynı kalır.
+- Denetimden sonra: fiyat bölgeye taramalar arasında girerse Hoca sonucu canlı saate göre yenilenir (`hocaCanli`); takibe alınca o anki hâli kayıtla saklanır; Fi'nin bütün Fib'leri ve coin analizi aynı log ayarını kullanır.
+- Testler 720 (718 geçti, 2 todo).
