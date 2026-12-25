@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798210002156,
+ "updatedAt": 1798210906937,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -8952,6 +8952,58 @@
     "paperStatus": "be"
    },
    "paperDone": true
+  },
+  "ALGO|4H|long|30|1798209934776": {
+   "id": "ALGO|4H|long|30|1798209934776",
+   "coin": "ALGO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798209934776,
+   "createdAt": 1798210906937,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.106266,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-e60c76036a65eec7-E",
+     "at": 1798210906937,
+     "qty": 200894,
+     "price": 0.10627,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALGOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.10627,
+    "stop": 0.10155,
+    "tp1": 0.11464,
+    "tp2": 0.12122,
+    "early": 0.10754,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 200894,
+   "riskUsd": 948.2197,
+   "riskTarget": 948.22,
+   "leverage": 15,
+   "lastAtCreate": 0.1063
   }
  },
  "insts": {
@@ -12032,6 +12084,16 @@
    "ev": "kapanış",
    "R": 0.132,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1798210906937,
+   "id": "ALGO|4H|long|30|1798209934776",
+   "symbol": "ALGOUSDT",
+   "ev": "emir",
+   "qty": 200894,
+   "entry": 0.10627,
+   "stop": 0.10155,
+   "lev": 15
   }
  ],
  "lastError": null
