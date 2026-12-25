@@ -48,14 +48,14 @@ export function hocaCanli(h, pts, simdi) {
 export const hocaSay = (h) => [true, false, null].map((o) => h.madde.filter((x) => !x.sart && (x.ok ?? null) === o).length);
 /**
  * mum: kapanmış + canlı mumlar; pts: [P0, P1, A, B] ({ i, price }); giris: bölge ortası; atr; k: kurulumu bulan ZigZag eşiği.
- * say(a, b): bacağın alt dilimdeki sayımı (altdilim.js) → { cls, tf, pivots } | null; verilmezse ya da net değilse kendi diliminde yarı eşikle
- * sayılır (ölçülen tanım budur). say verilince sonuçta ic: sayılan bacakların iç dönüşleri.
+ * say(a, b): bacağın alt dilimdeki sayımı (altdilim.js) → { cls, tf, pivots } | null; verilmezse kendi diliminde yarı eşikle
+ * sayılır (ölçülen tanım budur); verilip net çıkmazsa "net sayılamadı" denir, kaba sayıma dönülmez. say verilince sonuçta ic: sayılan bacakların iç dönüşleri.
  * son: bakılan mum (vars. sonuncu); degdi: fiyat son mumda bölgede sayılsın mı (yoksa mumlardan bakılır).
  * → { madde: [{ id, ad, ok: true | false | null, bekler?, metin }], n, of, hal } ; hal: 'hizli' | 'bekle' | 'yavas'
  */
 export function hocaKontrol({ mum, pts, giris, atr, k = 2, son = mum.length - 1, bolgeAtr = 0.35, say = null }, o = HOCA) {
   const [P0, P1, A, B] = pts, d = P1.price > P0.price ? 1 : -1, t = (i) => mum[i].time, esik = (k / 2) * atr, dip = (m) => (d === 1 ? m.low : m.high);
-  const ic = [], bak = (a, b) => { const x = say?.(a, b); if (x) { if (x.pivots.length > 2) ic.push(x.pivots); return { cls: x.cls, dil: ` (${x.tf} grafikte)`, not: x.olasi5 ? `net değil (${x.tf} grafikte): 3 parça gibi duruyor, 5 parça da sayılabilir` : x.cls === 'one' ? `dümdüz (${x.tf} grafikte): en büyük geri çekilme %${Math.round(x.geri * 100)}, içi ayırt edilmiyor` : null }; } return { cls: legClass(mum, a, b, esik)?.cls ?? null, dil: '' }; };
+  const ic = [], bak = (a, b) => { const x = say?.(a, b); if (x) { if (x.pivots.length > 2) ic.push(x.pivots); return { cls: x.cls, dil: ` (${x.tf} grafikte)`, not: x.olasi5 ? `net değil (${x.tf} grafikte): 3 parça gibi duruyor, 5 parça da sayılabilir` : x.cls === 'one' ? `dümdüz (${x.tf} grafikte): en büyük geri çekilme %${Math.round(x.geri * 100)}, içi ayırt edilmiyor` : null }; } return { cls: say ? null : legClass(mum, a, b, esik)?.cls ?? null, dil: '' }; };
   const yokM = say ? 'alt dilimlerde de net sayılamadı' : 'bu dilimde sayılamadı';
   let deg = null, uc = null;
   for (let i = B.i + 1; i <= son; i++) {

@@ -576,3 +576,4 @@ kısa bir giriş eklenir. Eski girişler silinmez.
 - Üç bağımsız denetimden sonra: 5'li sayımı 2. ve 4. dalga farklı boydayken de bulur; RSI paneli Tara'nın uyumsuzluk sinyaliyle aynı şeyi söyler ve fiyatta da çizer; stopu görmüş X / E kartı düşer; alt dilim isteği
   bildirimi en çok 5 sn, turu en çok 25 sn bekletir; ters yönlü sonuç ayrıntıda yazar; `hoca-kayit.jsonl` satırında `tanim: 2` ve `alt` alanı.
 - Testler 733 (731 geçti, 2 todo).
+- Kullanıcı kararı (25.12): 5m kurulum için taranmaz; yalnız 15m kurulumun dalgalarını saymakta kullanılır. Alt dilimde net çıkmayan bacak artık kaba sayıma dönmez, "net sayılamadı" yazar.

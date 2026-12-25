@@ -83,3 +83,7 @@ test('alt dilim gelmezse kurulum beklemez', async () => {
   for (let s0 = 1; s0 < 400 && !bulundu; s0++) { let s = s0 * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, m = []; let p = 100; for (let i = 0; i < 260; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.04; m.push({ time: i * S, open: o, high: Math.max(o, p) * 1.003, low: Math.min(o, p) * 0.997, close: p, volume: 1 }); } const x = { coin: 'X', instId: 'X-USDT-SWAP', tf: '1H', candles: m }; if (kurulumlarOf(x).length) bulundu = x; }
   const simdi = Date.now; Date.now = () => 260 * S; try { const l = kurulumlarAlt(bulundu, () => new Promise(() => {}), undefined, 40); assert.equal((await l).length, kurulumlarOf(bulundu).length); } finally { Date.now = simdi; }
 });
+test('alt dilimde net çıkmayan bacak kendi dilimindeki kaba sayıma dönmez', async () => {
+  const { hocaKontrol } = await import('../src/scan/hoca.js'), m = yol(100, [[6, 110], [5, 105], [12, 130], [6, 121], [8, 140], [20, 122], [10, 134], [15, 118]]), P = [[0, 100], [36, 140], [56, 122], [66, 134]].map(([i, price]) => ({ i, price })), x = { mum: m, pts: P, giris: 117, atr: 3, k: 2 }, itki = (h) => h.madde.find((y) => y.id === 'itki');
+  assert.equal(itki(hocaKontrol(x)).ok, true); const h = itki(hocaKontrol({ ...x, say: () => null })); assert.equal(h.ok, null); assert.match(h.metin, /alt dilimlerde de net sayılamadı/);
+});
