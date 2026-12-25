@@ -68,17 +68,6 @@
    "lastSeen": 1797939955173,
    "silent": false
   },
-  "FIL|SELL|1797768000000|1797854400000": {
-   "coin": "FIL",
-   "direction": "SELL",
-   "candKey": "FIL|SELL|1797768000000|1797854400000|1797883200000",
-   "trigger": 0.4388239376553834,
-   "sl": 0.4653868,
-   "updates": 0,
-   "sentAt": 1797893148884,
-   "lastSeen": 1797916532327,
-   "silent": false
-  },
   "BCH|SELL|1797768000000|1797854400000": {
    "coin": "BCH",
    "direction": "SELL",
@@ -112,28 +101,6 @@
    "lastSeen": 1797917446219,
    "silent": false
   },
-  "BNB|SELL|1797796800000|1797883200000": {
-   "coin": "BNB",
-   "direction": "SELL",
-   "candKey": "BNB|SELL|1797796800000|1797883200000|1797897600000",
-   "trigger": 438.2105700444086,
-   "sl": 453.61754,
-   "updates": 0,
-   "sentAt": 1797907532557,
-   "lastSeen": 1797916532327,
-   "silent": false
-  },
-  "LTC|SELL|1797811200000|1797883200000": {
-   "coin": "LTC",
-   "direction": "SELL",
-   "candKey": "LTC|SELL|1797811200000|1797883200000|1797897600000",
-   "trigger": 41.64295008280104,
-   "sl": 43.198040000000006,
-   "updates": 0,
-   "sentAt": 1797907532557,
-   "lastSeen": 1797916532327,
-   "silent": false
-  },
   "BTC|SELL|1797782400000|1797883200000": {
    "coin": "BTC",
    "direction": "SELL",
@@ -145,17 +112,6 @@
    "lastSeen": 1797971441841,
    "silent": false
   },
-  "ETH|SELL|1797796800000|1797883200000": {
-   "coin": "ETH",
-   "direction": "SELL",
-   "candKey": "ETH|SELL|1797796800000|1797883200000|1797897600000",
-   "trigger": 1473.7647603937958,
-   "sl": 1553.89288,
-   "updates": 0,
-   "sentAt": 1797909330210,
-   "lastSeen": 1797916532327,
-   "silent": false
-  },
   "BNB|SELL|1797667200000|1797883200000": {
    "coin": "BNB",
    "direction": "SELL",
@@ -165,17 +121,6 @@
    "updates": 0,
    "sentAt": 1797909330210,
    "lastSeen": 1797971441841,
-   "silent": false
-  },
-  "INJ|SELL|1797710400000|1797883200000": {
-   "coin": "INJ",
-   "direction": "SELL",
-   "candKey": "INJ|SELL|1797710400000|1797883200000|1797912000000",
-   "trigger": 4.746132253805967,
-   "sl": 5.2765960000000005,
-   "updates": 0,
-   "sentAt": 1797912054523,
-   "lastSeen": 1797916532327,
    "silent": false
   },
   "STRK|BUY|1797465600000|1797825600000": {
@@ -846,7 +791,7 @@
    "sl": 0.0008730342,
    "updates": 0,
    "sentAt": 1798136131285,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "silent": false
   },
   "PEPE|BUY|1797998400000|1798128000000": {
@@ -857,7 +802,7 @@
    "sl": 0.0000037894490000000004,
    "updates": 0,
    "sentAt": 1798142448913,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "silent": false
   },
   "GALA|SELL|1797624000000|1797955200000": {
@@ -868,7 +813,7 @@
    "sl": 0.00113015,
    "updates": 0,
    "sentAt": 1798146948119,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "silent": false
   },
   "ALGO|BUY|1798027200000|1798128000000": {
@@ -879,7 +824,7 @@
    "sl": 0.10645998,
    "updates": 0,
    "sentAt": 1798162240039,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "silent": false
   }
  },
@@ -3489,7 +3434,7 @@
    "coin": "ALGO",
    "direction": "BUY",
    "at": 1797930052359,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "entry": 0.10101,
    "sl": 0.08458056,
    "tps": [
@@ -3706,7 +3651,7 @@
    "coin": "ENA",
    "direction": "BUY",
    "at": 1797976853812,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "entry": 0.12306,
    "sl": 0.09768684000000001,
    "tps": [
@@ -4177,7 +4122,7 @@
    "coin": "HYPE",
    "direction": "BUY",
    "at": 1798047931455,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "entry": 67.999,
    "sl": 62.650696,
    "tps": [
@@ -4231,7 +4176,7 @@
    "coin": "PIEVERSE",
    "direction": "BUY",
    "at": 1798070457149,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "entry": 4.0797,
    "sl": 3.4432187999999995,
    "tps": [
@@ -4303,7 +4248,7 @@
    "coin": "PEPE",
    "direction": "BUY",
    "at": 1798156851277,
-   "lastSeen": 1798175731181,
+   "lastSeen": 1798176646067,
    "entry": 0.0000039133,
    "sl": 0.000003766849,
    "tps": [
@@ -14921,5 +14866,5 @@
    "warned": false
   }
  ],
- "updatedAt": 1798175731181
+ "updatedAt": 1798176646067
 }
