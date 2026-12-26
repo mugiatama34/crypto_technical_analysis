@@ -35,3 +35,31 @@ Eski tanım yeni dönemde; üç grup (yavaş / tartışmalı / hızlı); büyük
 
 ## Bilinen sınırlar
 Yeni dönemde bugüne kadar yaşayan coinler var (batmışlar yok). Borsa farklı (Bybit ↔ OKX). Fonlama sabit varsayıldı, 2021'de daha yüksekti. Coinler birlikte oynar (gün bloku bunu kısmen karşılar).
+
+## Sonuç (26.12.2026; `docs/backtest/yavas-buyuk.json`; ön kayıt commit'i e22c7c9 08:08:57, koşu 08:09:01)
+**Soru 1: geçmedi.** Büyük itkiye göre yavaş gelen kurulumlar yeni dönemde daha iyi değil.
+
+| Dönem | Yavaş ort. R / PF (n) | Hızlı ort. R / PF (n) | Fark, %95 aralık | Hedge'li fark |
+|---|---|---|---|---|
+| **2021–2023 (yeni)** | −0,023 / 0,97 (1538) | +0,035 / 1,05 (2222) | −0,058, −0,191 … +0,079 | −0,015 |
+| 2024–2026 (bilinen) | +0,047 / 1,07 (620) | −0,070 / 0,90 (884) | +0,117, −0,064 … +0,300 | +0,028 |
+
+- Eski tanım (son bacak) yeni dönemde: +0,049R, −0,107 … +0,189; hedge'li +0,090, −0,017 … +0,201. O da ayırt edilemiyor.
+- "Tartışmalı" (küçüğe yavaş, büyüğe hızlı) yeni dönemde +0,091R, bilinen dönemde −0,022R: yönü yok.
+- Kesişimin kendisi yeni dönemde +0,011R (3760 işlem): kenar yok, 2024–2026 ile aynı.
+- **"Yavaş gelirse al" için başka süre tanımı denenmez.** İki tanım, iki dönem: işaret bile sabit değil. Kartta okuma notu olarak kalır.
+
+**Soru 2: uzaklığın ötesinde bilgi taşımıyor.** A 3'lüyken 0,886'dan dönen B'nin ardından fiyat, itki ucunu aşmadan A'nın sonuna:
+
+| Dönem | Gerçekleşen (n) | Yalnız uzaklıkla beklenen | Fark, %95 aralık | C 1,272'ye ulaştı |
+|---|---|---|---|---|
+| 2021–2023 | %64,1 (3440) | %63,5 | +0,6 puan, −1,5 … +2,6 | %47 |
+| 2024–2026 | %65,1 (1336) | %65,2 | 0,0 puan, −2,8 … +2,6 | %50 |
+
+- "Kesin" değil, "%90" da değil: üçte ikisi. Rastgele üretilmiş fiyatta da aynı oran çıkıyor (%65).
+- Sınır: hocanın göz kararı (kanal, iç ABC'nin 1,27'si, büyük resim) kodlanmadı; ölçülen, kuralın yazılı hâli.
+
+### Bağımsız sağlama
+- 25.12 sayıları (1504 işlem, eski tanım) birebir yeniden çıktı. Grup farkları ayrı Python koduyla aynı.
+- 0,886 kuralı ayrı yazılmış ZigZag ile (1H, k 2, iç sayım yok): 7017 an, %66,7, beklenen %66,6.
+- Yönsüz rastgele fiyatta araç kenar göstermiyor (koşudan önce sınandı).

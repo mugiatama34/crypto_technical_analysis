@@ -587,5 +587,11 @@ Bağımsız teknik analist 14 grafiği kör okudu: 6 aynı, 5 tartışmalı, 2 a
 - **RSI:** fiyat bölgeye gelmeden uyum "Şimdilik", sayılmaz.
 - **Kayıt:** `hoca-kayit.jsonl` `tanim: 3`; `n` ve `madde.yavas` eski anlamda, yeni alanlar `yavasB`, `buyukOran`, `buyukSaat`, `degme`.
 - Kontrol listesinde fiyat girişi geçtiyse "bölge bekleniyor" denmez.
-- **Ölçülmeyi bekleyen:** "yavaş geliş"in büyük itkiye göre tanımı. 25.12 ölçümü son ZigZag bacağını itki saydı; ders bütün 5'li hareketi sayar, o sonuç dersi tam sınamadı. Ön kayıt yazılmadan koşulmaz; aynı 36 ay çok kez görüldüğü için geçse de yalnız aday olur.
+- (Aşağıdaki kayıtta ölçüldü.) "Yavaş geliş"in büyük itkiye göre tanımı. 25.12 ölçümü son ZigZag bacağını itki saydı; ders bütün 5'li hareketi sayar, o sonuç dersi tam sınamadı. Ön kayıt yazılmadan koşulmaz; aynı 36 ay çok kez görüldüğü için geçse de yalnız aday olur.
 - Testler 744 (742 geçti, 2 todo). Üç bağımsız ajan denetledi (ekran, kullanıcı, teknik mantık); engelleyiciler düzeltildi ve yeniden sınandı.
+
+## 26.12.2026 (2) — Ölçüm: "yavaş gelirse al" büyük itkiye göre, 0,886 kuralı
+- Ön kayıt `docs/arastirma/on-kayit-yavas-buyuk.md` (koşudan önce commit edildi). Yeni veri: Bybit 2021–2023, 122 coin (`backtest/lab/eski-veri.mjs`, önbellek repoda değil). Koşu 8 süreçle 3 sn.
+- **Geçmedi:** yavaş − hızlı −0,058R. **0,886'dan dönen B:** %64–65, uzaklığın verdiği orandan farksız. Canlıya kural konmadı; kartlarda okuma notu olarak kalır.
+- Fi'de görülen eksik: A'nın içi kuralı bozuk 5 parçaysa kart "kurala uymuyor" diyor; derste bu itki olamaz, yani A 3'lüdür ve B derinse flat okunur (ATOM 26.12). Kullanıcı kararı bekleniyor.
+- Testler 747 (745 geçti, 2 todo).
