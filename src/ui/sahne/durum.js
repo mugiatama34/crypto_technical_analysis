@@ -12,7 +12,9 @@ import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
 import { satirOf, kurulumlarAlt, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
 import { GEVSEK } from '../../scan/gevsek.js';
-import { hocaCanli, cDegil } from '../../scan/hoca.js';
+import { yapiOku } from '../../scan/yapi.js';
+import { oku } from './okuma.js?v=1';
+import { hocaSay, hocaCanli, cDegil } from '../../scan/hoca.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
 import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
@@ -161,6 +163,15 @@ export function gorunumR(r) {
   else v.planYok = planNeden(r);
   return bitir(v);
 }
+const yapilar = new WeakMap();
+/** Tara satırının okuması: aynı coin ve dilimde alınabilir kurulum kartı varsa (puan ters yönde olsa da) onun yönü ve sayıları, yoksa hocanın yapısı, yoksa plan. */
+export function okuR(r) {
+  if (!yapilar.has(r)) { const t = effectiveDetectors({ ...D.ayar, preset: 'all', detectors: null, weights: {} }).detectorOpts, e = D.tara.dedektor; yapilar.set(r, yapiOku(r, { detectorOpts: t, calisti: !!e?.ids.includes('elliott') && JSON.stringify(e.detectorOpts) === JSON.stringify(t) })); }   // hazır arama ne olursa olsun yapı aynı ayarla okunur
+  const l = D.kur.liste.filter((k) => k.coin === r.coin && k.tf === r.tf && !k.engel).map(gorunumK), kart = l.find((k) => k.yon === r.direction) || l.find((k) => !['stop', 'bozuk', 'hedef'].includes(k.yer)) || null, p = planOf(r);
+  return { ...oku(r, { plan: p, planYok: p ? '' : planNeden(r), kart, yapi: yapilar.get(r), say: kart?.hoca?.madde ? hocaSay(kart.hoca) : null, fiyat: canli(r.instId, r.price, D.tara.ozet?.at).fiyat }), hane: haneBul(r.coin, r.price) };
+}
+/** Taramayı değiştiren ayarların izi: farklıysa eldeki liste eski ayarın. */
+export const ayarIzi = (s) => JSON.stringify([s.preset, s.detectors, s.weights, s.timeframes, String(s.universe), s.universe === 'manual' ? s.manualCoins : '', s.ew]);
 /** Tara satırının konumu: ayrıntıyla aynı fiyat ve aynı işlev. */
 export const konumR = (r) => { const p = planOf(r); return p ? konum({ yon: r.direction, giris: p.entry, stop: p.stop, h1: p.tp1, bolge: p.zone, atr: r.atr, ...canli(r.instId, r.price, D.tara.ozet?.at) }) : 'Plan yok'; };
 /** Aynı coinin açılışta görünen öteki kurulum kartları. */
@@ -349,7 +360,7 @@ export async function tara() {
   const s = D.ayar, { ids, weights, detectorOpts } = effectiveDetectors(s), elle = s.universe === 'manual' ? s.manualCoins.split(/[\s,;]+/).filter(Boolean) : null;
   if (elle && !elle.length) { T.hata = 'Coin listesi boş. En az bir coin yaz (ör. BTC, ETH).'; yay('tara'); return; }
   const satirlar = [], t0 = Date.now(); let yeniden = 0;
-  Object.assign(T, { suruyor: true, iptal: new AbortController(), satirlar, hata: '', ilerleme: [0, 0, ''], ozet: null }); yay('tara');
+  Object.assign(T, { suruyor: true, iptal: new AbortController(), satirlar, hata: '', ilerleme: [0, 0, ''], ozet: null, ayarAn: ayarIzi(s), dedektor: { ids, detectorOpts } }); yay('tara');
   try {
     await kaynakHazir;
     const r = await runScan({ timeframes: s.timeframes, topN: elle ? 0 : +s.universe, manualCoins: elle, detectors: ids, weights, detectorOpts }, {
@@ -364,7 +375,7 @@ export async function tara() {
   } catch (e) {
     T.ozet = { at: Date.now(), iptal: e.name === 'AbortError', coin: new Set(satirlar.map((x) => x.coin)).size, tfs: s.timeframes, sn: Math.round((Date.now() - t0) / 1000), hata: satirlar.filter((x) => x.error).length, neden: '' };
     if (e.name !== 'AbortError') { T.hata = `Tarama durdu. ${hataMetni(e.message)}`; console.warn(e); }
-  } finally { T.suruyor = false; T.iptal = null; T.ilerleme = null; yay('tara'); kontrolHepsi(); }
+  } finally { T.suruyor = false; T.iptal = null; T.ilerleme = null; yay('tara'); if (D.ayar.minCheck > 0) kontrolHepsi(); }
 }
 export const taramayiDurdur = () => D.tara.iptal?.abort();
 export { sunucuVar };

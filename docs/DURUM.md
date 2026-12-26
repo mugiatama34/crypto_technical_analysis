@@ -636,3 +636,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - **Üçgen:** `nextDirection` tamamlanmamış üçgende yönü ters veriyordu. `ucgenYon` seçeneğiyle düzeltildi; yalnız arayüz açar (`settings.js`, `scan/coin.js`). **Botta eski yön duruyor**, değiştirmeden önce ölçülmeli.
 - **Hedef 1:** `minRR: 0` yüzünden hep 1,5R'ydi. `hedefYapi`: 1R–3R arasındaki ilk küme hedefi ya da kırılmamış tepe/dip, yoksa 1,5R. 1R'den yakın kırılmamış uç `plan.onde` ile taşınır, ayrıntıda ve paylaşım kartında uyarı olur. Arayüzün ortak plan ayarı `src/scan/gevsek.js`.
 - Bot aynı: 100 satırda (50 coin × 1H, 4H) puan, sinyal ve planlar eski kodla birebir. Kurulum kartları aynı. Testler 763 (761 geçti, 2 todo).
+
+## 26.12.2026 (9) — Tara: yakınlık listesi ve coin sayfası (kullanıcı: "Evet, C ve B ile yap")
+- Liste coin başına tek sıra; cetvelde biter / beklenen yer / fiyat. Sıra beklenen yere yakınlığa göre, puan sıralamaya girmez. Canlı fiyatta sıra ve dilim sabit, sayılar yerinde yenilenir. Puana göre sıralama kutusu kalktı (klasik görünümde duruyor).
+- Okuma sırası (`src/ui/sahne/okuma.js`): kurulum kartı (puan ters yönde olsa da kartın yönü) → hocanın yapısı (`src/scan/yapi.js`: 3. dalga bölgesi, biten ABC, üç nokta) → plan. Yapı, seçilen hazır aramadan bağımsız okunur.
+- "Hocanın yapısı var" şartı: kart, biten ABC ya da en az 2 maddesi uyan ve uyanı uymayandan çok 3. dalga; stop en çok %5, fiyat en çok %10 uzakta. **Gösterim eşikleri, ölçülmedi**; puana, bildirime ve bota girmez.
+- Dar stopta grafikteki stop yazısı girişin öteki yanına geçiyordu, düzeldi (bütün Fi grafikleri).

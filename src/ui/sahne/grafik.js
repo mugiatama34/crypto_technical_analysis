@@ -44,8 +44,9 @@ function rsiPanel(r, { x, bas, w, mw, y0 }) {
   <text class="k" x="${w - 12}" y="${f1(Y(50) + 5)}" text-anchor="end" style="fill:#c9b8ff">RSI ${Math.round(s[1])}</text></g>`;
 }
 let no = 0;
-/** kat: açık çizim katmanları; açıkken pencere en eski noktayı içine alacak kadar genişler. */
-export function grafik(k, { w, h, n, kisa, kat = [], rsi = null }) {
+/** adli: çizim katmanı açıkken de seviyelerin adı yazılır (Tara'nın coin sayfası).
+ * kat: açık çizim katmanları; açıkken pencere en eski noktayı içine alacak kadar genişler. */
+export function grafik(k, { w, h, n, kisa, kat = [], rsi = null, adli = false }) {
   let m = k.mum || [];
   kat = kat.filter(Boolean); const eski = Math.min(...kat.map((K) => K.bas ?? Infinity)), genis = kat.length > 0;
   const icinde = (t) => { let i = -1; for (let j = 0; j < m.length && m[j][0] <= t; j++) i = j; return i; };
@@ -58,7 +59,7 @@ export function grafik(k, { w, h, n, kisa, kat = [], rsi = null }) {
   const fiyatlar = [...(plan ? [k.stop, son, k.giris] : [...bol].filter(Number.isFinite)), ...kat.flatMap((K) => K.uclar)];
   const lo = Math.min(...m.map((c) => c[3]), ...fiyatlar), hi = Math.max(...m.map((c) => c[2]), ...fiyatlar), y = (p) => ust + ((hi - p) / (hi - lo || 1)) * (h - ust - alt);
   // Pozisyon alanı: girilmemişse son mumun sağındaki boşlukta; girilmişse giriş mumundan başlar, kapandıysa kapanış mumunda biter.
-  const kutu = Math.round(kisa ? w * 0.34 : genis ? Math.max(104, w * 0.26) : Math.max(166, w * 0.4)), mw = w - (!plan ? (rsi ? 66 : 14) : girdi ? (kisa ? 70 : 152) : kutu), adim = mw / m.length, x = (i) => (i + 0.5) * adim, g = Math.max(adim < 3 ? 1 : 2, adim * 0.62);
+  const kutu = Math.round(kisa ? w * 0.34 : genis && !adli ? Math.max(104, w * 0.26) : Math.max(166, w * 0.4)), mw = w - (!plan ? (rsi ? 66 : 14) : girdi ? (kisa ? 70 : 152) : kutu), adim = mw / m.length, x = (i) => (i + 0.5) * adim, g = Math.max(adim < 3 ? 1 : 2, adim * 0.62);
   const kx = !plan ? mw : girdi ? Math.max(0, icinde(girdi)) * adim : mw + 4, kx2 = girdi && k.kapandi ? Math.max(kx + 4, (icinde(k.kapandi) + 1) * adim) : w, d = k.yon === 'long' ? -1 : 1;
   const alan = (a, b, c, o) => `<rect x="${kx.toFixed(1)}" y="${Math.min(y(a), y(b)).toFixed(1)}" width="${(kx2 - kx).toFixed(1)}" height="${Math.abs(y(a) - y(b)).toFixed(1)}" fill="${c}" fill-opacity="${o}"/>`;
   const cz = (p, c, ek = '') => `<path d="M${kx.toFixed(1)} ${y(p).toFixed(1)}H${w}" stroke="${c}" stroke-width="1.5" ${ek}/>`;
@@ -72,13 +73,15 @@ export function grafik(k, { w, h, n, kisa, kat = [], rsi = null }) {
     // Etiketler çizginin iç tarafında; yakın düşenler birbirinden ayrılır.
     // Çok alçak kart grafiğinde (dar ekran + uyarı satırları) stop yazısı sığmaz; çizgisi ve altındaki sayı durur.
     const tek = kisa || !iki, l = [...(iki ? [['Hedef 2', k.h2, 'var(--art)']] : []), [tek ? 'Hedef' : 'Hedef 1', k.h1, 'var(--art)'], ['Giriş', k.giris, '#120a26'], ...(kisa && h < 100 ? [] : [['Stop', k.stop, 'var(--eks)']])]
-      .map(([a, p, c]) => ({ a, p, c, y: a === 'Giriş' ? yg : y(p) + (a === 'Stop' ? 1 : -1) * d * 13 })).sort((p, q) => p.y - q.y), ara = 23;
+      .map(([a, p, c]) => ({ a, p, c, y: a === 'Giriş' ? yg : y(p) + (a === 'Stop' ? 1 : -1) * d * 13 })), ara = 23;
+    const dk = kisa ? null : l.find((e) => e.a === 'Stop'); if (dk && (dk.y - yg) * -d < ara) dk.y = yg - d * ara;   // dar stopta yazı girişin öteki yanına geçmesin
+    l.sort((p, q) => p.y - q.y);
     l.forEach((e, i) => { e.y = Math.max(e.y, i ? l[i - 1].y + ara : 12); }); for (let i = l.length - 1; i >= 0; i--) l[i].y = Math.min(l[i].y, i < l.length - 1 ? l[i + 1].y - ara : h - (kisa ? 12 : 34));
     // Sıkışınca stopun yazısı kendi çizgisinin üstüne binmesin: çizginin dışına geçer
-    const st = l.find((e) => e.a === 'Stop'), sy = y(k.stop); if (st && Math.abs(st.y - sy) < 11) { const o = sy >= yg ? 14 : -14; st.y = sy + o; if (kisa && (st.y > h - 9 || st.y < 9)) st.y = sy - o; }   // kartta kenardan taşarsa iç yanda kalır
+    const st = l.find((e) => e.a === 'Stop'), sy = y(k.stop); if (st && Math.abs(st.y - sy) < 11) { const o = sy >= yg ? 14 : -14; if (kisa || (sy + o >= 12 && sy + o <= h - 24)) st.y = sy + o; if (kisa && (st.y > h - 9 || st.y < 9)) st.y = sy - o; }   // kartta kenardan taşarsa iç yanda kalır
     const sg = w - (kisa ? 14 : 12), dar = kisa || girdi;
     etiket = l.map((e) => { const gir = e.a === 'Giriş', fy = sayi(e.p, k.hane), yaz = kisa ? e.a : girdi ? `<tspan class="sa" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</tspan> ${fy}` : fy, pw = kisa ? e.a.length * 8.2 + 14 : (girdi ? e.a.length * 7.4 + 6 : 0) + fy.length * 8.7 + 14;
-      return `${gir ? `<rect x="${(dar ? sg - pw + 6 : kx).toFixed(1)}" y="${(e.y - 12).toFixed(1)}" width="${(dar ? pw : w - kx).toFixed(1)}" height="24" rx="${dar ? 12 : 0}" fill="#a78bfa"/>` : ''}<text class="k${gir || !(girdi || genis) ? '' : ' gol'}" x="${gir ? sg - 1 : sg}" y="${(e.y + 5).toFixed(1)}" text-anchor="end" style="fill:${e.c}">${yaz}</text>${dar || genis ? '' : `<text x="${kx + 8}" y="${(e.y + 5).toFixed(1)}" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</text>`}`; }).join('');
+      return `${gir ? `<rect x="${(dar ? sg - pw + 6 : kx).toFixed(1)}" y="${(e.y - 12).toFixed(1)}" width="${(dar ? pw : w - kx).toFixed(1)}" height="24" rx="${dar ? 12 : 0}" fill="#a78bfa"/>` : ''}<text class="k${gir || !(girdi || genis) ? '' : ' gol'}" x="${gir ? sg - 1 : sg}" y="${(e.y + 5).toFixed(1)}" text-anchor="end" style="fill:${e.c}">${yaz}</text>${dar || (genis && !adli) ? '' : `<text x="${kx + 8}" y="${(e.y + 5).toFixed(1)}" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</text>`}`; }).join('');
   }
   const uy = rsi?.uyumsuz && rsi.fiyat, uyum = uy && uy[0].t >= m[0][0] ? `<path d="M${x(icinde(uy[0].t)).toFixed(1)} ${y(uy[0].f).toFixed(1)}L${x(icinde(uy[1].t)).toFixed(1)} ${y(uy[1].f).toFixed(1)}" fill="none" stroke="#7fe7d2" stroke-width="2.2" stroke-linecap="round"/>` : '';   // uyumsuzluğun fiyat ayağı
   const cizim = genis ? katmanCiz(kat, { x, y, icinde, mw, ust, taban: h - alt, hane: k.hane }) : { alt: '', on: '' };
