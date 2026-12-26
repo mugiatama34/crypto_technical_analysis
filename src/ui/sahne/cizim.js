@@ -76,7 +76,7 @@ export function katmanOf(sinyal, { mum, atr, hane = 4, plan = [], alt = null, tf
       if (q.kind === 'line' && q.points?.length > 1) cz(q.points, q.style && q.style !== 'solid' ? 'kesik' : 'ana');
       else if (q.kind === 'marker') { const i = Math.max(0, Math.min(son, Math.round(q.i))), ust = q.position === 'aboveBar'; nk({ i, price: Number.isFinite(q.price) ? q.price : ust ? mum[i].high : mum[i].low }, cevir(q.text || ''), ust); }
       else if (q.kind === 'box') K.kutu.push({ t: T(q.from), t2: T(q.to), lo: q.lo, hi: q.hi, ad: cevir(q.label || '') });
-      else if (q.kind === 'hline' && !planda(q.price) && !(s.group === 'elliott' && /^(giriş|stop|h[12])/i.test(q.label || ''))) K.seviye.push({ f: q.price, t: null, ad: cevir(q.label || '').replace(/^EW (.)/, (_, c) => c.toLocaleUpperCase('tr-TR')), ana: true });
+      else if (q.kind === 'hline' && !planda(q.price) && !(s.group === 'elliott' && /^(giriş|stop|h[12])/i.test(q.label || ''))) K.seviye.push({ f: q.price, t: null, ad: cevir(q.label || '').replace(/^EW (.)/, (_, c) => c.toLocaleUpperCase('tr-TR')).replace(/^Hedef$/, 'Kalıp hedefi'), ana: true });
     }
     if (s.group === 'elliott') elliott();
     else {

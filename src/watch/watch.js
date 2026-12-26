@@ -2,6 +2,7 @@
 // ve sonraki mumlarla botun trackPlan'ı ile izlenir: bekliyor → girildi → TP1 → tamam | stop | süre doldu | kaçtı.
 // Saf fonksiyonlar + tarayıcı deposu (localStorage) + isteğe bağlı ☁ bulut eşitlemesi (özel GitHub deposu, cloud.js). DOM yok.
 // 20.11: yeni kayıtlarda canlı botun 3 kademeli çıkışı (erken hedef → TP1 → TP2; WATCH_EARLY). Eski kayıtlar (early alanı yok) eski kuralla.
+import { GEVSEK } from '../scan/gevsek.js';
 import { buildPlan, trackPlan, CLOSED, PLAN_DEFAULTS, earlyPriceOf, midOk } from '../../bot/plan.js';
 import { finalR, planOpenR, earlyR } from '../ui/signals-lib.js';
 import { loadCloud, syncDoc } from '../sync/cloud.js';
@@ -45,7 +46,7 @@ export const beklemeSaati = (tf) => (tf === '4H' ? 72 : PLAN_DEFAULTS.expireHour
 
 /** Taramadaki satırdan takip kaydı; plan kurulamazsa { error }. Eşikler gevşek: kullanıcı ne gördüyse onu dondurur. */
 export function makeWatch(row, now = Date.now()) {
-  const p = buildPlan(row, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
+  const p = buildPlan(row, GEVSEK);
   if (!p.ok) return { error: p.reason };
   return {
     id: `${p.key}|${now}`, key: p.key, coin: p.coin, instId: p.instId, tf: p.tf, direction: p.direction, d: p.d,

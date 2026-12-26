@@ -2,6 +2,7 @@
 // Sunucu (GET api/kurulumlar) ve sunucusuz sayfa aynı işlevi kullanır; ekrandaki sayılar takibe alınca dondurulanla aynıdır (makeWatch).
 import { clustersOf, FIB_ALERT_DEFAULTS } from '../../bot/fibalert.js';
 import { buildPlan } from '../../bot/plan.js';
+import { GEVSEK } from './gevsek.js';
 import { hocaKontrol, buyukItki, buyukYaz } from './hoca.js';
 import { dersAdaylari, rsiOku, rsiMadde } from './dersler.js';
 import { makeContext } from './context.js';
@@ -47,7 +48,7 @@ function kesisimler(satir, o, say) {
       hoca: rsiEkle(buyukEkle(hocaKontrol({ mum: all, pts: N, giris: s.entry, atr: c.atr, k: s.meta.k, bolgeAtr: o.zoneAtr, say }), all, N, s.entry, c.atr, o.zoneAtr), all, satir.candles.length - 1, N, d),
       mum: all.slice(-KURULUM_MUM).map((m) => [m.time, m.open, m.high, m.low, m.close]),
     };
-    const p = buildPlan(satirOf(k), { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
+    const p = buildPlan(satirOf(k), GEVSEK);
     if (p.ok) return [{ ...k, giris: p.entry, stop: p.stop, h1: p.tp1, h2: p.tp2, rr1: p.rr1, rr2: p.rr }];
     return []; // takibe alınamayan (ör. stop %5'ten uzak) kurulum listelenmez, bildirilmez (kullanıcı kararı, 25.12.2026)
   });
@@ -83,7 +84,7 @@ export function dersKurulumlari(satir, o = FI_KURAL, say = null) {
       hoca: { madde, n: madde.filter((y) => !y.sart && y.ok === true).length, of: madde.filter((y) => !y.sart).length, yapi: ad, ...(say ? { alt: true } : {}), ...(ic.length ? { ic } : {}), hal: null },
       mum: mum.slice(-KURULUM_MUM).map((m) => [m.time, m.open, m.high, m.low, m.close]),
     };
-    const pl = buildPlan(satirOf(k), { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
+    const pl = buildPlan(satirOf(k), GEVSEK);
     // Ölçümdeki süzgeç: stop en az %1, hedef 1 en az 1,7R
     if (!pl.ok || Math.abs(pl.entry - pl.stop) / pl.entry < 0.01 || pl.rr1 < 1.7) return []; var_.add(s.tur);
     return [{ ...k, giris: pl.entry, stop: pl.stop, h1: pl.tp1, h2: pl.tp2, rr1: pl.rr1, rr2: pl.rr }];

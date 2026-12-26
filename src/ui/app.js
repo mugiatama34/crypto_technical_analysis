@@ -6,6 +6,7 @@ import { makeContext } from '../scan/context.js';
 import { runDetectors } from '../scan/registry.js';
 import { UP_TF } from '../scan/regime.js';
 import { buildPlan } from '../../bot/plan.js';
+import { GEVSEK } from '../scan/gevsek.js';
 import { scenarioSignal } from '../scan/scenario.js';
 import { makeWatch, makeManualWatch, WATCH_TAGS, updateWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText, watchEventText } from '../watch/watch.js?v=12'; // sürüm: yeni dışa aktarım eklenince artır (eski önbellekle sayfa açılmaz)
 import { watchGroups, applyWatchCandles, watchEventLine } from '../watch/refresh.js?v=1';
@@ -295,7 +296,7 @@ const shareBtn = (attrs, cls = 'small') => `<button type="button" class="btn ${c
 function shareRow(r) {
   const pl = planOf(r);
   let reason = '';
-  if (!pl) { try { reason = buildPlan(r, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true }).reason || ''; } catch { /* */ } }
+  if (!pl) { try { reason = buildPlan(r, GEVSEK).reason || ''; } catch { /* */ } }
   const c = checkCache.get(r);
   shareCard(shareCardModel(r, pl, { checklist: c && !c.error ? c : null, now: state.scan?.at ?? Date.now(), noPlanReason: reason }), banner);
 }
@@ -330,7 +331,7 @@ const earlyCell = (p, ref, compute = false) => { const e = earlyOf(p, compute); 
 /** Satırın planı (takibe alınca dondurulacak olanla aynı: makeWatch'taki gevşek buildPlan); satır başına bir kez hesaplanır. */
 const planCache = new WeakMap();
 function planOf(r) {
-  if (!planCache.has(r)) { let p = null; try { const x = buildPlan(r, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true }); p = x.ok ? x : null; } catch { /* plan kurulamadı */ } planCache.set(r, p); }
+  if (!planCache.has(r)) { let p = null; try { const x = buildPlan(r, GEVSEK); p = x.ok ? x : null; } catch { /* plan kurulamadı */ } planCache.set(r, p); }
   return planCache.get(r);
 }
 
@@ -384,12 +385,12 @@ function withStruct(sigs, r) {
   if (state.settings.showStructure && r.candles?.length) { try { out = [...out, structureOverlay(makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }))]; } catch { /* yapı çizilemedi */ } }
   // Senaryo okları: botun planı (gevşek eşikle) → ana (yeşil) / alternatif (kırmızı) yol
   if (state.settings.showScenario !== false && r.best && r.candles?.length) {
-    try { const plan = buildPlan(r, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true }); if (plan.ok) out = [...out, scenarioSignal(plan, r.candles.length - (r.live ? 0 : 1), r.price)]; } catch { /* plan yok */ }
+    try { const plan = buildPlan(r, GEVSEK); if (plan.ok) out = [...out, scenarioSignal(plan, r.candles.length - (r.live ? 0 : 1), r.price)]; } catch { /* plan yok */ }
   }
   // Yol engelleri: giriş→TP2 şeridindeki ters FVG / OB (kutu) ve alınmamış likidite (kesikli çizgi); check list madde 8 ile aynı hesap
   if (state.settings.showPath !== false && r.best && r.candles?.length) {
     try {
-      const plan = buildPlan(r, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
+      const plan = buildPlan(r, GEVSEK);
       if (plan.ok) {
         const smc = runDetectors(makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }), ['fvg', 'orderblock', 'liquidity']);
         const po = pathObstacles(plan, smc);
@@ -469,7 +470,7 @@ async function candlesOf(instId, tf, count) {
 
 /** Satırın check list'i: plan (botun buildPlan'ı, gevşek), BTC 1D, coin'in üst TF'si, FVG/OB/likidite (preset'ten bağımsız). */
 async function checklistFor(r) {
-  const plan = buildPlan(r, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
+  const plan = buildPlan(r, GEVSEK);
   if (!plan.ok) return { error: plan.reason };
   const safe = (p) => p.catch(() => null);
   const up = UP_TF[r.tf];

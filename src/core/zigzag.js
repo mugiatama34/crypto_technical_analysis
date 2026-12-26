@@ -26,6 +26,7 @@ const enUc = (c, a, b, tepe) => { let e = null; for (let i = a; i <= b; i++) { c
  *   pivots: onaylanmış dönüş noktaları (at: onaylandığı mum indeksi); tentative: henüz onaylanmamış son uç
  */
 export function zigzag(candles, atrArr, k, range = {}) {
+  const duz = range.ucDuzelt ?? ucDuzelt;   // çağıran kendi için açabilir (Tara'nın hedef uçları); genel ayar kapalı
   const from = range.from ?? 0;
   const to = Math.min(range.to ?? candles.length - 1, candles.length - 1);
   const pivots = [];
@@ -62,13 +63,13 @@ export function zigzag(candles, atrArr, k, range = {}) {
       if (!ext || c.high > ext.price) ext = { i, price: c.high };
       else if (ext.price - c.low >= thr) {
         pivots.push({ i: ext.i, price: ext.price, type: 'H', at: i });
-        dir = -1; ext = ucDuzelt ? enUc(candles, ext.i + 1, i, false) : { i, price: c.low };
+        dir = -1; ext = duz ? enUc(candles, ext.i + 1, i, false) : { i, price: c.low };
       }
     } else {
       if (!ext || c.low < ext.price) ext = { i, price: c.low };
       else if (c.high - ext.price >= thr) {
         pivots.push({ i: ext.i, price: ext.price, type: 'L', at: i });
-        dir = 1; ext = ucDuzelt ? enUc(candles, ext.i + 1, i, true) : { i, price: c.high };
+        dir = 1; ext = duz ? enUc(candles, ext.i + 1, i, true) : { i, price: c.high };
       }
     }
   }

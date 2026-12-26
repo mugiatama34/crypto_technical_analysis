@@ -40,13 +40,14 @@ export function saveSettings(s) {
 }
 
 /** Ayarlar bölmesindeki Elliott/dalga-3 seçenekleri detektör seçeneklerine eklenir (preset'in elliott ayarları korunur).
+ *  ucgenYon: tamamlanmamış üçgenin yönü sıradaki bacağa göre (B'de → C); botta eski, ters yön ölçülmeden değiştirilmez.
  *  dropBroken: geçersizlik seviyesi aşılmış sayım listelenmez, puana da girmez (kullanıcı kararı, 25.12.2026; bot ve ölçümler hariç). */
 export function withEw(detectorOpts, ew) {
   if (!ew) return detectorOpts;
   const { ruleSet, ...w3 } = { ...EW_UI_DEFAULTS, ...ew };
   // Hocanın ayarı (ders 1-2): bütün Fib'lerde log ölçek ve −0,236; biten ABC'de 1,272 giriş, 0,886 stop. Bot ve ölçümler hariç.
   const fib = { fibonacci: { ...(detectorOpts.fibonacci || {}), log: true, tp2Ext: 0.236 } };
-  return { ...detectorOpts, ...fib, elliott: { ...(detectorOpts.elliott || {}), dropBroken: true, hocaSeviye: true, ruleSet, w3: { ...w3, ruleSet } } };
+  return { ...detectorOpts, ...fib, elliott: { ...(detectorOpts.elliott || {}), dropBroken: true, hocaSeviye: true, ucgenYon: true, ruleSet, w3: { ...w3, ruleSet } } };
 }
 
 /** Etkin detektör listesi ve ağırlıklar (preset ya da özel). */

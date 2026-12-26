@@ -14,12 +14,13 @@ export const EW_DEFAULTS = {
   patterns: null, // ör. ['diagonal'] | ['zigzag', 'flat']: yalnız bu kalıpların sayımları (null = hepsi)
   wave3: true, // dalga-3 giriş setup'ları (preset'e özgü taramada kapatılabilir)
   maxCounts: 3, // en fazla bu kadar sayım sinyali
+  ucgenYon: false, // true → tamamlanmamış üçgenin yönü sıradaki bacağın yönü (yalnız tarayıcı arayüzü açar; bot ve ölçümler eski yönle)
   hocaSeviye: false, // true → biten ABC'nin seviyeleri hocanın ölçüsüyle (yalnız tarayıcı arayüzü açar)
   dropBroken: false, // true → kendi geçersizlik seviyesi aşılmış sayımlar üretilmez (yalnız tarayıcı arayüzü açar; bot ve ölçümler değişmez)
 };
 
 /** Sıradaki dalganın yönü: kalıp + nokta sayısı. c.d = ilk dalganın yönü. */
-function nextDirection(pattern, n, d) {
+function nextDirection(pattern, n, d, ucgenYon) {
   if (pattern === 'impulse' || pattern === 'diagonal') {
     if (n === 6) return -d; // tamamlandı → düzeltme
     return n % 2 === 1 ? d : -d; // 3 nokta → dalga 3 (d), 4 → dalga 4 (−d), 5 → dalga 5 (d)
@@ -27,7 +28,7 @@ function nextDirection(pattern, n, d) {
   if (pattern === 'zigzag' || pattern === 'flat' || pattern === 'wxy') {
     return n === 4 ? -d : d; // ABC bitti → trend devam (A'nın tersi); 3 nokta → C (A yönü)
   }
-  if (pattern === 'triangle') return n === 6 ? -d : (n % 2 === 0 ? d : -d);
+  if (pattern === 'triangle') return n === 6 ? -d : (n % 2 === (ucgenYon ? 1 : 0) ? d : -d); // A, C, E yönü d; B, D −d. Eski hâl (ucgenYon kapalı) ters
   return 0;
 }
 
@@ -178,7 +179,7 @@ export function detect(ctx) {
   for (const c of countWaves(ctx, o)) {
     const { cand, points, n } = c;
     const d = Math.sign(points[1].price - points[0].price) || 1;
-    const nd = nextDirection(cand.pattern, n, d);
+    const nd = nextDirection(cand.pattern, n, d, o.ucgenYon);
     const target = cand.targets?.items?.find((t) => Number.isFinite(t.price))?.price ?? null;
     const inv = cand.invalidation?.find((t) => Number.isFinite(t.price))?.price ?? null;
     const lbl = labelsOf(cand.pattern);

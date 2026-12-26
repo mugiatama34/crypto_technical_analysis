@@ -11,6 +11,7 @@ import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
 import { satirOf, kurulumlarAlt, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
+import { GEVSEK } from '../../scan/gevsek.js';
 import { hocaCanli, cDegil } from '../../scan/hoca.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
@@ -24,7 +25,6 @@ import { haneOf, yer, konum, rKat, cevir, neden, hataMetni, sinirGecti } from '.
 
 export const FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
 const saglayici = FIXTURE ? fixtureProvider : okxProvider;
-const GEVSEK = { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true };
 
 export const D = {
   borsa: 'OKX', sunucu: false,
@@ -157,7 +157,7 @@ export function gorunumW(w) {
 }
 export function gorunumR(r) {
   const p = planOf(r), v = { tip: 's', id: `${r.coin}|${r.tf}`, coin: r.coin, tf: r.tf, instId: r.instId, yon: r.direction, hane: haneBul(r.coin, r.price), ...canli(r.instId, r.price, D.tara.ozet?.at), atr: r.atr, bolge: r.best?.zone, mum: kisaMum(D.cache.get(`${r.instId}|${r.tf}`) || r), puan: r.score, ham: r };
-  if (p) Object.assign(v, { giris: p.entry, stop: p.stop, h1: p.tp1, h2: p.tp2, bolge: p.zone, ...erkenOf(p), fib: r.best.signals.find((s) => /^fib\|cluster/.test(s.id) && Math.abs(s.stop / p.stop - 1) < 1e-4), dolma: p.inZone ? null : fillChance(p.d, v.fiyat, p.entry, p.tp1) });
+  if (p) Object.assign(v, { giris: p.entry, stop: p.stop, h1: p.tp1, h2: p.tp2, bolge: p.zone, onde: p.onde ?? null, ...erkenOf(p), fib: r.best.signals.find((s) => /^fib\|cluster/.test(s.id) && Math.abs(s.stop / p.stop - 1) < 1e-4), dolma: p.inZone ? null : fillChance(p.d, v.fiyat, p.entry, p.tp1) });
   else v.planYok = planNeden(r);
   return bitir(v);
 }

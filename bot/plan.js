@@ -2,6 +2,8 @@
 // Tarama satırından (scanner.js Row) giriş bölgesi / stop / TP1 / TP2 / R:R üretir; risk kurallarını uygular;
 // gönderilmiş planların durumunu (bekliyor → aktif → TP1 → tamam | stop | süresi doldu) mumlarla günceller.
 import { TIMEFRAMES } from '../src/data/okx.js';
+import { zigzag, fillAtr } from '../src/core/zigzag.js';
+import { atr as atrOf } from '../src/data/indicators.js';
 
 export const PLAN_DEFAULTS = {
   minScore: 50, // en iyi küme puanı
@@ -80,7 +82,7 @@ export function buildPlan(row, opts = {}) {
   // Fib kesişimi (fibPlan, tarayıcı): en iyi küme tek bir 0,618×1,272 kesişimiyse detektörün kendi planı —
   // giriş = kesişim seviyesi, stop = detektör stopu, TP1/TP2 = H1/H2. Grafik, takip ve check list aynı sayıları gösterir.
   const fib = o.fibPlan ? fibSignalOf(b, row.direction) : null;
-  let lo, hi, inZone, entry, stop, risk, tp1, tp2;
+  let lo, hi, inZone, entry, stop, risk, tp1, tp2, onde = null;
   if (fib) {
     [lo, hi] = fib.zone;
     entry = fib.entry; stop = fib.stop; risk = d * (entry - stop);
@@ -117,8 +119,16 @@ export function buildPlan(row, opts = {}) {
     const R = (p) => (d * (p - entry)) / risk;
     // Hedefler: kümedeki hedefler + 2R/3R; TP1 ≥ minRR1, TP2 ≥ minRR
     const tgts = [...new Set(b.signals.map((s) => s.target).filter((x) => Number.isFinite(x) && d * (x - entry) > 0))].sort((a, c) => d * (a - c));
+    if (o.hedefYapi) {
+      // Yalnız arayüz: hedefler gerçek seviyelerde. 1R'den yakın kırılmamış tepe/dip hedef olmaz, `onde` ile söylenir.
+      const uc = acikUclar(row, d, entry), sev = [...new Set([...tgts, ...uc])].sort((a, c) => d * (a - c));
+      tp1 = sev.find((t) => R(t) >= 1 && R(t) <= 3) ?? entry + d * 1.5 * risk;
+      tp2 = sev.find((t) => R(t) >= R(tp1) + 0.5 && R(t) <= 8) ?? entry + d * (R(tp1) + 1) * risk;
+      const y = uc.filter((t) => R(t) < 1 && R(t) > 0.1).sort((a, c) => d * (a - c)); onde = y.length ? [...new Set([y[0], y.at(-1)])] : null;   // en yakını ve en belirgini
+    } else {
     tp1 = tgts.find((t) => R(t) >= o.minRR1 && R(t) < o.minRR) ?? entry + d * Math.max(o.minRR1, 1.5) * risk;
     tp2 = tgts.find((t) => R(t) >= o.minRR && R(t) >= R(tp1) + 0.5) ?? entry + d * Math.max(o.minRR, R(tp1) + 1) * risk;
+    }
   }
   const rr1 = (d * (tp1 - entry)) / risk, rr = (d * (tp2 - entry)) / risk;
   if (rr < o.minRR) return { ok: false, reason: `R:R ${rr.toFixed(1)} < ${o.minRR}` };
@@ -139,7 +149,17 @@ export function buildPlan(row, opts = {}) {
     regime: o.regime ?? null,
     time: t.time ?? null,
     status: inZone ? 'active' : 'waiting',
+    ...(onde != null ? { onde: onde.map(r4) } : {}),
   };
+}
+
+/** Girişin kâr yönündeki kırılmamış tepeler (long) ya da dipler (short): oluştuktan sonra hiç aşılmamış dönüş noktaları. */
+function acikUclar(row, d, entry) {
+  const c = row.live ? [...(row.candles || []), row.live] : row.candles || []; if (c.length < 50) return [];
+  const uc = (m) => (d === 1 ? m.high : m.low), l = []; let sinir = d === 1 ? -Infinity : Infinity, i = c.length - 1;
+  const a = fillAtr(atrOf(c.map((m) => m.high), c.map((m) => m.low), c.map((m) => m.close), 14)), p = zigzag(c, a, 2, { ucDuzelt: true }).pivots.filter((q) => q.type === (d === 1 ? 'H' : 'L'));
+  for (const q of [...p].reverse()) { for (; i > q.i; i--) if (d * (uc(c[i]) - sinir) > 0) sinir = uc(c[i]); if (d * (q.price - sinir) >= 0 && d * (q.price - entry) > 0) l.push(q.price); }
+  return l;
 }
 
 /**

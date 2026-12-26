@@ -630,3 +630,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - `beklemeSaati` (`src/watch/watch.js`): 4H 72, öteki dilimler 24 saat. Yeni kayda yazılır; açık ve bekleyen eski 4H kayıtlar da 72'ye geçer. Elle yazılan süre geçerli kalır.
 - Yalnız takip listesi (kâğıt izleme). Canlı botun `PLAN_DEFAULTS.expireHours` = 24 değişmedi. Fi kartlarında ayrıca ölçülmedi; bot planlarında 11.11 ölçümü 24 → 72'nin sonucu değiştirmediğini gösterdi.
 - Testler 761 (759 geçti, 2 todo).
+
+## 26.12.2026 (8) — Tara: üçgenin yönü ve hedef 1 düzeltildi, yalnız arayüz (kullanıcı: "Evet, başla")
+- Tara incelemesi (teknik analiz ajanı): puan kazancı ayırt etmiyor (`docs/backtest/results.json`: 70–79 −0,041R), "WXY X'de" −0,099R. Yeni Tara ekranı taslakta, kullanıcı seçecek.
+- **Üçgen:** `nextDirection` tamamlanmamış üçgende yönü ters veriyordu. `ucgenYon` seçeneğiyle düzeltildi; yalnız arayüz açar (`settings.js`, `scan/coin.js`). **Botta eski yön duruyor**, değiştirmeden önce ölçülmeli.
+- **Hedef 1:** `minRR: 0` yüzünden hep 1,5R'ydi. `hedefYapi`: 1R–3R arasındaki ilk küme hedefi ya da kırılmamış tepe/dip, yoksa 1,5R. 1R'den yakın kırılmamış uç `plan.onde` ile taşınır, ayrıntıda ve paylaşım kartında uyarı olur. Arayüzün ortak plan ayarı `src/scan/gevsek.js`.
+- Bot aynı: 100 satırda (50 coin × 1H, 4H) puan, sinyal ve planlar eski kodla birebir. Kurulum kartları aynı. Testler 763 (761 geçti, 2 todo).
