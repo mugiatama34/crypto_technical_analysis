@@ -75,7 +75,7 @@ export function grafik(k, { w, h, n, kisa, kat = [], rsi = null }) {
       .map(([a, p, c]) => ({ a, p, c, y: a === 'Giriş' ? yg : y(p) + (a === 'Stop' ? 1 : -1) * d * 13 })).sort((p, q) => p.y - q.y), ara = 23;
     l.forEach((e, i) => { e.y = Math.max(e.y, i ? l[i - 1].y + ara : 12); }); for (let i = l.length - 1; i >= 0; i--) l[i].y = Math.min(l[i].y, i < l.length - 1 ? l[i + 1].y - ara : h - (kisa ? 12 : 34));
     // Sıkışınca stopun yazısı kendi çizgisinin üstüne binmesin: çizginin dışına geçer
-    const st = l.find((e) => e.a === 'Stop'), sy = y(k.stop); if (st && Math.abs(st.y - sy) < 11) st.y = sy + (sy >= yg ? 14 : -14);
+    const st = l.find((e) => e.a === 'Stop'), sy = y(k.stop); if (st && Math.abs(st.y - sy) < 11) { const o = sy >= yg ? 14 : -14; st.y = sy + o; if (kisa && (st.y > h - 9 || st.y < 9)) st.y = sy - o; }   // kartta kenardan taşarsa iç yanda kalır
     const sg = w - (kisa ? 14 : 12), dar = kisa || girdi;
     etiket = l.map((e) => { const gir = e.a === 'Giriş', fy = sayi(e.p, k.hane), yaz = kisa ? e.a : girdi ? `<tspan class="sa" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</tspan> ${fy}` : fy, pw = kisa ? e.a.length * 8.2 + 14 : (girdi ? e.a.length * 7.4 + 6 : 0) + fy.length * 8.7 + 14;
       return `${gir ? `<rect x="${(dar ? sg - pw + 6 : kx).toFixed(1)}" y="${(e.y - 12).toFixed(1)}" width="${(dar ? pw : w - kx).toFixed(1)}" height="24" rx="${dar ? 12 : 0}" fill="#a78bfa"/>` : ''}<text class="k${gir || !(girdi || genis) ? '' : ' gol'}" x="${gir ? sg - 1 : sg}" y="${(e.y + 5).toFixed(1)}" text-anchor="end" style="fill:${e.c}">${yaz}</text>${dar || genis ? '' : `<text x="${kx + 8}" y="${(e.y + 5).toFixed(1)}" style="fill:${gir ? '#120a26' : '#fff'}">${e.a}</text>`}`; }).join('');

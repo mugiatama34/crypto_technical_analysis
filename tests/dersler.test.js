@@ -153,3 +153,7 @@ test('kart grafiği: çok alçak alanda da çizilir, stop yazısı yalnız orada
   const { grafik } = await import('../src/ui/sahne/grafik.js'), mum = yol(100, [[30, 110], [20, 104]]).map((m) => [m.time, m.open, m.high, m.low, m.close]), k = { coin: 'A', tf: '1H', yon: 'long', hane: 2, mum, atr: 1, fiyat: 104, giris: 103, stop: 102.2, h1: 110, bolge: [102.8, 103.2] };
   for (const yon of ['long', 'short']) for (const h of [84, 99, 100, 200]) { const g = grafik({ ...k, yon, ...(yon === 'short' ? { stop: 103.8, h1: 98 } : {}) }, { w: 280, h, n: 46, kisa: 1 }); assert.match(g, /^<svg/); assert.doesNotMatch(g, /NaN|undefined/); assert.equal(/>Stop</.test(g), h >= 100); assert.match(g, />Giriş</); }
 });
+test('kart grafiği: stop yazısı alanın dışına taşmaz', async () => {
+  const { grafik } = await import('../src/ui/sahne/grafik.js'), mum = yol(100, [[30, 110], [20, 104]]).map((m) => [m.time, m.open, m.high, m.low, m.close]);
+  for (const yon of ['long', 'short']) for (const fark of [0.5, 1, 1.5, 2, 3, 4]) for (const h of [110, 130, 170, 240]) { const d = yon === 'long' ? 1 : -1, g = grafik({ coin: 'A', tf: '1H', yon, hane: 2, mum, atr: 1, fiyat: 104, giris: 104, stop: 104 - d * fark, h1: 104 + d * 7, bolge: [103.8, 104.2] }, { w: 280, h, n: 46, kisa: 1 }), y = +/y="([\d.-]+)"[^>]*>Stop</.exec(g)[1] - 5; assert.ok(y >= 8 && y <= h - 8, `${yon} ${fark} ${h}: ${y}`); }
+});

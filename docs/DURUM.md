@@ -588,4 +588,4 @@ Bağımsız teknik analist 14 grafiği kör okudu: 6 aynı, 5 tartışmalı, 2 a
 - **Kayıt:** `hoca-kayit.jsonl` `tanim: 3`; `n` ve `madde.yavas` eski anlamda, yeni alanlar `yavasB`, `buyukOran`, `buyukSaat`, `degme`.
 - Kontrol listesinde fiyat girişi geçtiyse "bölge bekleniyor" denmez.
 - **Ölçülmeyi bekleyen:** "yavaş geliş"in büyük itkiye göre tanımı. 25.12 ölçümü son ZigZag bacağını itki saydı; ders bütün 5'li hareketi sayar, o sonuç dersi tam sınamadı. Ön kayıt yazılmadan koşulmaz; aynı 36 ay çok kez görüldüğü için geçse de yalnız aday olur.
-- Testler 743 (741 geçti, 2 todo). Üç bağımsız ajan denetledi (ekran, kullanıcı, teknik mantık); engelleyiciler düzeltildi ve yeniden sınandı.
+- Testler 744 (742 geçti, 2 todo). Üç bağımsız ajan denetledi (ekran, kullanıcı, teknik mantık); engelleyiciler düzeltildi ve yeniden sınandı.
