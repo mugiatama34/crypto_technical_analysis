@@ -17,7 +17,7 @@ import { loadPlans, cooldownSkippedOf } from './plans.js';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : (process.argv.includes(`--${k}`) ? true : d); };
 const IN = String(arg('in', 'docs/backtest')), OUT = String(arg('out', 'docs/backtest')), CACHE = String(arg('cache', 'backtest/cache')), FIXTURE = arg('fixture', false) === true;
 // --variants <json>: ek varyant listesi (araştırmacı); --only: yalnız temel + bu liste (SINGLE/birleşim yok); --outfile: çıktı adı
-const VARIANTS_FILE = arg('variants', null), ONLY = arg('only', false) === true, OUTFILE = String(arg('outfile', 'sweep.json'));
+const VARIANTS_FILE = arg('variants', null), ONLY = arg('only', false) === true, OUTFILE = String(arg('outfile', 'sweep.json')), DUMP = arg('dump', null); // --dump <json>: --variants satırlarının işlem dökümü
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** Seri verisi: mumlar + indeks haritası + ADX/EMA200. */
@@ -457,12 +457,13 @@ async function main() {
       const plan = (v.stopPadAtr != null || v.minRiskAtr != null || v.tp1R != null || v.tp2R != null || v.tp1Pct != null || v.midTp) ? rebuild(t.plan, v) : t.plan;
       const sim = simulateTrade(plan, s.candles, i + 1, t.tf, o.fillBarTp === 'lower' || o.knifeGuard ? { ...o, lowerCandles: series.get(`${t.coin}|${LOWER[t.tf]}`)?.candles || null } : o); // alt TF: dolum mumu sırası ('lower') ve bıçak kararının dokunma anı (knifeBar 'touch')
       const h = htf.get(`${t.coin}|${UP_TF[t.tf]}`);
-      const tr = { time: t.time, tf: t.tf, score: t.plan.score, htf: h ? htfTrendAt(h.hs, h.ms, t.time + TIMEFRAMES[t.tf].ms) : null, waitBars: sim.waitBars, bars: sim.bars, tp1Bars: sim.tp1Bars ?? null, d: plan.d, entryFill: sim.entryFill, stop: plan.stop, outcome: sim.outcome, R: sim.R, mfe: sim.mfe, inZone: plan.inZone, approachAtr: sim.approachAtr };
+      const tr = { ...(DUMP ? { coin: t.coin } : {}), time: t.time, tf: t.tf, score: t.plan.score, htf: h ? htfTrendAt(h.hs, h.ms, t.time + TIMEFRAMES[t.tf].ms) : null, waitBars: sim.waitBars, bars: sim.bars, tp1Bars: sim.tp1Bars ?? null, d: plan.d, entryFill: sim.entryFill, stop: plan.stop, outcome: sim.outcome, R: sim.R, mfe: sim.mfe, inZone: plan.inZone, approachAtr: sim.approachAtr };
       if (sim.entryFill) Object.assign(tr, hedgeOf(tr, btcByTf.get(t.tf), o.feePct, o.tp1Portion));
       trades.push(tr);
       if (v.live && v.name === LIVE_NAME_A) liveDump.push({ coin: t.coin, time: tr.time, tf: tr.tf, d: tr.d, score: tr.score, outcome: tr.outcome, R: tr.R ?? null, hedgedR: tr.hedgedR ?? null, entryFill: tr.entryFill ?? null, stop: tr.stop ?? null, waitBars: tr.waitBars ?? null, bars: tr.bars ?? null, entryTime: entryTimeOf(tr) });
     }
     if (v.maxOpenSameDir || v.maxNewSameDir) { const kept = capTrades(trades, { maxOpen: v.maxOpenSameDir, maxNew: v.maxNewSameDir }); trades.length = 0; trades.push(...kept); }
+    if (DUMP && v.dump) fs.writeFileSync(String(DUMP), JSON.stringify(trades.map(({ time, d, coin, outcome, R, hedgedR, waitBars, tf, score }) => ({ time, d, coin, outcome, R, hedgedR, waitBars, tf, score }))));
     const tr = trades.filter((t) => t.time < split), va = trades.filter((t) => t.time >= split);
     // Dilim özetleri + %90 güven aralığı (gün bloklu bootstrap) + sonuçsuz (n < 100); diğer alanlar stats ile birebir aynı
     const train = statsCi(tr), valid = statsCi(va);

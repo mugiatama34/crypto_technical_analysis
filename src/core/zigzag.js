@@ -8,6 +8,15 @@ export function fillAtr(atrArr) {
 }
 
 /**
+ * Geç onay düzeltmesi (26.12.2026, VARSAYILAN KAPALI; ölçüm: docs/arastirma/on-kayit-zigzag-uc.md). ATR küçülürken bir dönüş, ucundan
+ * birkaç mum sonra onaylanabilir. Kapalıyken karşı uç onay mumundan aranır ve aradaki daha uç mum atlanır; açıkken uçtan sonraki
+ * ilk mumdan aranır (pivotsAsOf'taki geçici uçla aynı kural). Sabit ATR'de iki hesap aynıdır.
+ */
+let ucDuzelt = false;
+export const zigzagUcDuzelt = (ac) => { ucDuzelt = !!ac; };
+const enUc = (c, a, b, tepe) => { let e = null; for (let i = a; i <= b; i++) { const p = tepe ? c[i].high : c[i].low; if (!e || (tepe ? p > e.price : p < e.price)) e = { i, price: p }; } return e; };
+
+/**
  * @param candles  {high, low}[]
  * @param atrArr   her mum için ATR (fillAtr ile doldurulmuş)
  * @param k        dönüş eşiği çarpanı (k × ATR)
@@ -52,13 +61,13 @@ export function zigzag(candles, atrArr, k, range = {}) {
       if (!ext || c.high > ext.price) ext = { i, price: c.high };
       else if (ext.price - c.low >= thr) {
         pivots.push({ i: ext.i, price: ext.price, type: 'H', at: i });
-        dir = -1; ext = { i, price: c.low };
+        dir = -1; ext = ucDuzelt ? enUc(candles, ext.i + 1, i, false) : { i, price: c.low };
       }
     } else {
       if (!ext || c.low < ext.price) ext = { i, price: c.low };
       else if (c.high - ext.price >= thr) {
         pivots.push({ i: ext.i, price: ext.price, type: 'L', at: i });
-        dir = 1; ext = { i, price: c.high };
+        dir = 1; ext = ucDuzelt ? enUc(candles, ext.i + 1, i, true) : { i, price: c.high };
       }
     }
   }
