@@ -53,6 +53,15 @@ test('üçgenin E\'si: giriş D − 0,618 × C, stop C\'nin ötesi, hedef 0; C, 
   assert.equal(ucgenSinyali(P.map((p, j) => (j === 4 ? { ...p, price: 79 } : p)), { mum: m, atr: 2, k: 2 }), null);
   const pv = () => ({ pivots: P, tentative: null }), x = { mum: m, atr: 2, fiyat: 90 }; assert.equal(dersAdaylari(pv, [2], x).length, 1); assert.equal(dersAdaylari(pv, [2], { ...x, mum: [...m, { high: 90, low: 84.6 }] }).length, 0);
 });
+test('üçgen: D\'den sonra C\'yi geçen mum varsa stop görülmese de kart yok; canlı fiyat C\'yi geçince kart "bozuldu" der', async () => {
+  const f = [60, 100, 80, 94, 83.5, 91.5], n = [20, 10, 10, 10, 10], m = yol(f[0], f.slice(1).map((p, j) => [n[j], p])), P = f.map((price, j) => ({ i: j ? n.slice(0, j).reduce((x, y) => x + y) - 1 : 0, price }));
+  const say = (low, d = 1) => { const c = (p) => (d === 1 ? p : 160 - p), pv = P.map((p) => ({ ...p, price: c(p.price) })), mm = [...m, { high: 90, low }].map((q) => (d === 1 ? q : { ...q, open: c(q.open), close: c(q.close), high: c(q.low), low: c(q.high) })); return dersAdaylari(() => ({ pivots: pv, tentative: null }), [2], { mum: mm, atr: 2, fiyat: c(85) }).filter((s) => s.tur === 'e').length; };
+  assert.equal(say(83.5), 1); assert.equal(say(83.3), 0);                    // stop 83,1: ikisinde de görülmedi; C'ye tam değmek bozmaz
+  assert.equal(say(83.5, -1), 1); assert.equal(say(83.3, -1), 0);
+  const { yer, konum } = await import('../src/ui/sahne/bicim.js'), k = { yon: 'long', giris: 85, stop: 83.1, h1: 100, atr: 2, ucgenC: 83.5 };
+  assert.equal(yer({ ...k, fiyat: 83.3 }), 'bozuk'); assert.equal(konum({ ...k, fiyat: 83.3 }), 'Üçgen bozuldu'); assert.equal(yer({ ...k, fiyat: 83 }), 'stop'); assert.notEqual(yer({ ...k, fiyat: 83.6 }), 'bozuk'); assert.equal(yer({ ...k, yon: 'short', giris: 85, stop: 86.9, h1: 70, ucgenC: 86.5, fiyat: 86.7 }), 'bozuk');
+  assert.equal(yer({ ...k, ucgenC: undefined, fiyat: 83.3 }), 'gecti'); assert.equal(yer({ ...k, bozuldu: true, fiyat: 84 }), 'bozuk');
+});
 test('ders kurulumları listenin sonunda, iki dilimdeki aynı yapı tek kart, bildirim adresi türü karıştırmaz', () => {
   const k = (id, fiyat, tur) => ({ id, yon: 'long', giris: 100, stop: 90, h1: 120, fiyat, atr: 1, tur, hoca: { hal: 'yavas' } }); assert.deepEqual(grupla([k('x', 100.5, 'x'), k('a', 103)]).yakin.map((z) => z.id), ['a', 'x']);
   const s = (tf, tur, giris) => ({ coin: 'A', tf, yon: 'long', tur, giris, uzak: 1 }); assert.equal(kurulumSirala([s('1H', 'e', 100), s('4H', 'e', 100.1), s('1H', undefined, 100), s('4H', undefined, 100)]).length, 3);

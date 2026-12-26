@@ -613,3 +613,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - **Sonuç:** Fi kartları fark −0,007R [−0,014; −0,0004] → zararlı (çok küçük); bot 4H fark −0,005R [−0,018; +0,007] → zararsız. Öneri: açma. Karar kullanıcıda, canlıda değişiklik yok.
 - Betik hükmü önce yuvarlanmış uçla verip "zararsız" yazdı; düzeltildi, test eklendi. `farkAraligi` isteğe bağlı `basamak` aldı (varsayılan 3, eski sonuçlar aynı). `sweep.mjs --dump`: `--variants` satırlarının işlem dökümü.
 - Testler 757 (755 geçti, 2 todo).
+
+## 26.12.2026 (5) — Fi: C'yi geçen üçgen kart olmaz (kullanıcı: "Evet, Fi'de düzelt ve ikimize de yükle")
+- Ders 5: E, C'yi geçemez. Eskiden yalnız stop'a (C'nin 0,2 ATR ötesi) bakılıyordu; LINK 4H bu yüzden bozukken plan gösterdi.
+- `dersAdaylari` (yalnız Fi kullanır): D'den sonra C'nin ötesini gören üçgen elenir. C'ye tam değmek bozmaz. Ölçülmüş `ucgenSinyali` ve bot aynı.
+- Canlı: `yer()` → `bozuk` ("Üçgen bozuldu"); kart listeden düşer, takibe alınamaz, fiyat dönse de sonraki taramaya kadar öyle kalır. Takip kayıtları, X ve Fib kartları değişmedi.
+- O anki piyasada (60 coin × 3 dilim) 6 karttan yalnız LINK 4H düştü. Bağımsız ekran denetimi: yüklenebilir. Testler 758 (756 geçti, 2 todo).

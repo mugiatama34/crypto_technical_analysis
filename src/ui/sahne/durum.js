@@ -136,14 +136,16 @@ async function istemciTara() {
 
 // ------------------------------------------------------------------ görünümler (ekranın kullandığı ortak biçim)
 const erkenOf = (p) => { const e = p.early != null ? p : watchEarlyOf(p); if (e.early == null) return {}; const x = { ...p, ...e }; return { erken: e.early, erkenR: watchEarlyR(x), pay: e.earlyPortion, uc: watchThree(x) ? e.midPortion : null }; };
+const bozulan = new Set();   // canlı fiyatla C'yi geçtiği görülen üçgenler: fiyat dönse de sonraki taramaya kadar bozuk kalır
 export function gorunumK(k) {
-  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, degme: k.degme, es: k.es, ham: k };
+  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, ...(k.tur === 'e' ? { ucgenC: k.sig.invalidation } : {}), degme: k.degme, es: k.es, ham: k };
   if (!k.engel) Object.assign(v, erkenOf({ d: k.yon === 'long' ? 1 : -1, tf: k.tf, entry: k.giris, stop: k.stop, tp1: k.h1, tp2: k.h2 }));
   // Son mum hâlâ açıksa fiyatla birlikte yürür
   const s = v.mum?.at(-1), ms = TIMEFRAMES[k.tf]?.ms;
   if (s && v.fiyatAt > (D.kur.bitti || 0) && v.fiyatAt < s[0] + ms) v.mum = [...v.mum.slice(0, -1), [s[0], s[1], Math.max(s[2], v.fiyat), Math.min(s[3], v.fiyat), v.fiyat]];
-  v.fib = k.sig; bitir(v);
+  const iz = `${k.key}|${D.kur.bitti}`; v.fib = k.sig; if (bozulan.has(iz)) v.bozuldu = true; bitir(v); if (v.yer === 'bozuk') bozulan.add(iz);
   if (['bolgede', 'gecti', 'stop'].includes(v.yer)) v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
+  if (v.yer === 'bozuk' && k.hoca?.madde) { const madde = k.hoca.madde.map((m) => (m.id === 'rsi' ? { id: m.id, ad: m.ad, ok: null, metin: 'Üçgen bozuldu; RSI artık bu giriş için onay sayılmaz.' } : m)); v.hoca = { ...k.hoca, madde, n: madde.filter((m) => !m.sart && m.ok === true).length }; }
   if (sinirGecti(v, v.hoca?.sinir)) v.hoca = cDegil(v.hoca);
   return v;
 }
@@ -163,7 +165,7 @@ export function gorunumR(r) {
 /** Tara satırının konumu: ayrıntıyla aynı fiyat ve aynı işlev. */
 export const konumR = (r) => { const p = planOf(r); return p ? konum({ yon: r.direction, giris: p.entry, stop: p.stop, h1: p.tp1, bolge: p.zone, atr: r.atr, ...canli(r.instId, r.price, D.tara.ozet?.at) }) : 'Plan yok'; };
 /** Aynı coinin açılışta görünen öteki kurulum kartları. */
-export const coindeki = (v) => D.kur.liste.filter((k) => k.coin === v.coin && k.key !== v.id).map(gorunumK).filter((k) => !k.engel && !['stop', 'hedef'].includes(k.yer));
+export const coindeki = (v) => D.kur.liste.filter((k) => k.coin === v.coin && k.key !== v.id).map(gorunumK).filter((k) => !k.engel && !['stop', 'bozuk', 'hedef'].includes(k.yer));
 export const takiptekiler = () => D.watch.filter(isOpen);
 /** Bu kurulum zaten takipte mi: aynı coin, dilim, yön ve (yarım ATR içinde) aynı giriş. Elle eklenen işlemler sayılmaz. */
 export const takipte = (v) => D.watch.find((w) => ayniIs(w, v));

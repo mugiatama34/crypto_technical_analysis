@@ -71,6 +71,8 @@ export function dersAdaylari(pivotlar, ks, { mum, atr, fiyat, uzak = 8 }, o = DE
       if (!s) continue; const u = (s.d * (fiyat - s.giris)) / atr; if (u < -0.5 || u > uzak) continue;
       // Stopu görmüş ya da girişe değip uzaklaşmış kurulum bitmiştir
       const degdi = (p) => mum.slice(pts.at(-1).i + 1).some((m) => (s.d === 1 ? m.low <= p : m.high >= p)); if (degdi(s.stop) || (u > 1 && degdi(s.giris))) continue;
+      // E, C'yi geçemez (Ders 5): D'den sonra C'nin ötesini gören üçgen, stop görülmese de bozulmuştur
+      if (s.tur === 'e' && mum.slice(pts.at(-1).i + 1).some((m) => s.d * ((s.d === 1 ? m.low : m.high) - s.invalid) < 0)) continue;
       out.push({ ...s, pts, k, uzak: Math.abs(u) });
     }
   }

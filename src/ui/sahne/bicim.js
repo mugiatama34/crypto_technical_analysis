@@ -20,13 +20,14 @@ const yonu = (y) => (y === 'short' ? -1 : 1);
 /** Fiyatın girişe uzaklığı (%). */
 export const uzaklik = (k) => Math.abs(k.fiyat / k.giris - 1) * 100;
 /**
- * Fiyat nerede: 'stop' (stop geçildi) · 'hedef' (hedef 1 geçildi) · 'bolgede' · 'gecti' (giriş geçildi, stopa gidiyor) · 'uzak' (girişe gelmedi).
+ * Fiyat nerede: 'stop' (stop geçildi) · 'bozuk' (üçgende E, C'yi geçti; ucgenC. bozuldu: bir kez geçti, geri dönse de öyle kalır) · 'hedef' (hedef 1 geçildi) · 'bolgede' · 'gecti' (giriş geçildi, stopa gidiyor) · 'uzak' (girişe gelmedi).
  * Bölge eşiği bildirim kuralıyla aynı (0,35 ATR). Bütün ekranlar bunu ve konum() metnini kullanır.
  */
 export function yer(k, esik = 0.35) {
   const d = yonu(k.yon);
   if (![k.fiyat, k.giris, k.stop].every(Number.isFinite)) return 'uzak';
   if (d * (k.fiyat - k.stop) <= 0) return 'stop';
+  if (k.bozuldu || (Number.isFinite(k.ucgenC) && d * (k.fiyat - k.ucgenC) < 0)) return 'bozuk';
   if (Number.isFinite(k.h1) && d * (k.fiyat - k.h1) >= 0) return 'hedef';
   const [a, b] = k.bolge || [k.giris, k.giris];
   if ((k.fiyat >= Math.min(a, b) && k.fiyat <= Math.max(a, b)) || (k.atr > 0 && Math.abs(k.fiyat - k.giris) / k.atr <= esik)) return 'bolgede';
@@ -36,7 +37,7 @@ export const stopUzak = (k) => Math.abs(k.fiyat / k.stop - 1) * 100;
 /** Fiyatın yerinin metni: "Girişe %1,5" · "Fiyat bölgede" · "Giriş geçildi, stopa %0,4" · "Stop geçildi" · "Hedef 1 geçildi". */
 export function konum(k) {
   if (!Number.isFinite(k.fiyat) || !Number.isFinite(k.giris)) return '–';
-  return { stop: 'Stop geçildi', hedef: 'Hedef 1 geçildi', bolgede: 'Fiyat bölgede', gecti: `Giriş geçildi, stopa ${yuzde(stopUzak(k))}`, uzak: `Girişe ${yuzde(uzaklik(k))}` }[yer(k)];
+  return { stop: 'Stop geçildi', bozuk: 'Üçgen bozuldu', hedef: 'Hedef 1 geçildi', bolgede: 'Fiyat bölgede', gecti: `Giriş geçildi, stopa ${yuzde(stopUzak(k))}`, uzak: `Girişe ${yuzde(uzaklik(k))}` }[yer(k)];
 }
 export const TAZE_MUM = 3, DAR_STOP = 1;                                // girişe bundan çok mum önce değdiyse eski; stop bundan (%) yakınsa dar
 const stopPay = (k) => Math.round((Math.abs(k.giris - k.stop) / k.giris) * 1000) / 10;
@@ -58,7 +59,7 @@ const YAKIN = 5;                                                     // girişe 
  * (sınırdaki kart her fiyatta yer değiştirmesin diye onlara yarım puan pay verilir). → { yakin, uzak }
  */
 export function grupla(l, oncekiYakin = new Set()) {
-  const s = [...l].sort((a, b) => uzaklik(a) - uzaklik(b)), y = (k) => !k.engel && !['stop', 'hedef'].includes(yer(k)) && uzaklik(k) <= YAKIN + (oncekiYakin.has(k.id) ? 0.5 : 0);
+  const s = [...l].sort((a, b) => uzaklik(a) - uzaklik(b)), y = (k) => !k.engel && !['stop', 'bozuk', 'hedef'].includes(yer(k)) && uzaklik(k) <= YAKIN + (oncekiYakin.has(k.id) ? 0.5 : 0);
   // Hocanın "hızlı geldi, alma" dediği ve girişine çoktan değmiş kartlar yakınların sonuna iner; kart gizlenmez.
   // X'ten giriş ve üçgen, ölçümde kesişimden kötü çıktığı için onların da arkasında.
   const hizli = (k) => (k.tur ? 2 + +eskidi(k) : +(k.hoca?.hal === 'hizli' || eskidi(k)));
