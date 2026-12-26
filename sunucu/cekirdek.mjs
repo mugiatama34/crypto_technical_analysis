@@ -82,9 +82,10 @@ export function kurulumBildirimi(a, k = null, ayni = []) {
 export function bildirilenler(tarama, now, saat = 24) {
   return Object.entries(tarama?.fibAlerts || {}).filter(([, v]) => v?.at > (tarama.baslangic || 0) && !v.sessiz && now - v.at <= saat * 3600e3).map(([key, v]) => ({ key, at: v.at, bolge: !!v.stages?.includes('zone') }));
 }
-/** Hoca kontrolü kaydının bir satırı. n ve madde.yavas eski anlamda (tartışmalı = uyuyor). tanim 3 (26.12): yavasB = büyük itkiye göre de yavaş mı, degme = girişe ilk değeli kaç mum. tanim 2 (25.12 gece): RSI maddesi eklendi, dalgaların içi alt dilimde sayılıyor (alt: çekilebildi mi). Alansız satırlar eski tanım. */
-export const hocaSatiri = (k, at) => ({ key: k.key, ...(k.tur ? { tur: k.tur } : {}), tanim: 3, alt: !!k.hoca.alt, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.madde.filter((m) => !m.sart && (m.ok === true || m.tartismali)).length, yapi: k.hoca.yapi, degme: k.degme?.n ?? null, ...(k.tur ? {} : { yavasB: k.hoca.buyuk ? k.hoca.buyuk.yavas : k.hoca.hal === 'yavas', buyukOran: k.hoca.buyuk?.oran ?? null, buyukSaat: k.hoca.buyuk ? +(k.hoca.buyuk.sure / 3600e3).toFixed(1) : null }),
-  madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, m.tartismali ? true : m.ok])) });
+/** Hoca kontrolü kaydının bir satırı. n ve madde.* eski anlamda (tartışmalı = uyuyor; yapı ve son bacakta `eski`). tanim 4 (26.12): A'nın kuralı bozuk 5'lisi 3'lü sayılabilir → yapi yeni okuma, flat = 1 kesin / 0 kama da olabilir / null. tanim 3 (26.12): yavasB = büyük itkiye göre de yavaş mı, degme = girişe ilk değeli kaç mum. tanim 2 (25.12 gece): RSI maddesi eklendi, dalgaların içi alt dilimde sayılıyor (alt: çekilebildi mi). Alansız satırlar eski tanım. */
+export const hocaSatiri = (k, at) => ({ key: k.key, ...(k.tur ? { tur: k.tur } : {}), tanim: 4, alt: !!k.hoca.alt, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.madde.filter((m) => !m.sart && eskiOk(m) === true).length, yapi: k.hoca.yapi, ...(k.tur ? {} : { flat: k.hoca.flat ? +k.hoca.flat.kesin : null }), degme: k.degme?.n ?? null, ...(k.tur ? {} : { yavasB: k.hoca.buyuk ? k.hoca.buyuk.yavas : k.hoca.hal === 'yavas', buyukOran: k.hoca.buyuk?.oran ?? null, buyukSaat: k.hoca.buyuk ? +(k.hoca.buyuk.sure / 3600e3).toFixed(1) : null }),
+  madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, eskiOk(m)])) });
+const eskiOk = (m) => (m.tartismali ? true : 'eski' in m ? m.eski : m.ok);
 /** Listede kartı olmayan (takibe alınamayan) kurulum bildirilmez ve "Bugün"de sayılmaz; sonradan alınabilir olursa sonraki aşamada bildirilir. */
 export function bildirilecekler(alarmlar, kurulumlar, tarama) {
   const var_ = new Set(kurulumlar.map((k) => k.key));

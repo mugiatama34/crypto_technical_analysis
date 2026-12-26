@@ -11,7 +11,7 @@ import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
 import { satirOf, kurulumlarAlt, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
-import { hocaCanli } from '../../scan/hoca.js';
+import { hocaCanli, cDegil } from '../../scan/hoca.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
 import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
@@ -20,7 +20,7 @@ import { fixtureProvider } from '../../data/fixture.js';
 import { loadSettings, saveSettings, effectiveDetectors } from '../settings.js';
 import { fillChance } from '../../scan/fillchance.js?v=1';
 import { katmanlarOf, kurulumSinyali } from './cizim.js?v=1';
-import { haneOf, yer, konum, rKat, cevir, neden, hataMetni } from './bicim.js?v=1';
+import { haneOf, yer, konum, rKat, cevir, neden, hataMetni, sinirGecti } from './bicim.js?v=1';
 
 export const FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
 const saglayici = FIXTURE ? fixtureProvider : okxProvider;
@@ -144,6 +144,7 @@ export function gorunumK(k) {
   if (s && v.fiyatAt > (D.kur.bitti || 0) && v.fiyatAt < s[0] + ms) v.mum = [...v.mum.slice(0, -1), [s[0], s[1], Math.max(s[2], v.fiyat), Math.min(s[3], v.fiyat), v.fiyat]];
   v.fib = k.sig; bitir(v);
   if (['bolgede', 'gecti', 'stop'].includes(v.yer)) v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
+  if (sinirGecti(v, v.hoca?.sinir)) v.hoca = cDegil(v.hoca);
   return v;
 }
 /** R'ler yuvarlanmamış seviyelerden; fiyatın yeri tek işlevden. */
@@ -165,7 +166,10 @@ export const konumR = (r) => { const p = planOf(r); return p ? konum({ yon: r.di
 export const coindeki = (v) => D.kur.liste.filter((k) => k.coin === v.coin && k.key !== v.id).map(gorunumK).filter((k) => !k.engel && !['stop', 'hedef'].includes(k.yer));
 export const takiptekiler = () => D.watch.filter(isOpen);
 /** Bu kurulum zaten takipte mi: aynı coin, dilim, yön ve (yarım ATR içinde) aynı giriş. Elle eklenen işlemler sayılmaz. */
-export const takipte = (v) => { const g = v.giris ?? planOf(v)?.entry; return D.watch.find((w) => !w.manual && w.coin === v.coin && (w.tf === v.tf || v.es?.some((e) => e.tf === w.tf)) && w.direction === (v.yon ?? v.direction) && isOpen(w) && (g == null || Math.abs(w.entry - g) <= 0.5 * (v.atr || w.atr))); };
+export const takipte = (v) => D.watch.find((w) => ayniIs(w, v));
+const ayniIs = (w, v) => { const g = v.giris ?? planOf(v)?.entry; return !w.manual && w.coin === v.coin && (w.tf === v.tf || v.es?.some((e) => e.tf === w.tf)) && w.direction === (v.yon ?? v.direction) && isOpen(w) && (g == null || Math.abs(w.entry - g) <= 0.5 * (v.atr || w.atr)); };
+/** Girişi bekleyen takip kaydının listedeki güncel kurulumu: okuması girene kadar değişir. */
+export const guncelKurulum = (w) => { const k = ['waiting', 'confirming'].includes(w.status) && D.kur.liste.find((x) => !!x.tur === !!w.tur && ayniIs(w, x)); return k ? gorunumK(k) : null; };
 export { isOpen };
 
 /** Kurulumun mumlu satırı (gelişmiş grafik, check list, paylaşım): çizimli sinyal aynı mumlardan yeniden kurulur. */

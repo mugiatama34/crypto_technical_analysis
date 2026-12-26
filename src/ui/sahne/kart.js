@@ -9,7 +9,7 @@ import { $, fi, haber, yaprakAc } from './ortak.js?v=1';
 
 const G = 540, P = 26, YF = '-apple-system,"SF Pro Display",system-ui,sans-serif', R_ = { arti: '#3ddc97', eksi: '#ff8291', '': '#fff' };
 /** Kurulumun adı: neye dayandığı, tek satır. */
-export const kurulumAdi = (v, kat = []) => (v.tip === 'k' ? (v.tur ? v.hoca?.yapi : 'Fib kesişimi 0,618 × 1,272') : kat[0]?.ad.replace(/\s*\([^)]*\)/g, '')) || '';
+export const kurulumAdi = (v, kat = []) => (v.tip === 'k' ? (v.tur ? v.hoca?.yapi : `Fib kesişimi 0,618 × 1,272${v.hoca?.flat?.kesin ? ' · flat olabilir' : ''}`) : kat[0]?.ad.replace(/\s*\([^)]*\)/g, '')) || '';
 const gunSaat = (t) => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 /** → { svg, w, h }. x: { kat, rsi, hoca, seviyeler: [[ad, fiyat, sınıf, "yüzde · R", pay]], stil: gömülecek CSS, simdi }. */
 export function kartSvg(v, { kat = [], rsi = null, seviyeler = [], uyari = [], stil = '', simdi = Date.now() } = {}) {

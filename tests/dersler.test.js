@@ -157,3 +157,42 @@ test('kart grafiği: stop yazısı alanın dışına taşmaz', async () => {
   const { grafik } = await import('../src/ui/sahne/grafik.js'), mum = yol(100, [[30, 110], [20, 104]]).map((m) => [m.time, m.open, m.high, m.low, m.close]);
   for (const yon of ['long', 'short']) for (const fark of [0.5, 1, 1.5, 2, 3, 4]) for (const h of [110, 130, 170, 240]) { const d = yon === 'long' ? 1 : -1, g = grafik({ coin: 'A', tf: '1H', yon, hane: 2, mum, atr: 1, fiyat: 104, giris: 104, stop: 104 - d * fark, h1: 104 + d * 7, bolge: [103.8, 104.2] }, { w: 280, h, n: 46, kisa: 1 }), y = +/y="([\d.-]+)"[^>]*>Stop</.exec(g)[1] - 5; assert.ok(y >= 8 && y <= h - 8, `${yon} ${fark} ${h}: ${y}`); }
 });
+
+/* Flat okuması (Ders 4): kuralı bozuk 5 parça itki olamaz. ATOM 22–26.12.2026 noktaları. */
+const FLAT = (Ap, o = {}) => { const mum = yol(0.884, [[17, 0.982], [23, 0.934], [30, o.B ?? 0.977], [18, o.son ?? 0.942]].map(([n, f]) => [n, f])).map((m) => ({ ...m, high: Math.max(m.open, m.close), low: Math.min(m.open, m.close) })), yer = (p) => mum.findIndex((m) => Math.abs(m.close - p) < 1e-9);
+  const pts = [{ i: 0, price: 0.884 }, { i: yer(0.982), price: 0.982 }, { i: yer(0.934), price: 0.934 }, { i: yer(o.B ?? 0.977), price: o.B ?? 0.977 }], say = (a) => (a.price === 0.982 ? { cls: o.cls || 'five_bad', m: 5, tf: '15m', geri: 0.4, pivots: Ap.map((price) => ({ price })) } : { cls: 'five_ok', m: 5, tf: '15m', geri: 0.3, pivots: [{ price: 1 }] });
+  return { mum, pts, giris: 0.9184, atr: 0.008, k: 2, say: o.kaba ? null : say }; };
+const KISA = [0.982, 0.947, 0.965, 0.946, 0.967, 0.934], KAMA = [0.982, 0.96, 0.97, 0.945, 0.961, 0.934], yapiM = (h) => h.madde.find((m) => m.id === 'yapi');
+const cM = (h) => h.madde.find((m) => m.id === 'c');
+test('flat: 3. parçası en kısa 5 parça itki sayılmaz, C yerleri yazılır', async () => {
+  const { hocaKontrol } = await import('../src/scan/hoca.js'), h = hocaKontrol(FLAT(KISA));
+  assert.equal(h.yapi, 'flat'); assert.equal(yapiM(h).ok, true); assert.equal(yapiM(h).eski, false); assert.match(yapiM(h).metin, /en kısası 3\. parça.*flat olabilir.*3 parçada biterse W-X-Y/);
+  assert.equal(h.flat.kesin, true); assert.deepEqual(h.flat.c.map(([r, p]) => [r, +p.toFixed(3)]), [[1, 0.929], [1.272, 0.917], [1.38, 0.912]]); assert.equal(+h.sinir.toFixed(3), 0.901);
+});
+test('flat: yalnız 4 numara taşıyorsa kesin konuşmaz; kama ölçüsü 0,382–0,5; B sığsa zikzak ya da W-X-Y', async () => {
+  const { hocaKontrol } = await import('../src/scan/hoca.js'), h = hocaKontrol(FLAT(KAMA)); assert.equal(h.yapi, 'flat'); assert.equal(yapiM(h).ok, null); assert.equal(h.flat.kesin, false); assert.match(yapiM(h).metin, /4\. parça 1'in alanına giriyor: 3'lü de olabilir, kama da/);
+  assert.match(yapiM(hocaKontrol(FLAT([0.982, 0.96, 0.975, 0.945, 0.968, 0.934]))).metin, /kama ölçüsü tutmuyor/);
+  const orta = hocaKontrol(FLAT(KAMA, { B: 0.97 })); assert.equal(orta.flat, undefined); assert.match(yapiM(orta).metin, /Flat mı zikzak mı/);
+  const s = hocaKontrol(FLAT(KAMA, { B: 0.96, son: 0.918 })); assert.equal(s.yapi, null); assert.equal(yapiM(s).ok, null); assert.match(yapiM(s).metin, /Zikzak mı W-X-Y mi/); assert.equal(cM(s).ok, null); assert.equal(cM(s).eski, true);
+  const w = hocaKontrol(FLAT(KISA, { B: 0.96 })); assert.equal(w.yapi, 'wxy'); assert.equal(w.flat, undefined); assert.match(yapiM(w).metin, /W-X-Y/);
+});
+test('flat: C 1,618 katı geçtiyse ne yapı ne son bacak uyuyor sayılır (zikzakta da); temiz 3lü ve ölçülen tanım', async () => {
+  const { hocaKontrol, cDegil } = await import('../src/scan/hoca.js');
+  for (const o of [{}, { cls: 'three' }, { cls: 'five_ok', B: 0.96 }]) { const a = hocaKontrol(FLAT(KISA, { ...o, son: o.B ? 0.875 : 0.899 })); assert.equal(a.flat, undefined); assert.ok(a.asti > 0.87); assert.equal(yapiM(a).ok, false); assert.match(yapiM(a).metin, /C değil/); assert.equal(cM(a).ok, null); assert.equal(cM(a).eski, true); assert.equal(a.n, a.madde.filter((m) => m.ok === true).length); }
+  const u = hocaKontrol(FLAT(KISA.slice(0, 4), { cls: 'three' })); assert.equal(u.yapi, 'flat'); assert.equal(yapiM(u).ok, true); assert.equal('eski' in yapiM(u), false); assert.equal(u.flat.kesin, true); assert.equal(cDegil(u).yapi, null);
+  const k = hocaKontrol(FLAT(KISA, { kaba: 1, son: 0.899 })); assert.equal(k.flat, undefined); assert.equal(k.asti, undefined); assert.ok(k.madde.every((m) => !('eski' in m)));
+});
+test('flat: A net sayılamadıysa ve B derinse okuma verilir, madde net değil kalır', async () => {
+  const { hocaKontrol } = await import('../src/scan/hoca.js'), g = FLAT(KISA), h = hocaKontrol({ ...g, say: (a, b) => (a.price === 0.982 ? { cls: null, olasi5: true, tf: '15m', pivots: [] } : g.say(a, b)) });
+  assert.equal(h.yapi, null); assert.equal(yapiM(h).ok, null); assert.equal(h.flat.kesin, false); assert.match(yapiM(h).metin, /A 3'lüyse bu flat olur/); assert.equal('eski' in yapiM(h), false);
+});
+test('flat: C sınırı A net olmasa da kurulur, sığ Bde yalnız A 5liyken; ekran fitile de bakar', async () => {
+  const { hocaKontrol } = await import('../src/scan/hoca.js'), { sinirGecti } = await import('../src/ui/sahne/bicim.js'), S_ = (o, cls) => { const g = FLAT(KISA, o); return hocaKontrol({ ...g, say: (a, b) => (a.price === 0.982 ? { cls, tf: '15m', pivots: cls ? KISA.map((price) => ({ price })) : [], geri: 0.1 } : g.say(a, b)) }); };
+  for (const [B, cls, var_] of [[0.97, null, 1], [0.97, 'one', 1], [0.97, 'five_ok', 1], [0.977, 'five_ok', 1], [0.96, 'five_ok', 1], [0.96, null, 0], [0.96, 'three', 0]]) assert.equal(!!S_({ B }, cls).sinir, !!var_, `${B} ${cls}`);
+  const a = S_({ B: 0.97, son: 0.885 }, null); assert.ok(a.asti); assert.equal(cM(a).ok, null);
+  const v = { yon: 'long', fiyat: 0.95, ham: { pts: [0, 0, 0, { time: 5 }] }, mum: [[4, 1, 1, 0.8, 1], [6, 1, 1, 0.92, 1]] }; assert.equal(sinirGecti(v, 0.9), false); assert.equal(sinirGecti(v, 0.93), true); assert.equal(sinirGecti({ ...v, mum: null }, 0.93), false); assert.equal(sinirGecti({ ...v, yon: 'short' }, 0.94), true); assert.equal(sinirGecti(v, undefined), false);
+});
+test('flat: kayıt satırı eski okumayı da korur', async () => {
+  const { hocaSatiri } = await import('../sunucu/cekirdek.mjs'), { hocaKontrol } = await import('../src/scan/hoca.js'), h = hocaKontrol(FLAT(KISA)), r = hocaSatiri({ key: 'A', hoca: h }, 1);
+  assert.equal(r.tanim, 4); assert.equal(r.yapi, 'flat'); assert.equal(r.flat, 1); assert.equal(r.madde.yapi, false); assert.equal(r.n, h.n - 1);
+});

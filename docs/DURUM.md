@@ -593,5 +593,17 @@ Bağımsız teknik analist 14 grafiği kör okudu: 6 aynı, 5 tartışmalı, 2 a
 ## 26.12.2026 (2) — Ölçüm: "yavaş gelirse al" büyük itkiye göre, 0,886 kuralı
 - Ön kayıt `docs/arastirma/on-kayit-yavas-buyuk.md` (koşudan önce commit edildi). Yeni veri: Bybit 2021–2023, 122 coin (`backtest/lab/eski-veri.mjs`, önbellek repoda değil). Koşu 8 süreçle 3 sn.
 - **Geçmedi:** yavaş − hızlı −0,058R. **0,886'dan dönen B:** %64–65, uzaklığın verdiği orandan farksız. Canlıya kural konmadı; kartlarda okuma notu olarak kalır.
-- Fi'de görülen eksik: A'nın içi kuralı bozuk 5 parçaysa kart "kurala uymuyor" diyor; derste bu itki olamaz, yani A 3'lüdür ve B derinse flat okunur (ATOM 26.12). Kullanıcı kararı bekleniyor.
+- Fi'de görülen eksik (A'nın kuralı bozuk 5 parçası flat sayılmıyordu) aşağıdaki kayıtta giderildi.
 - Testler 747 (745 geçti, 2 todo).
+
+## 26.12.2026 (3) — Fi: flat okuması (kullanıcı onayladı: "Evet kesinlikle")
+Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tanımı (alt dilim sayımı verilmeden) aynı: 2.035 geçmiş kurulumda fark 0.
+- **A'nın kuralı bozuk 5 parçası** (alt dilimde): 3. parça en kısaysa itki sayılmaz, 3'lü okunur (B ≥ %70 flat olabilir, altı W-X-Y). Yalnız 4. parça 1'in alanına giriyorsa madde "Net değil":
+  kama ölçüsü (4, 0→3'ün 0,382–0,5'inden döner) tutuyor mu yazar; B ≥ %78,6 flat daha olası, %70–78,6 flat mı zikzak mı, altı zikzak mı W-X-Y mi. A net sayılamadı ve B derinse "A 3'lüyse flat olur".
+- **`flat`** (`flatYerleri`): C'nin yerleri A'nın 1 / 1,272 / 1,38 katı. **`sinir`**: 1,618; geçilirse `cDegil` → yapı uymuyor, son bacağın parça sayısı hüküm vermez, `asti`. Ekran canlı fiyata ve B'den sonraki mum uçlarına bakar (`sinirGecti`).
+- **Ayrıntıda "Flat olabilir" bölümü**; ölçüm cümlesi `yavas-buyuk.json` oranlarıyla. Paylaşım kartının alt başlığında yalnız A'nın 3'lü olduğu belliyse "· flat olabilir".
+- **Takip:** giriş beklenirken Hoca kontrolü listedeki güncel kurulumdan (`guncelKurulum`), girince eklendiği andaki okuma.
+- **Kayıt:** `hoca-kayit.jsonl` `tanim: 4`; `n` ve `madde.*` eski anlamda (`eski`), `yapi` ve `flat` yeni okuma.
+- İki bağımsız denetim (ekran, dalga mantığı; ikişer tur). Dalga denetçisi 20 bacağı kör okudu, 16'sında aynı kanıda.
+- **Bulunan, dokunulmayan hata:** `src/core/zigzag.js` dönüşü geç onaylayınca (ATR küçülürken) onay mumundan arama başlatıyor, aradaki daha uç mumu atlıyor; A gerçek uç olmuyor. 60 coin 2021–2023 4H'de 3.094 kurulumun 67'si (%2,2). Botun çekirdeği: düzeltme kuralı değiştirir, kullanıcı kararı ve ölçüm ister.
+- Testler 753 (751 geçti, 2 todo).

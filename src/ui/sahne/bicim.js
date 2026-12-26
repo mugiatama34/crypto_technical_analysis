@@ -159,3 +159,8 @@ export function bugunOf(watch, gor, simdi = Date.now()) {
 }
 /** Bildirim adresindeki kurulum: aynı anahtar, yoksa onu içine alan birleşik kart, yoksa aynı coin + dilim + yön, o da yoksa undefined. */
 export const kurulumBul = (liste, key) => { const a = (x) => { const p = String(x).split('|'); return [...p.slice(0, 3), /^[xe]$/.test(p[3]) ? p[3] : ''].join('|'); }; return liste.find((k) => k.key === key) || liste.find((k) => k.es?.some((e) => e.key === key)) || liste.find((k) => a(k.key) === a(key)); };
+/** Canlı fiyat ya da B'den sonraki bir mumun ucu C sınırını geçti mi. */
+export function sinirGecti(v, sinir) {
+  if (!sinir) return false; const u = v.yon === 'long', gec = (p) => (u ? p < sinir : p > sinir), B = v.ham.pts?.[3]?.time;
+  return gec(v.fiyat) || !!B && (v.mum || []).some((m) => m[0] > B && gec(m[u ? 3 : 2]));
+}
