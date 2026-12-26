@@ -38,6 +38,20 @@ export function konum(k) {
   if (!Number.isFinite(k.fiyat) || !Number.isFinite(k.giris)) return '–';
   return { stop: 'Stop geçildi', hedef: 'Hedef 1 geçildi', bolgede: 'Fiyat bölgede', gecti: `Giriş geçildi, stopa ${yuzde(stopUzak(k))}`, uzak: `Girişe ${yuzde(uzaklik(k))}` }[yer(k)];
 }
+export const TAZE_MUM = 3, DAR_STOP = 1;                                // girişe bundan çok mum önce değdiyse eski; stop bundan (%) yakınsa dar
+const stopPay = (k) => Math.round((Math.abs(k.giris - k.stop) / k.giris) * 1000) / 10;
+export const eskidi = (k) => (k.degme?.n ?? 0) >= TAZE_MUM;
+/**
+ * İşleme girmeden bilinmesi gerekenler: ilk değme eskidi, stop dar, aynı coinde ters yönlü kart. ayni: aynı coinin öteki kartları.
+ * → [{ id, kisa (kart), bil (bildirim; saat yazmaz, sunucunun saat dilimi başka), uzun (ayrıntı) }]
+ */
+export function uyarilar(k, ayni = []) {
+  const o = [], p = k.giris > 0 && k.stop > 0 ? stopPay(k) : null, ters = ayni.filter((x) => x.yon !== k.yon);
+  if (eskidi(k)) o.push({ id: 'degme', kisa: `Taze değil, ilk değme ${zaman(k.degme.t)}`, bil: `girişe ${k.degme.n} mum önce değdi`, uzun: `Fiyat girişe ilk kez ${zaman(k.degme.t)} mumunda değdi, ${k.degme.n} mum önce: kurulum taze değil. Ölçümler yalnız ilk değmede girişi denedi, sonradan girmeyi değil.` });
+  if (p != null && p < DAR_STOP) o.push({ id: 'dar', kisa: `Stop ${yuzde(p)}, dar`, bil: `stop dar (${yuzde(p)})`, uzun: `Stop ${yuzde(p)} uzakta, dar. Kurulum ölçümlerinde %${DAR_STOP}'den dar stop alınmadı; gidiş dönüş komisyon riskin yaklaşık ${yuzde(komisyon(100) / p * 100, 0)} kadarını yer.` });
+  if (ters.length) o.push({ id: 'ters', kisa: `${[...new Set(ters.map((x) => x.tf))].join(', ')}'de ${ters[0].yon === 'long' ? 'Long' : 'Short'} kart var`, bil: `${ters[0].tf}'de ters yönde kart var`, uzun: `${[...new Set(ters.map((x) => x.tf))].join(', ')} grafiğinde ${ters[0].yon === 'long' ? 'Long' : 'Short'} kart var: aynı coin, ters yön. Hangi dilime göre işlem yaptığına girmeden karar ver.` });
+  return o;
+}
 const YAKIN = 5;                                                     // girişe % uzaklık; yalnız gösterim sırası
 /**
  * Açılış sırası: takibe alınabilen ve yakın olanlar önce, kalanlar "Uzak, yalnız izle". oncekiYakin: şu an yakın gösterilen kimlikler
@@ -45,9 +59,9 @@ const YAKIN = 5;                                                     // girişe 
  */
 export function grupla(l, oncekiYakin = new Set()) {
   const s = [...l].sort((a, b) => uzaklik(a) - uzaklik(b)), y = (k) => !k.engel && !['stop', 'hedef'].includes(yer(k)) && uzaklik(k) <= YAKIN + (oncekiYakin.has(k.id) ? 0.5 : 0);
-  // Hocanın "hızlı geldi, alma" dediği kartlar yakınların sonuna iner; kart gizlenmez.
+  // Hocanın "hızlı geldi, alma" dediği ve girişine çoktan değmiş kartlar yakınların sonuna iner; kart gizlenmez.
   // X'ten giriş ve üçgen, ölçümde kesişimden kötü çıktığı için onların da arkasında.
-  const hizli = (k) => (k.tur ? 2 : +(k.hoca?.hal === 'hizli'));
+  const hizli = (k) => (k.tur ? 2 + +eskidi(k) : +(k.hoca?.hal === 'hizli' || eskidi(k)));
   return { yakin: s.filter(y).sort((a, b) => hizli(a) - hizli(b)), uzak: s.filter((k) => !y(k)) };
 }
 /** Geri dönünce hangi kart: aynı kimlik; listeden düştüyse en yakın sıra. */
@@ -143,5 +157,5 @@ export function bugunOf(watch, gor, simdi = Date.now()) {
   const sira = { 'Takibe alındı': 0, 'İşleme girildi': 1, 'Erken hedef görüldü': 2 };
   return { olaylar: olaylar.sort((a, b) => b.t - a.t || (sira[b.ad] ?? 3) - (sira[a.ad] ?? 3)), kapanan, toplam, acik, bekleyen, acikR };
 }
-/** Bildirim adresindeki kurulum: aynı anahtar, yoksa aynı coin + dilim + yön, o da yoksa undefined. */
-export const kurulumBul = (liste, key) => { const a = (x) => { const p = String(x).split('|'); return [...p.slice(0, 3), /^[xe]$/.test(p[3]) ? p[3] : ''].join('|'); }; return liste.find((k) => k.key === key) || liste.find((k) => a(k.key) === a(key)); };
+/** Bildirim adresindeki kurulum: aynı anahtar, yoksa onu içine alan birleşik kart, yoksa aynı coin + dilim + yön, o da yoksa undefined. */
+export const kurulumBul = (liste, key) => { const a = (x) => { const p = String(x).split('|'); return [...p.slice(0, 3), /^[xe]$/.test(p[3]) ? p[3] : ''].join('|'); }; return liste.find((k) => k.key === key) || liste.find((k) => k.es?.some((e) => e.key === key)) || liste.find((k) => a(k.key) === a(key)); };

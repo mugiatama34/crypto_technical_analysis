@@ -2,7 +2,9 @@
 import { stepDoc } from '../bot/watch/notify.js';
 import { mergeDocs } from '../src/sync/cloud.js';
 import { isOpen } from '../src/watch/watch.js?v=12';
-import { hocaSay } from '../src/scan/hoca.js';
+import { hocaSay, gelisAdi } from '../src/scan/hoca.js';
+import { uyarilar } from '../src/ui/sahne/bicim.js';
+import { kurulumSirala } from '../src/scan/setups.js';
 import { TIMEFRAMES } from '../src/data/okx.js';
 
 export const AYAR0 = Object.freeze({ takip: true, tarama: true, tfs: ['1H', '4H'], coinler: [] });
@@ -68,12 +70,11 @@ const yon = (d) => (d === 'long' ? 'Long' : 'Short');
 export function takipBildirimi(n, w) {
   return { baslik: `${n.coin} ${n.tf} ${yon(n.direction)}`, govde: `${n.texts.join(' · ').replace(/\bTP(?=[12]\b)/g, 'Hedef ')}${w ? `\nGiriş ${fiyat(w.entry)} · Stop ${fiyat(w.stop)} · Hedef 1 ${fiyat(w.tp1)}` : ''}`, etiket: `takip-${n.id}-${n.keys.join('-')}`, adres: 'index.html#takip' };
 }
-const GELIS = { yavas: 'yavaş geliş', hizli: 'hızlı geliş', bekle: 'henüz erken' };
-export function kurulumBildirimi(a, hoca = null) {
-  const s = a.sig, uzak = (Math.abs(a.price - s.entry) / s.entry) * 100;
+export function kurulumBildirimi(a, k = null, ayni = []) {
+  const hoca = k?.hoca, u = k ? uyarilar(k, ayni) : [], s = a.sig, gecti = a.stage !== 'zone' && (s.direction === 'long' ? a.price < s.entry : a.price > s.entry), uzak = (Math.abs(a.price - s.entry) / s.entry) * 100;
   return {
-    baslik: `${a.coin} ${a.tf} ${yon(s.direction)}: ${a.stage === 'zone' ? 'fiyat bölgede' : 'bölgeye yaklaşıyor'}`,
-    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}${hoca ? `\nHoca: ${hocaSay(hoca).map((n, i) => n && `${n} ${['uyuyor', 'uymuyor', 'belli değil'][i]}`).filter(Boolean).join(', ')}; ${GELIS[hoca.hal]}` : ''}\nFib kesişimi, bakılacak yer; sinyal değil.`,
+    baslik: `${a.coin} ${a.tf} ${yon(s.direction)}: ${a.stage === 'zone' ? 'fiyat bölgede' : gecti ? 'giriş geçildi' : 'bölgeye yaklaşıyor'}`,
+    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}${hoca ? `\nHoca: ${hocaSay(hoca).map((n, i) => n && `${n} ${['uyuyor', 'uymuyor', 'belirsiz'][i]}`).filter(Boolean).join(', ')}; ${gelisAdi(hoca).toLocaleLowerCase('tr-TR')}` : ''}${u.length ? `\nDikkat: ${u.map((x) => x.bil).join(', ')}` : ''}\nFib kesişimi, bakılacak yer; sinyal değil.`,
     etiket: `kurulum-${a.key}`, adres: `index.html#ayrinti/k/${encodeURIComponent(a.key)}`,
   };
 }
@@ -81,16 +82,26 @@ export function kurulumBildirimi(a, hoca = null) {
 export function bildirilenler(tarama, now, saat = 24) {
   return Object.entries(tarama?.fibAlerts || {}).filter(([, v]) => v?.at > (tarama.baslangic || 0) && !v.sessiz && now - v.at <= saat * 3600e3).map(([key, v]) => ({ key, at: v.at, bolge: !!v.stages?.includes('zone') }));
 }
-/** Hoca kontrolü kaydının bir satırı. tanim 2 (25.12 gece): RSI maddesi eklendi, dalgaların içi alt dilimde sayılıyor (alt: çekilebildi mi). Alansız satırlar eski tanım. */
-export const hocaSatiri = (k, at) => ({ key: k.key, ...(k.tur ? { tur: k.tur } : {}), tanim: 2, alt: !!k.hoca.alt, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.n, yapi: k.hoca.yapi, madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, m.ok])) });
+/** Hoca kontrolü kaydının bir satırı. n ve madde.yavas eski anlamda (tartışmalı = uyuyor). tanim 3 (26.12): yavasB = büyük itkiye göre de yavaş mı, degme = girişe ilk değeli kaç mum. tanim 2 (25.12 gece): RSI maddesi eklendi, dalgaların içi alt dilimde sayılıyor (alt: çekilebildi mi). Alansız satırlar eski tanım. */
+export const hocaSatiri = (k, at) => ({ key: k.key, ...(k.tur ? { tur: k.tur } : {}), tanim: 3, alt: !!k.hoca.alt, at, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, hal: k.hoca.hal, n: k.hoca.madde.filter((m) => !m.sart && (m.ok === true || m.tartismali)).length, yapi: k.hoca.yapi, degme: k.degme?.n ?? null, ...(k.tur ? {} : { yavasB: k.hoca.buyuk ? k.hoca.buyuk.yavas : k.hoca.hal === 'yavas', buyukOran: k.hoca.buyuk?.oran ?? null, buyukSaat: k.hoca.buyuk ? +(k.hoca.buyuk.sure / 3600e3).toFixed(1) : null }),
+  madde: Object.fromEntries(k.hoca.madde.map((m) => [m.id, m.tartismali ? true : m.ok])) });
 /** Listede kartı olmayan (takibe alınamayan) kurulum bildirilmez ve "Bugün"de sayılmaz; sonradan alınabilir olursa sonraki aşamada bildirilir. */
 export function bildirilecekler(alarmlar, kurulumlar, tarama) {
   const var_ = new Set(kurulumlar.map((k) => k.key));
   return alarmlar.filter((a) => { const v = tarama?.fibAlerts?.[a.key], y = var_.has(a.key); if (v) { if (y) delete v.sessiz; else v.sessiz = true; } return y; });
 }
+/** Aynı yapının iki dilimdeki kartı ekranda tek karttır, bildirimi de bir kez gider: aynı turdakilerden kalan kartınki, eşi bu aşamada zaten bildirildiyse hiçbiri. */
+export function tekBildirim(alarmlar, kurulumlar, tarama) {
+  const gr = kurulumSirala(kurulumlar).filter((k) => k.es).map((k) => [k.key, ...k.es.map((e) => e.key)]);
+  return alarmlar.filter((a) => {
+    const g = gr.find((x) => x.includes(a.key)); if (!g) return true;
+    const ilk = g.find((x) => alarmlar.some((b) => b.key === x)), esi = g.some((x) => { const e = tarama?.fibAlerts?.[x]; return x !== a.key && !alarmlar.some((b) => b.key === x) && !e?.sessiz && e?.stages?.some((s) => s === a.stage || s === 'zone'); });
+    if (ilk === a.key && !esi) return true; if (tarama?.fibAlerts?.[a.key]) tarama.fibAlerts[a.key].sessiz = true; return false;
+  });
+}
 /** Bir turda en çok `n` ayrı bildirim; fazlası tek özet. */
 export function ozetle(alarmlar, n = 3, kurulumlar = []) {
-  const B = (a) => kurulumBildirimi(a, kurulumlar.find((k) => k.key === a.key)?.hoca);
+  const B = (a) => { const k = kurulumlar.find((x) => x.key === a.key); return kurulumBildirimi(a, k, k ? kurulumlar.filter((x) => x.coin === k.coin && x.yon !== k.yon) : []); };
   if (alarmlar.length <= n) return alarmlar.map(B);
   const kalan = alarmlar.slice(n - 1);
   return [...alarmlar.slice(0, n - 1).map(B), { baslik: `${kalan.length} kurulum daha`, govde: kalan.map((a) => `${a.coin} ${a.tf} ${yon(a.sig.direction)}`).join(', '), etiket: `kurulum-ozet-${kalan[0].key}`, adres: 'index.html' }];

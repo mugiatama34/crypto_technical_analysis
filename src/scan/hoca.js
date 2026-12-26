@@ -33,17 +33,50 @@ export function destekler({ mum, pts: [P0, P1, A, B], giris, atr, son }, o = HOC
   return out;
 }
 
+/**
+ * Kurulumun itkisi daha büyük bir hareketin parçası mı? ZigZag eşiği büyütülür; itkinin ucunda biten bacak (log) itkinin en az `BUYUK` katına ilk
+ * ulaştığında o bacak bir üst derecedeki harekettir → { t, price, oran, sure, giris (0,618'i), hane (fiyatların ondalığı) } | null (başı elimizdeki mumların dışında kalıyorsa da null).
+ * Yalnız gösterim ve ileriye dönük kayıt; ölçülmüş "yavaş geliş" tanımı (hocaKontrol) değişmez.
+ */
+export const BUYUK = 1.25, DERECE = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 13, 16, 20];
+export function buyukItki({ mum, pts: [P0, P1], atr }) {
+  const boy = (p) => Math.abs(Math.log(P1.price / p)), A = new Array(mum.length).fill(atr);
+  for (const k of DERECE) {
+    const { pivots, tentative } = zigzag(mum, A, k), l = tentative ? [...pivots, tentative] : pivots, j = l.findIndex((p) => p.i === P1.i && p.price === P1.price), u = l[j - 1]; if (!u) continue;
+    const oran = boy(u.price) / boy(P0.price); if (oran < BUYUK) continue; if (u.i < 3) return null;
+    return { t: mum[u.i].time, price: u.price, oran: +oran.toFixed(2), sure: mum[P1.i].time - mum[u.i].time, giris: seviye(u.price, P1.price, 0.618), hane: Math.max(...[P0, P1, u].map((p) => (String(+p.price).split('.')[1] || '').length)) };
+  }
+  return null;
+}
+/** Süre maddesine büyük hareketi yazar. Küçük itkiye göre yavaş, büyüğe göre değilse madde "Tartışmalı" olur ve uyan sayılmaz; hal (sıralama) değişmez. geldi: fiyat bölgeye vardı mı. */
+export function buyukYaz(h, b, duz, yukari, geldi) {
+  if (!b) return h;
+  const f = (x) => x.toLocaleString('tr-TR', { minimumFractionDigits: b.hane, maximumFractionDigits: b.hane }), yavas = duz >= b.sure, celiski = h.hal === 'yavas' && !yavas;
+  const madde = h.madde.map((m) => (m.id !== 'yavas' ? m : { ...m, ...(celiski ? { ok: null, tartismali: true } : {}),
+    metin: `${celiski ? 'Küçük dalgaya göre yavaş, büyük dalgaya göre değil. ' : ''}${m.metin} Bu itki daha büyük bir ${yukari ? 'yükselişin' : 'düşüşün'} parçası olabilir: başı ${f(b.price)}, ${sure(b.sure)} sürdü, 0,618'i ${f(b.giris)}. ${yavas ? 'Ona göre de yavaş.' : h.hal === 'hizli' ? 'Ona göre de hızlı.' : geldi ? 'Ona göre ise hızlı geldi.' : `Ona göre yavaş sayılması için ${sure(b.sure - duz)} daha gerekir.`}` }));
+  return { ...h, madde, n: madde.filter((m) => m.ok === true).length, buyuk: { ...b, yavas } };
+}
+
+const uzun = (a, b) => (sure(a) === sure(b) ? 'Düzeltme itki kadar sürdü.' : 'Düzeltme itkiden uzun sürdü.');
+/** Fiyat bölgeye gelmeden verilen RSI uyumunun notu (dersler.js rsiMadde ve ayrıntı ekranı). */
+export const RSI_ERKEN = ' Fiyat henüz bölgede değil; gelince yeniden bakılır.';
+
 const sure = (ms) => { const s = ms / 3600e3; return s >= 72 ? `${Math.round(s / 24)} gün` : s >= 1 ? `${Math.round(s)} saat` : `${Math.round(ms / 60e3)} dk`; };
 /**
  * Taramadan sonra canlı fiyat bölgeye girdiyse sonuç o ana çekilir (tarama 15 dakikada bir): süre belli olur, son bacak sonraki taramaya kalır.
  * pts: [{ time, price }]; simdi: canlı fiyatın zamanı.
  */
 export function hocaCanli(h, pts, simdi) {
-  if (!h?.madde || !h.madde.some((x) => x.id === 'c' && x.bekler) || !(pts?.length === 4)) return h;
+  if (!h?.madde) return h;
+  // Bölge dışındayken verilmiş RSI sözü geçersizleşir; yeniden okuma sonraki taramada
+  const rsi = (m) => (m.id === 'rsi' && (m.simdilik || m.bekler) ? { ...m, simdilik: undefined, bekler: true, metin: `${m.metin.replace(RSI_ERKEN, '')} Fiyat bölgeye yeni geldi; sonraki taramada yeniden bakılır.` } : m);
+  if (!h.madde.some((x) => x.id === 'c' && x.bekler) || !(pts?.length === 4)) return h.madde.some((m) => m !== rsi(m)) ? { ...h, madde: h.madde.map(rsi) } : h;
   const itki = pts[1].time - pts[0].time, duz = simdi - pts[1].time, yavas = duz >= itki;
-  const madde = h.madde.map((m) => { if (m.id === 'rsi') return m; const { bekler, ...x } = m; return (x.id === 'c' ? { ...x, bekler, metin: 'Fiyat bölgeye yeni geldi; sonraki taramada bakılır.' } : x.id === 'yavas' ? { ...x, ok: yavas, metin: `İtki ${sure(itki)}, düzeltme ${sure(duz)}. ${yavas ? 'Düzeltme itkiden uzun sürdü.' : 'Bölgeye itkiden kısa sürede geldi; hoca böyle gelişi almaz.'}` } : x); });
-  return { ...h, madde, n: madde.filter((x) => x.ok === true).length, hal: yavas ? 'yavas' : 'hizli' };
+  const madde = h.madde.map((m) => { if (m.id === 'rsi') return rsi(m); const { bekler, tartismali, ...x } = m; return (x.id === 'c' ? { ...x, bekler, metin: 'Fiyat bölgeye yeni geldi; sonraki taramada bakılır.' } : x.id === 'yavas' ? { ...x, ok: yavas, metin: `İtki ${sure(itki)}, düzeltme ${sure(duz)}. ${yavas ? uzun(itki, duz) : 'Bölgeye itkiden kısa sürede geldi; hoca böyle gelişi almaz.'}` } : x); });
+  return buyukYaz({ ...h, madde, n: madde.filter((x) => x.ok === true).length, hal: yavas ? 'yavas' : 'hizli' }, h.buyuk, duz, pts[1].price > pts[0].price, true);
 }
+/** Geliş hızının adı; küçük ve büyük itki farklı söylüyorsa bunu söyler. */
+export const gelisAdi = (h) => (h.hal === 'yavas' && h.buyuk && !h.buyuk.yavas ? 'Yavaş geliş?' : { yavas: 'Yavaş geliş', hizli: 'Hızlı geliş', bekle: 'Henüz erken' }[h.hal]);
 /** [uyan, uymayan, belli olmayan] madde sayısı. Kurulumun var olma şartı olan maddeler (sart) sayılmaz. */
 export const hocaSay = (h) => [true, false, null].map((o) => h.madde.filter((x) => !x.sart && (x.ok ?? null) === o).length);
 /**
@@ -64,7 +97,7 @@ export function hocaKontrol({ mum, pts, giris, atr, k = 2, son = mum.length - 1,
   }
   const itki = t(P1.i) - t(P0.i), duz = t(deg ?? son) - t(P1.i), yavas = duz >= itki;
   const madde = [{ id: 'yavas', ok: yavas ? true : deg != null ? false : null, ...(yavas || deg != null ? {} : { bekler: true }),
-    metin: `İtki ${sure(itki)}, düzeltme ${sure(duz)}. ${yavas ? 'Düzeltme itkiden uzun sürdü.' : deg != null ? 'Bölgeye itkiden kısa sürede geldi; hoca böyle gelişi almaz.' : `Bölgeye en erken ${sure(itki - duz)} sonra gelirse yavaş sayılır.`}` }];
+    metin: `İtki ${sure(itki)}, düzeltme ${sure(duz)}. ${yavas ? uzun(itki, duz) : deg != null ? 'Bölgeye itkiden kısa sürede geldi; hoca böyle gelişi almaz.' : `Bölgeye en erken ${sure(itki - duz)} sonra gelirse yavaş sayılır.`}` }];
   const { cls: I, dil: Id, not: In } = bak(P0, P1), { cls: Ac, dil: Ad, not: An } = bak(P1, A), b = Math.log(B.price / A.price) / Math.log(P1.price / A.price), yb = `B, A'nın %${Math.round(b * 100)} kadarını geri aldı`;
   madde.push({ id: 'itki', ...(I === 'five_ok' ? { ok: true, metin: `İtkinin içi 5 parça sayılıyor${Id}.` } : I === 'three' ? { ok: false, metin: `İtkinin içi 3 parça${Id}: bu hareket itki değil, düzeltme olabilir.` } : I === 'five_bad' ? { ok: false, metin: `İçi 5 parça${Id} ama dalga kuralı bozuk.` } : { ok: null, metin: `İtkinin içi ${In || yokM}.` }) });
   const bes = Ac === 'five_ok', uclu = Ac === 'three', yapi = uclu ? (b >= o.flatB ? 'flat' : 'wxy') : bes ? (b <= o.zigzagB ? 'zigzag' : null) : null;

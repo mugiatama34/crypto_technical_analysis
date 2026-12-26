@@ -577,3 +577,15 @@ kısa bir giriş eklenir. Eski girişler silinmez.
   bildirimi en çok 5 sn, turu en çok 25 sn bekletir; ters yönlü sonuç ayrıntıda yazar; `hoca-kayit.jsonl` satırında `tanim: 2` ve `alt` alanı.
 - Testler 733 (731 geçti, 2 todo).
 - Kullanıcı kararı (25.12): 5m kurulum için taranmaz; yalnız 15m kurulumun dalgalarını saymakta kullanılır. Alt dilimde net çıkmayan bacak artık kaba sayıma dönmez, "net sayılamadı" yazar.
+
+## 26.12.2026 — Fi: kart anlattığını doğru anlatsın (teknik analist denetimi)
+Bağımsız teknik analist 14 grafiği kör okudu: 6 aynı, 5 tartışmalı, 2 analist kaçırdı, 1 sistem yanlış (LINK 4H, üçgen yerine flat). Kullanıcı onayıyla **yalnız gösterim** düzeltmeleri yapıldı; giriş kuralı, ölçülmüş `hocaKontrol` tanımı ve bot aynı (63.000 pencerede eskisiyle birebir).
+- **Tazelik:** kurulumda `degme { t, n }` (girişe ilk değen mum). 3+ mum önceyse "Taze değil, ilk değme …" yazar, kart kendi grubunun arkasına iner. Stopu görmüş kesişim listeden düşer (X ve üçgende zaten öyleydi).
+- **Dar stop:** %1'den yakın stop kartta, ayrıntıda, bildirimde ve paylaşım kartında uyarılır. Kesişimde süzülmez.
+- **Birleştirme (`kurulumSirala`, `es`):** aynı dönüş noktalarından çıkan kartlar tek kart; kesişim X'in, büyük dilim küçüğün önünde. Aynı yapının iki dilimi bir kez bildirilir (`tekBildirim`). Aynı coinin ters yönlü kartı söylenir.
+- **Büyük itki (`buyukItki`):** ZigZag'ın bir üst derecesinde aynı uçta biten ve itkinin en az 1,25 katı olan bacak. Küçüğe göre yavaş, büyüğe göre değilse madde "Tartışmalı", uyan sayılmaz; kartta "Yavaş geliş?". AVAX 1H örneği (1,07 kat) eşiğin altında kalır, düz "Yavaş geliş" der.
+- **RSI:** fiyat bölgeye gelmeden uyum "Şimdilik", sayılmaz.
+- **Kayıt:** `hoca-kayit.jsonl` `tanim: 3`; `n` ve `madde.yavas` eski anlamda, yeni alanlar `yavasB`, `buyukOran`, `buyukSaat`, `degme`.
+- Kontrol listesinde fiyat girişi geçtiyse "bölge bekleniyor" denmez.
+- **Ölçülmeyi bekleyen:** "yavaş geliş"in büyük itkiye göre tanımı. 25.12 ölçümü son ZigZag bacağını itki saydı; ders bütün 5'li hareketi sayar, o sonuç dersi tam sınamadı. Ön kayıt yazılmadan koşulmaz; aynı 36 ay çok kez görüldüğü için geçse de yalnız aday olur.
+- Testler 743 (741 geçti, 2 todo). Üç bağımsız ajan denetledi (ekran, kullanıcı, teknik mantık); engelleyiciler düzeltildi ve yeniden sınandı.

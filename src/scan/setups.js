@@ -2,10 +2,11 @@
 // Sunucu (GET api/kurulumlar) ve sunucusuz sayfa aynı işlevi kullanır; ekrandaki sayılar takibe alınca dondurulanla aynıdır (makeWatch).
 import { clustersOf, FIB_ALERT_DEFAULTS } from '../../bot/fibalert.js';
 import { buildPlan } from '../../bot/plan.js';
-import { hocaKontrol } from './hoca.js';
+import { hocaKontrol, buyukItki, buyukYaz } from './hoca.js';
 import { dersAdaylari, rsiOku, rsiMadde } from './dersler.js';
 import { makeContext } from './context.js';
 import { altSayim, altCek } from './altdilim.js';
+import { TIMEFRAMES } from '../data/okx.js';
 
 export const KURULUM_MUM = 130; // grafik için gönderilen mum sayısı
 /** Fi'nin kuralı: botun kesişim kuralı + hocanın ayarı (log ölçek, ikinci hedef −0,236). Bot ve Telegram FIB_ALERT_DEFAULTS ile kalır. */
@@ -26,14 +27,24 @@ export async function kurulumlarAlt(satir, cek, o = FI_KURAL, sure = 8000) {
   let z; const alt = await Promise.race([altCek(satir.tf, Math.min(...l.map((k) => k.pts[0].time)), cek), new Promise((c) => { z = setTimeout(c, Math.max(0, sure), {}); })]); clearTimeout(z);
   return Object.keys(alt).length ? kurulumlarOf(satir, o, alt) : l;
 }
+/** Son dönüşten (i0) sonra fiyatın girişe ilk değdiği mum: { t, n: kaç mum önce } | null. */
+const degmeOf = (mum, i0, p, d) => { const i = mum.findIndex((m, j) => j > i0 && (d === 1 ? m.low <= p : m.high >= p)); return i < 0 ? null : { t: mum[i].time, n: mum.length - 1 - i }; };
+/** Büyük itki bilgisi hoca kontrolüne eklenir. Süre, hocaKontrol'deki gibi bölgeye ilk gelişe kadar sayılır. */
+function buyukEkle(h, mum, pts, giris, atr, bolgeAtr) {
+  const b = buyukItki({ mum, pts, atr }); if (!b) return h;
+  const d = pts[1].price > pts[0].price ? 1 : -1, i = mum.findIndex((m, j) => j > pts[3].i && d * ((d === 1 ? m.low : m.high) - giris) <= bolgeAtr * atr);
+  return buyukYaz(h, b, mum[i < 0 ? mum.length - 1 : i].time - mum[pts[1].i].time, d === 1, i >= 0);
+}
 function kesisimler(satir, o, say) {
   return clustersOf(satir, o).filter((c) => c.dist <= o.nearAtr).flatMap((c) => {
-    const s = c.sig, all = satir.live ? [...satir.candles, satir.live] : satir.candles;
+    const s = c.sig, all = satir.live ? [...satir.candles, satir.live] : satir.candles, N = s.meta.points, d = s.direction === 'long' ? 1 : -1;
+    if (degmeOf(all, N[3].i, s.stop, d)) return [];   // stopu görmüş kurulum bitmiştir (X ve üçgende de öyle)
     const k = {
       key: c.key, coin: satir.coin, instId: satir.instId, tf: satir.tf, yon: s.direction, fiyat: c.price, atr: c.atr, uzak: c.dist, puan: c.score,
       bolgede: c.dist <= o.zoneAtr, pts: c.pts,
       sig: { id: s.id, name: s.name, note: s.note, group: s.group, detector: 'fibonacci', strength: s.strength ?? 0, status: s.status, direction: s.direction, entry: s.entry, stop: s.stop, target: s.target, zone: s.zone, invalidation: s.invalidation, meta: { target2: s.meta.target2, ...(s.meta.log ? { log: true } : {}) } },
-      hoca: rsiEkle(hocaKontrol({ mum: all, pts: s.meta.points, giris: s.entry, atr: c.atr, k: s.meta.k, bolgeAtr: o.zoneAtr, say }), all, satir.candles.length - 1, s.meta.points, s.direction === 'long' ? 1 : -1),
+      degme: degmeOf(all, N[3].i, s.entry, d),
+      hoca: rsiEkle(buyukEkle(hocaKontrol({ mum: all, pts: N, giris: s.entry, atr: c.atr, k: s.meta.k, bolgeAtr: o.zoneAtr, say }), all, N, s.entry, c.atr, o.zoneAtr), all, satir.candles.length - 1, N, d),
       mum: all.slice(-KURULUM_MUM).map((m) => [m.time, m.open, m.high, m.low, m.close]),
     };
     const p = buildPlan(satirOf(k), { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
@@ -55,17 +66,17 @@ export function dersKurulumlari(satir, o = FI_KURAL, say = null) {
   if (ctx.n < 60 || !(atr > 0)) return [];
   const var_ = new Set();   // tür başına planı kurulabilen en yakın aday
   return dersAdaylari((k) => ctx.pivots(k), o.ks, { mum, atr, fiyat: ctx.price, uzak: o.nearAtr }).flatMap((s) => {
-   if (var_.has(s.tur)) return []; const p = s.pts, son = p.at(-1), x = s.tur === 'x', yon = s.d === 1 ? 'long' : 'short', geldi = s.uzak <= o.zoneAtr, dis = p.map((q) => ({ price: q.price, time: mum[q.i].time }));
+   if (var_.has(s.tur)) return []; const p = s.pts, son = p.at(-1), x = s.tur === 'x', yon = s.d === 1 ? 'long' : 'short', geldi = s.uzak <= o.zoneAtr, degme = degmeOf(mum, son.i, s.giris, s.d), dis = p.map((q) => ({ price: q.price, time: mum[q.i].time }));
     const r = son.i < kapali ? rsiOku({ mum, d: s.d, once: x ? p[2] : p[4], bas: p[1].i - 3, donus: son.i, kapali }) : null;
     const ic = [], bak = (a, b) => { const c = say?.(a, b); if (c?.pivots.length > 2) ic.push(c.pivots); return c; };
     const W = x ? bak(p[0], p[1]) : null, w = W ? W.cls : say ? null : s.w, Wd = W ? ` (${W.tf} grafikte)` : '', bc = x ? [] : s.bacak.map((c, j) => bak(p[j + 1], p[j + 2]) || { cls: say ? null : c });
     const madde = [
       ...(x ? [{ id: 'cakisma', ad: 'İki ölçü', ok: true, sart: true, metin: `W'nin ${s.retr === 0.786 ? '0,786' : '0,886'} geri çekilmesi ile X'in içindeki a'nın 1,272 uzantısı aynı yerde.` }, { id: 'itki', ad: 'W 3 parça', ok: w === 'three' ? true : w === 'five_ok' ? false : null, metin: !w && !W ? "W'nin içi alt dilimlerde de net sayılamadı." : W?.olasi5 ? `W'nin içi net değil${Wd}: 3 parça gibi duruyor, 5 parça da sayılabilir.` : w === 'three' ? `W'nin içi 3 parça${Wd}: itki değil, düzeltme.` : w === 'five_ok' ? `W'nin içi temiz 5 parça${Wd}: W değil, itki olabilir. O zaman giriş 0,618'den aranır.` : w === 'one' ? `W'nin içi tek parça görünüyor${Wd}.` : `W'nin içi 5 parça${Wd} ama dalga kuralı bozuk: hoca bunu W sayabilir.` }]
         : [{ id: 'c', ad: 'C ölçüsü', ok: true, sart: true, metin: `C, A'nın ${yz(s.c)} katı. Ders 0,618 der; 0,5–0,786 arası kabul edildi.` }, { id: 'd', ad: 'D ölçüsü', ok: true, sart: true, metin: `D, B'nin ${yz(s.dd)} katı. Ders 0,618 der; 0,5–0,786 arası kabul edildi.` }, { id: 'yapi', ad: 'Bacaklar 3 parça', ok: bc.every((y) => y.cls === 'three') ? true : bc.some((y) => /^five/.test(y.cls)) ? false : null, metin: `${bc.map((y, j) => `${'ABCD'[j]} ${{ three: '3 parça', five_ok: '5 parça', five_bad: '5 parça (kuralı bozuk)', one: 'dümdüz' }[y.cls] || 'net değil'}${y.tf ? ` (${y.tf})` : ''}`).join(' · ')}. ${bc.some((y) => /^five/.test(y.cls)) ? 'Üçgende her bacak 3 parça olmalı; bu yapı şüpheli.' : 'Üçgende her bacak 3 parça olmalı.'}` }]),
-      rsiMadde(r, s.d, kapali, geldi)];
+      rsiMadde(r, s.d, kapali, geldi || !!degme)];
     const ad = DERS_AD[s.tur], pay = 0.15 * atr, zone = x ? [Math.min(s.lr, s.le), Math.max(s.lr, s.le)] : [s.giris - pay, s.giris + pay];
     const k = {
-      key: `${satir.coin}|${satir.tf}|${yon}|${s.tur}|${dis[0].time}|${dis.at(-2).time}`, tur: s.tur, coin: satir.coin, instId: satir.instId, tf: satir.tf, yon, fiyat: ctx.price, atr, uzak: s.uzak, puan: 0, bolgede: geldi, pts: dis,
+      key: `${satir.coin}|${satir.tf}|${yon}|${s.tur}|${dis[0].time}|${dis.at(-2).time}`, tur: s.tur, coin: satir.coin, instId: satir.instId, tf: satir.tf, yon, fiyat: ctx.price, atr, uzak: s.uzak, puan: 0, bolgede: geldi, pts: dis, degme,
       sig: { id: `ders|${s.tur}|${yon}|${dis[0].time}`, name: ad, group: 'elliott', detector: 'elliott', strength: 0, status: geldi ? 'active' : 'forming', direction: yon, entry: s.giris, stop: s.stop, target: s.h1, zone, invalidation: s.invalid,
         note: x ? `Düzeltme sürüyor sayımı: ilk parça W, şimdi X. Giriş W'nin ${s.retr === 0.786 ? '0,786' : '0,886'} geri çekilmesi ile a'nın 1,272 uzantısının çakıştığı yer. Stop W'nin başının ötesi, hedefler W'nin ucu ve −0,236'sı.` : "Sıkışan üçgenin son bacağı E. Giriş D'den 0,618 × C uzakta. Stop C'nin ötesi: E, C'yi geçerse üçgen bozulur. Hedefler üçgenin başladığı uç ve itkinin −0,236'sı.",
         meta: { target2: s.h2, log: true, hocaPlan: true, ders: s.tur, ...(x ? { retr: s.retr, ext: s.ext } : {}) } },
@@ -78,11 +89,19 @@ export function dersKurulumlari(satir, o = FI_KURAL, say = null) {
     return [{ ...k, giris: pl.entry, stop: pl.stop, h1: pl.tp1, h2: pl.tp2, rr1: pl.rr1, rr2: pl.rr }];
   });
 }
-/** Yakın olan önce; aynı coin + dilim + yönde yalnız en yakını (benzer itkilerden çift kart olmasın). */
+const es = (k) => ({ key: k.key, tf: k.tf, ...(k.tur ? { tur: k.tur } : {}), giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, degme: k.degme ?? null });
+/**
+ * Yakın olan önce; aynı coin + dilim + yönde yalnız en yakını (benzer itkilerden çift kart olmasın).
+ * Aynı dönüş noktalarından çıkan kartlar tek karttır: kesişim X'in, büyük dilim küçüğün önünde kalır; düşenler kalanın `es` listesinde durur.
+ * Noktaları tam tutmayan ama girişi %0,3 içinde olan iki X ya da üçgenden fiyata yakın olan kalır.
+ */
 export function kurulumSirala(l) {
+  const ms = (k) => TIMEFRAMES[k.tf]?.ms || 0, imza = (k) => (k.pts?.length ? `${k.coin}|${k.yon}|${k.pts.map((p) => +Number(p.price).toPrecision(8)).join()}` : null), bas = new Map();
+  for (const k of l) { const i = imza(k), b = i && bas.get(i); if (i && (!b || +!!k.tur < +!!b.tur || (!k.tur === !b.tur && ms(k) > ms(b)))) bas.set(i, k); }
+  const esler = new Map(), dus = (k, b) => { if (b.key && k.key !== b.key) esler.set(b, [...(esler.get(b) || []), es(k), ...(esler.get(k) || [])]); return false; };
   const g = new Set(), once = [];
-  return [...l].sort((a, b) => a.uzak - b.uzak).filter((k) => {
+  return [...l].sort((a, b) => a.uzak - b.uzak).filter((k) => { const b = bas.get(imza(k)); return !b || b === k || dus(k, b); }).filter((k) => {
     // X ve üçgen iki dilimde aynı yapıyı bulabilir: aynı girişli ikinci kart düşer
-    if (k.tur) { if (once.some((x) => x.coin === k.coin && x.yon === k.yon && x.tur === k.tur && Math.abs(x.giris / k.giris - 1) < 0.003)) return false; once.push(k); }
-    const a = `${k.coin}|${k.tf}|${k.yon}|${k.tur || ''}`; return !g.has(a) && g.add(a); });
+    if (k.tur) { const x = once.find((y) => y.coin === k.coin && y.yon === k.yon && y.tur === k.tur && Math.abs(y.giris / k.giris - 1) < 0.003); if (x) return dus(k, x); once.push(k); }
+    const a = `${k.coin}|${k.tf}|${k.yon}|${k.tur || ''}`; return !g.has(a) && g.add(a); }).map((k) => (esler.has(k) ? { ...k, es: esler.get(k) } : k));
 }

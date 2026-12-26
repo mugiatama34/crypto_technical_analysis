@@ -7,6 +7,7 @@ import { rsi } from '../data/indicators.js';
 import { zigzag } from '../core/zigzag.js';
 import { fibClusterOf, FIB_DEFAULTS } from '../detectors/fibonacci.js';
 import { legClass } from '../ew/innerCount.js';
+import { RSI_ERKEN } from './hoca.js';
 
 export const DERS = {
   rsiEsik: 8,          // RSI dönüşü sayılması için en az puan
@@ -92,8 +93,8 @@ export function rsiMetni(r, d, son) {
   const uc = d === 1 ? 'dip' : 'tepe', u = r.gizli ? `Gizli RSI uyumsuzluğu: fiyat daha ${d === 1 ? 'yüksek dip' : 'alçak tepe'} yaparken RSI tersini yaptı (${s0(r.onceki.v)} → ${s0(r.simdi.v)}).` : r.uyumsuz ? `RSI uyumsuz: fiyat yeni ${uc} yaptı, RSI yapmadı (${s0(r.onceki.v)} → ${s0(r.simdi.v)}).` : `${d === 1 ? 'Long' : 'Short'} yönünde RSI uyumsuzluğu yok.`, n = r.kirik == null ? 0 : son - r.kirik;
   return `${u} ${r.kirik != null ? `RSI çizgisi ${d === 1 ? 'yukarı' : 'aşağı'} kırıldı${n > 0 ? `, ${n} mum önce${n > DERS.rsiTaze ? '; eskidi' : ''}` : ''}${n > 0 && d * (r.R[son] - r.R[r.kirik]) < -3 ? '; RSI sonra geri döndü' : ''}.` : r.cizgi ? 'RSI çizgisi henüz kırılmadı.' : 'Çizilecek RSI çizgisi yok.'}`;
 }
-/** Hoca kontrolünün RSI maddesi. geldi: fiyat bölgeye geldi mi (gelmediyse "uymuyor" denmez, beklenir). */
+/** Hoca kontrolünün RSI maddesi. geldi: fiyat bölgeye geldi mi (gelmediyse "uymuyor" denmez, beklenir; uyum da "şimdilik"tir, sayılmaz). */
 export function rsiMadde(r, d, son, geldi) {
   const ok = !!r && (r.uyumsuz || (r.kirik != null && son - r.kirik <= DERS.rsiTaze));
-  return { id: 'rsi', ad: 'RSI', ok: ok ? true : geldi && r ? false : null, ...(!ok && !geldi ? { bekler: true } : {}), metin: rsiMetni(r, d, son) };
+  return { id: 'rsi', ad: 'RSI', ok: !geldi ? null : ok ? true : r ? false : null, ...(geldi ? {} : ok ? { simdilik: true } : { bekler: true }), metin: `${rsiMetni(r, d, son)}${ok && !geldi ? RSI_ERKEN : ''}` };
 }

@@ -137,13 +137,13 @@ async function istemciTara() {
 // ------------------------------------------------------------------ görünümler (ekranın kullandığı ortak biçim)
 const erkenOf = (p) => { const e = p.early != null ? p : watchEarlyOf(p); if (e.early == null) return {}; const x = { ...p, ...e }; return { erken: e.early, erkenR: watchEarlyR(x), pay: e.earlyPortion, uc: watchThree(x) ? e.midPortion : null }; };
 export function gorunumK(k) {
-  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, ham: k };
+  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, degme: k.degme, es: k.es, ham: k };
   if (!k.engel) Object.assign(v, erkenOf({ d: k.yon === 'long' ? 1 : -1, tf: k.tf, entry: k.giris, stop: k.stop, tp1: k.h1, tp2: k.h2 }));
   // Son mum hâlâ açıksa fiyatla birlikte yürür
   const s = v.mum?.at(-1), ms = TIMEFRAMES[k.tf]?.ms;
   if (s && v.fiyatAt > (D.kur.bitti || 0) && v.fiyatAt < s[0] + ms) v.mum = [...v.mum.slice(0, -1), [s[0], s[1], Math.max(s[2], v.fiyat), Math.min(s[3], v.fiyat), v.fiyat]];
   v.fib = k.sig; bitir(v);
-  if (v.yer === 'bolgede') v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
+  if (['bolgede', 'gecti', 'stop'].includes(v.yer)) v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
   return v;
 }
 /** R'ler yuvarlanmamış seviyelerden; fiyatın yeri tek işlevden. */
@@ -161,9 +161,11 @@ export function gorunumR(r) {
 }
 /** Tara satırının konumu: ayrıntıyla aynı fiyat ve aynı işlev. */
 export const konumR = (r) => { const p = planOf(r); return p ? konum({ yon: r.direction, giris: p.entry, stop: p.stop, h1: p.tp1, bolge: p.zone, atr: r.atr, ...canli(r.instId, r.price, D.tara.ozet?.at) }) : 'Plan yok'; };
+/** Aynı coinin açılışta görünen öteki kurulum kartları. */
+export const coindeki = (v) => D.kur.liste.filter((k) => k.coin === v.coin && k.key !== v.id).map(gorunumK).filter((k) => !k.engel && !['stop', 'hedef'].includes(k.yer));
 export const takiptekiler = () => D.watch.filter(isOpen);
 /** Bu kurulum zaten takipte mi: aynı coin, dilim, yön ve (yarım ATR içinde) aynı giriş. Elle eklenen işlemler sayılmaz. */
-export const takipte = (v) => { const g = v.giris ?? planOf(v)?.entry; return D.watch.find((w) => !w.manual && w.coin === v.coin && w.tf === v.tf && w.direction === (v.yon ?? v.direction) && isOpen(w) && (g == null || Math.abs(w.entry - g) <= 0.5 * (v.atr || w.atr))); };
+export const takipte = (v) => { const g = v.giris ?? planOf(v)?.entry; return D.watch.find((w) => !w.manual && w.coin === v.coin && (w.tf === v.tf || v.es?.some((e) => e.tf === w.tf)) && w.direction === (v.yon ?? v.direction) && isOpen(w) && (g == null || Math.abs(w.entry - g) <= 0.5 * (v.atr || w.atr))); };
 export { isOpen };
 
 /** Kurulumun mumlu satırı (gelişmiş grafik, check list, paylaşım): çizimli sinyal aynı mumlardan yeniden kurulur. */
@@ -188,7 +190,10 @@ export async function kontrolListesi(r) {
   const [btc, ustV] = await Promise.all([olsun(mumlar('BTC-USDT-SWAP', '1D', { sayi: 120 })), up ? olsun(mumlar(r.instId, up, { sayi: up === '1D' ? 120 : barsFor(up) })) : null]);
   let smc = [];
   try { smc = runDetectors(makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }), ['fvg', 'orderblock', 'liquidity']); } catch { smc = []; }
-  return checklistOf({ plan, candles: r.live ? [...r.candles, r.live] : r.candles, btcDaily: btc?.candles || null, upCandles: ustV?.candles || null, smc, coin: r.coin });
+  const c = checklistOf({ plan, candles: r.live ? [...r.candles, r.live] : r.candles, btcDaily: btc?.candles || null, upCandles: ustV?.candles || null, smc, coin: r.coin });
+  // Fiyat girişi geçtiyse "bölge bekleniyor" denmez: limit emri o anda dolar
+  const l = c.items.find((x) => x.id === 'limit'), [lo, hi] = plan.zone; if (l?.ok && (plan.d === 1 ? plan.price < lo : plan.price > hi)) { Object.assign(l, { ok: false, detail: 'fiyat girişi geçti; limit emri hemen dolar' }); c.n = c.items.filter((x) => x.ok === true).length; }
+  return c;
 }
 export function katmanlar(sigs, r, s = D.ayar) {
   const m = () => makeContext({ candles: r.candles, live: r.live, tf: r.tf, symbol: r.coin, opts: {} }), son = r.candles.length - (r.live ? 0 : 1);

@@ -87,3 +87,69 @@ test('alt dilimde net çıkmayan bacak kendi dilimindeki kaba sayıma dönmez', 
   const { hocaKontrol } = await import('../src/scan/hoca.js'), m = yol(100, [[6, 110], [5, 105], [12, 130], [6, 121], [8, 140], [20, 122], [10, 134], [15, 118]]), P = [[0, 100], [36, 140], [56, 122], [66, 134]].map(([i, price]) => ({ i, price })), x = { mum: m, pts: P, giris: 117, atr: 3, k: 2 }, itki = (h) => h.madde.find((y) => y.id === 'itki');
   assert.equal(itki(hocaKontrol(x)).ok, true); const h = itki(hocaKontrol({ ...x, say: () => null })); assert.equal(h.ok, null); assert.match(h.metin, /alt dilimlerde de net sayılamadı/);
 });
+test('büyük itki: bir üst derecedeki hareket bulunur; süre maddesi tartışmalı olur, uyan sayılmaz, sıralama hâli değişmez', async () => {
+  const { buyukItki, buyukYaz, hocaCanli, hocaSay, gelisAdi } = await import('../src/scan/hoca.js');
+  const m = yol(150, [[10, 100], [30, 120], [6, 112], [10, 140], [20, 124]]), P = [{ i: 45, price: 112 }, { i: 55, price: 140 }], b = buyukItki({ mum: m, pts: P, atr: 3 });
+  assert.equal(b, null);                                                                     // fiyatlar uymuyorsa bacak bulunmaz
+  const p1 = m.reduce((a, x, i) => (i > 40 && x.high > a.price ? { i, price: x.high } : a), { i: 0, price: 0 }), p0 = m.slice(35, p1.i).reduce((a, x, i) => (x.low < a.price ? { i: i + 35, price: x.low } : a), { i: 0, price: 1e9 });
+  const c = buyukItki({ mum: m, pts: [p0, p1], atr: 3 }); assert.ok(Math.abs(c.price - 100) < 1e-6); assert.ok(c.oran > 1.25 && c.sure > (p1.i - p0.i) * S); assert.ok(c.giris < p1.price && c.giris > c.price);
+  assert.equal(buyukItki({ mum: yol(100, [[30, 140], [20, 124]]), pts: [{ i: 0, price: 100 }, { i: 29, price: 140 }], atr: 3 }), null);
+  const h = { hal: 'yavas', n: 1, madde: [{ id: 'yavas', ok: true, metin: 'İtki 10 saat, düzeltme 20 saat.' }] }, y = buyukYaz(h, c, 20 * S, true);
+  assert.deepEqual([y.hal, y.n, y.madde[0].ok, y.madde[0].tartismali, y.buyuk.yavas], ['yavas', 0, null, true, false]); assert.deepEqual(hocaSay(y), [0, 0, 1]); assert.equal(gelisAdi(y), 'Yavaş geliş?'); assert.equal(buyukYaz(h, null, 1, true), h);
+  assert.deepEqual([buyukYaz(h, c, 99 * S, true).madde[0].ok, gelisAdi(buyukYaz(h, c, 99 * S, true))], [true, 'Yavaş geliş']);
+  // canlı fiyat bölgeye girince tartışmalı işareti yeniden hesaplanır
+  const z = { ...y, madde: [...y.madde, { id: 'c', ok: null, bekler: true }] }, pts = [0, 10, 12, 14].map((i) => ({ time: i * S, price: i === 10 ? 140 : 112 })), q = hocaCanli(z, pts, 12 * S); assert.deepEqual([q.hal, q.madde[0].ok, q.madde[0].tartismali], ['hizli', false, undefined]);
+});
+test('RSI maddesi: fiyat bölgeye gelmeden uyum "şimdilik", sayıya girmez', () => {
+  const r = { uyumsuz: true, onceki: { v: 30 }, simdi: { v: 40 }, kirik: null, cizgi: null, R: [] };
+  const a = rsiMadde(r, 1, 50, false), b = rsiMadde(r, 1, 50, true); assert.deepEqual([a.ok, a.simdilik], [null, true]); assert.match(a.metin, /gelince yeniden bakılır/); assert.deepEqual([b.ok, b.simdilik], [true, undefined]);
+});
+test('aynı dönüş noktalarından çıkan kartlar birleşir: kesişim ve büyük dilim kalır, düşenler es olur, bildirimden bulunur', () => {
+  const pts = [1, 2, 3, 4].map((p) => ({ time: p, price: 100 + p })), k = (key, tf, tur, uzak, yon = 'short', q = pts) => ({ key, coin: 'A', tf, yon, tur, uzak, giris: 100, stop: 103, h1: 90, h2: 85, pts: q });
+  const l = kurulumSirala([k('x', '1H', 'x', 0.1), k('f1', '1H', undefined, 0.5), k('f4', '4H', undefined, 0.6), k('b', '1H', undefined, 1, 'long'), k('c', '4H', 'x', 1, 'short', pts.map((p) => ({ ...p, price: p.price * 2 })))]);
+  assert.deepEqual(l.map((x) => x.key), ['f4', 'b', 'c']); assert.deepEqual(l[0].es.map((e) => e.key).sort(), ['f1', 'x']); assert.equal(kurulumBul(l, 'x').key, 'f4'); assert.equal(l[1].es, undefined);
+});
+test('uyarılar: eski değme, dar stop, ters yön; taze ve geniş kartta boş; bildirimde saat yazmaz', async () => {
+  const { uyarilar } = await import('../src/ui/sahne/bicim.js'), { ozetle } = await import('../sunucu/cekirdek.mjs'), k = { key: 'a', coin: 'A', tf: '1H', yon: 'long', giris: 100, stop: 99.2, h1: 110, fiyat: 100, atr: 1, degme: { t: 0, n: 5 } };
+  assert.deepEqual(uyarilar(k, [{ yon: 'short', tf: '4H' }, { yon: 'long', tf: '15m' }]).map((x) => x.id), ['degme', 'dar', 'ters']); assert.match(uyarilar(k)[1].uzun, /yaklaşık %14/);
+  assert.deepEqual(uyarilar({ ...k, stop: 98, degme: { t: 0, n: 2 } }), []); assert.deepEqual(uyarilar({ ...k, stop: 99.01, degme: null }), []);
+  const g = ozetle([{ key: 'a', coin: 'A', tf: '1H', stage: 'zone', price: 100, sig: { entry: 100, stop: 99.2, target: 110, direction: 'long' } }], 3, [k])[0].govde; assert.match(g, /Dikkat: girişe 5 mum önce değdi, stop dar \(%0,8\)/); assert.match(g, /sinyal değil/);
+  assert.deepEqual(grupla([{ ...k, id: 'eski' }, { ...k, id: 'taze', degme: null, fiyat: 101 }]).yakin.map((x) => x.id), ['taze', 'eski']);
+});
+test('stopu görmüş kesişim listeden düşer; değen kartta ilk değme mumu yazılır', async () => {
+  const { kurulumlarOf } = await import('../src/scan/setups.js'); let bak = 0, degen = 0;
+  for (let s0 = 1; s0 < 3000; s0++) {
+    let s = s0 * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, m = []; let p = 100; for (let i = 0; i < 220; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.04; m.push({ time: i * S, open: o, high: Math.max(o, p) * 1.004, low: Math.min(o, p) * 0.996, close: p, volume: 1 }); }
+    for (const k of kurulumlarOf({ coin: 'X', instId: 'X', tf: '1H', candles: m, live: null }).filter((x) => !x.tur)) {
+      const d = k.yon === 'long' ? 1 : -1, son = m.filter((x) => x.time > k.pts.at(-1).time), deg = (f) => son.find((x) => (d === 1 ? x.low <= f : x.high >= f)); bak++;
+      assert.equal(deg(k.sig.stop), undefined); assert.equal(k.degme?.t, deg(k.sig.entry)?.time); if (k.degme) degen++;
+    }
+  }
+  assert.ok(bak > 10 && degen > 0, `${bak} ${degen}`);
+});
+test('RSI sözü fiyat bölgeye gelince değişir: kesişimde, X ve üçgende; "henüz bölgede değil" kalmaz', async () => {
+  const { hocaCanli, RSI_ERKEN } = await import('../src/scan/hoca.js'), r = rsiMadde({ uyumsuz: true, onceki: { v: 30 }, simdi: { v: 40 }, kirik: null, cizgi: null, R: [] }, 1, 50, false); assert.ok(r.metin.endsWith(RSI_ERKEN));
+  const pts = [0, 10, 12, 14].map((i) => ({ time: i * S, price: i === 10 ? 140 : 112 }));
+  for (const h of [{ hal: null, madde: [{ id: 'd', ok: true, sart: true }, r] }, { hal: 'bekle', madde: [{ id: 'yavas', ok: null, bekler: true, metin: '' }, { id: 'c', ok: null, bekler: true }, r] }]) {
+    const x = hocaCanli(h, pts, 40 * S).madde.at(-1); assert.doesNotMatch(x.metin, /henüz bölgede değil/); assert.match(x.metin, /yeni geldi/); assert.ok(!x.simdilik && x.ok === null);
+  }
+  const z = { hal: null, madde: [{ id: 'rsi', ok: true, metin: 'a' }] }; assert.equal(hocaCanli(z, pts, 1), z);
+});
+test('kayıt satırı: tartışmalı madde eski anlamıyla sayılır, büyük itki ayrı alanda', async () => {
+  const { hocaSatiri } = await import('../sunucu/cekirdek.mjs'), x = hocaSatiri({ key: 'k', giris: 1, stop: 2, h1: 3, h2: 4, degme: { t: 1, n: 2 }, hoca: { hal: 'yavas', n: 1, yapi: null, buyuk: { oran: 1.5, sure: 5 * S, yavas: false }, madde: [{ id: 'yavas', ok: null, tartismali: true }, { id: 'itki', ok: true }, { id: 'c', ok: true, sart: true }, { id: 'rsi', ok: false }] } }, 9);
+  assert.deepEqual([x.n, x.madde.yavas, x.yavasB, x.buyukOran, x.buyukSaat, x.degme], [2, true, false, 1.5, 5, 2]);
+});
+test('bildirim: aynı yapının iki dilimi bir kez bildirilir; girişi geçen kurulum "yaklaşıyor" denmez', async () => {
+  const { tekBildirim, kurulumBildirimi } = await import('../sunucu/cekirdek.mjs'), pts = [1, 2, 3, 4].map((p) => ({ time: p, price: 100 + p })), k = (key, tf) => ({ key, coin: 'A', tf, yon: 'long', uzak: 1, giris: 100, stop: 97, h1: 110, h2: 115, pts }), K = [k('a1', '1H'), k('a15', '15m'), { ...k('b', '1H'), coin: 'B' }];
+  const a = (key, stage = 'zone') => ({ key, stage }), t = () => ({ fibAlerts: { a1: { stages: [] }, a15: { stages: ['zone'] }, b: { stages: [] } } });
+  let d = t(); assert.deepEqual(tekBildirim([a('a15'), a('a1'), a('b')], K, d).map((x) => x.key), ['a1', 'b']); assert.equal(d.fibAlerts.a15.sessiz, true);
+  assert.deepEqual(tekBildirim([a('a1')], K, t()), []);                                              // eşi bu aşamada bildirilmişti
+  assert.deepEqual(tekBildirim([a('a15')], K, { fibAlerts: { a1: { stages: ['new'] }, a15: { stages: ['zone'] } } }).length, 1);
+  assert.equal(tekBildirim([a('a1')], K, { fibAlerts: { a1: { stages: [] }, a15: { stages: ['zone'], sessiz: true } } }).length, 1);       // eşinin bildirimi hiç gitmediyse yutulmaz
+  assert.equal(tekBildirim([a('a1', 'new')], K, t()).length, 0);                                      // eşi bölgeye girmişken "yaklaşıyor" denmez
+  const s = { entry: 100, stop: 97, target: 110, direction: 'long' }; assert.match(kurulumBildirimi({ coin: 'A', tf: '1H', stage: 'new', price: 99, sig: s }).baslik, /giriş geçildi/); assert.match(kurulumBildirimi({ coin: 'A', tf: '1H', stage: 'new', price: 101, sig: s }).baslik, /yaklaşıyor/);
+});
+test('kart grafiği: çok alçak alanda da çizilir, stop yazısı yalnız orada gizlenir', async () => {
+  const { grafik } = await import('../src/ui/sahne/grafik.js'), mum = yol(100, [[30, 110], [20, 104]]).map((m) => [m.time, m.open, m.high, m.low, m.close]), k = { coin: 'A', tf: '1H', yon: 'long', hane: 2, mum, atr: 1, fiyat: 104, giris: 103, stop: 102.2, h1: 110, bolge: [102.8, 103.2] };
+  for (const yon of ['long', 'short']) for (const h of [84, 99, 100, 200]) { const g = grafik({ ...k, yon, ...(yon === 'short' ? { stop: 103.8, h1: 98 } : {}) }, { w: 280, h, n: 46, kisa: 1 }); assert.match(g, /^<svg/); assert.doesNotMatch(g, /NaN|undefined/); assert.equal(/>Stop</.test(g), h >= 100); assert.match(g, />Giriş</); }
+});

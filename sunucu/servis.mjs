@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, appendFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
-import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler, taranacaklar, hocaSatiri, bildirilecekler } from './cekirdek.mjs';
+import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler, taranacaklar, hocaSatiri, bildirilecekler, tekBildirim } from './cekirdek.mjs';
 import { TIMEFRAMES } from '../src/data/okx.js';
 import { getCandles, getTopCoins, getSozlesmeler, sembolBul } from '../src/data/bybit.js';
 import { barsFor } from '../src/scan/scanner.js';
@@ -106,7 +106,7 @@ async function tara() {
     for (let i = 0; i < satirlar.length; i += 6) yeni.push(...(await Promise.all(satirlar.slice(i, i + 6).map((s) => altli(s, Math.min(5000, son - Date.now()))))).flat());
     for (const [a, l] of arada) { const [c, tf] = a.split('|'); yeni.splice(0, yeni.length, ...yeni.filter((k) => k.coin !== c || k.tf !== tf), ...l); }
     kurulumlar = yeni.map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null }));
-    const alarmlar = bildirilecekler(adaylar, kurulumlar, tarama).filter((a) => a.stage === 'zone' || !tarama.fibAlerts[a.key]?.stages?.includes('zone'));
+    const alarmlar = tekBildirim(bildirilecekler(adaylar, kurulumlar, tarama).filter((a) => a.stage === 'zone' || !tarama.fibAlerts[a.key]?.stages?.includes('zone')), kurulumlar, tarama);
     hocaKaydet(kurulumlar, now);
     yaz('tarama.json', tarama);
     Object.assign(canli, { taramaBitti: now, taramaSn: Math.round((now - t0) / 1000), coin: coinler.length, hata: hata || null });
@@ -123,11 +123,11 @@ async function bolgeyeBak(b) {                                          // canl�
     const s = await satir(b, b.tf);
     const k = (await altli(s)).map((x) => ({ ...x, hane: kurulumlar.find((y) => y.coin === x.coin)?.hane ?? null }));
     arada.set(`${b.coin}|${b.tf}`, k); kurulumlar = [...kurulumlar.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...k]; hocaKaydet(k, Date.now());
-    const adaylar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf], fib: FI_KURAL.fib }), alarmlar = bildirilecekler(adaylar, k, tarama);
+    const adaylar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf], fib: FI_KURAL.fib }), alarmlar = tekBildirim(bildirilecekler(adaylar, k, tarama), kurulumlar, tarama);
     if (adaylar.length) yaz('tarama.json', tarama);
     if (!alarmlar.length) return;
     log('canlı: bölge bildirimi');
-    for (const x of ozetle(alarmlar, 3, k)) await bildir(x);
+    for (const x of ozetle(alarmlar, 3, kurulumlar)) await bildir(x);
   } catch (e) { log(`canlı: ${e.message}`); }
 }
 

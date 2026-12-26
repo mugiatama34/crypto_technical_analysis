@@ -1,10 +1,10 @@
 // Açılış: kaydırdıkça büyüyen kurulum kartları. Kurulum yoksa takipteki işlemler, o da yoksa neden (kapalı / sürüyor / hata / yok).
-import { D, gorunumK, gorunumW, takiptekiler, takipte, kurulumuTakibeAl, kurulumYukle, mumlar } from './durum.js?v=1';
-import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, grupla, donusSirasi, adBoy, adKisa, hataMetni } from './bicim.js?v=1';
+import { D, gorunumK, gorunumW, takiptekiler, takipte, kurulumuTakibeAl, kurulumYukle, mumlar, coindeki } from './durum.js?v=1';
+import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, grupla, donusSirasi, adBoy, adKisa, hataMetni, uyarilar } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
 import { bugunSatir, bugunYenile } from './bugun.js?v=1';
 import { esc } from '../format.js';
-import { hocaSay } from '../../scan/hoca.js';
+import { hocaSay, gelisAdi } from '../../scan/hoca.js';
 import { $, $$, S, fi, yon, haber } from './ortak.js?v=1';
 
 const PAY = 70, AR = 34;                                                       // küçük kartın görünen payı
@@ -26,15 +26,20 @@ export async function takibeAlDokun(b, isle) {
   return r;
 }
 /** Kartta tek satır: kaç ders maddesi uyuyor, uymuyor, belli değil; geliş hızı. */
-export const hocaOzet = (k) => { if (!k.hoca) return ''; const [a, b, c] = hocaSay(k.hoca); return `<span>Hoca: ${[a && `${a} uyuyor`, b && `${b} uymuyor`].filter(Boolean).join(', ')}${c ? `<i>${a + b ? ', ' : ''}${c} belirsiz</i>` : ''}</span><b class="${k.hoca.hal || 'tur'}">${k.tur ? k.hoca.yapi : { yavas: 'Yavaş geliş', hizli: 'Hızlı geliş', bekle: 'Henüz erken' }[k.hoca.hal]}</b>`; };
-const BOY = (B, k) => Math.max(120, B - (k.hoca ? 24 : 0) - 62 - 46 - 18 - 58 - 50 - 16 - (k.tip === 'k' && nedenHtml(k) ? 28 : 0));
-const kucuk = (k, W, B) => grafik(k, { w: W, h: BOY(B, k), n: 46, kisa: 1 });
+export const hocaOzet = (k) => { if (!k.hoca) return ''; const [a, b, c] = hocaSay(k.hoca); return `<span>Hoca: ${a + b ? '' : 'henüz belli değil'}${[a && `${a} uyuyor`, b && `${b} uymuyor`].filter(Boolean).join(', ')}${c && a + b ? `<i>, ${c} belirsiz</i>` : ''}</span><b class="${k.tur ? 'tur' : k.hoca.hal === 'yavas' && k.hoca.buyuk && !k.hoca.buyuk.yavas ? 'hizli' : k.hoca.hal}">${k.tur ? k.hoca.yapi : gelisAdi(k.hoca)}</b>`; };
+/** Düğmelerin altındaki satır: neden alınamaz, yoksa dikkat edilecekler. */
+const uyariL = (k) => (k.tip === 'k' ? uyarilar(k, coindeki(k)).map((x) => x.kisa) : []);
+const altSatir = (k) => { if (k.tip !== 'k') return ''; const n = nedenHtml(k), u = n ? [] : uyariL(k); return n || (u.length ? `<p class="neden dik">${u.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''); };
+/** Alt satırların kaç satır tutacağı (14 px yazıda harf ≈ 7,2 px). */
+const satirSay = (l, W) => { let n = 1, x = 0; for (const m of l) { const g = m.length * 7.2; if (x && x + 14 + g > W - 28) { n++; x = g; } else x += (x ? 14 : 0) + g; } return n; };
+const BOY = (B, k, W) => { const n = altSatir(k); return Math.max(n ? 84 : 120, B - (k.hoca ? 24 : 0) - 62 - 46 - 18 - 58 - 50 - 16 - (n ? 10 + 19 * (nedenHtml(k) ? 1 : satirSay(uyariL(k), W)) : 0)); };
+const kucuk = (k, W, B) => grafik(k, { w: W, h: BOY(B, k, W), n: 46, kisa: 1 });
 function kart(k, i, W, B) {
   const t = k.tip === 't';
   return `<article class="kart ${k.yer === 'bolgede' ? 'iceride' : ''}" data-id="${esc(k.id)}" style="height:${B}px" aria-label="${esc(k.coin)} ${k.tf}"><button type="button" class="kbas" data-i="${i}"><span class="ad"><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf}</small>${yon(k.yon)}</span><span class="uz">${sag(k)}</span></button>
   <div class="kic"><div class="fiy"><span data-f>${sayi(k.fiyat, k.hane)}</span><small data-an>${anMetni(k)}</small></div>${k.hoca ? `<p class="hk" data-hk>${hocaOzet(k)}</p>` : ''}<div class="gk">${kucuk(k, W, B)}</div>
   <dl class="uc"><div><dt>Giriş</dt><dd>${sayi(k.giris, k.hane)}</dd></div><div><dt>Stop</dt><dd class="eksi">${sayi(k.stop, k.hane)}</dd></div><div><dt>Hedef · ${R(k.rr1)}</dt><dd class="arti">${sayi(k.h1, k.hane)}</dd></div></dl>
-  <div class="${t ? 'tekli' : 'ikili'}"><a class="dugme" href="#ayrinti/${k.tip}/${encodeURIComponent(k.id)}">Ayrıntı</a>${t ? '' : `<div class="alt">${takipDugmesi(k)}</div>`}</div><div class="nd">${t ? '' : nedenHtml(k)}</div></div></article>`;
+  <div class="${t ? 'tekli' : 'ikili'}"><a class="dugme" href="#ayrinti/${k.tip}/${encodeURIComponent(k.id)}">Ayrıntı</a>${t ? '' : `<div class="alt">${takipDugmesi(k)}</div>`}</div><div class="nd">${altSatir(k)}</div></div></article>`;
 }
 
 const cevrim = () => navigator.onLine === false;
@@ -125,8 +130,8 @@ export function acilis(git) {
     const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); if (bugunYenile()) yenidenKur(); basYaz(Math.max(0, odak));
     kartlar.forEach((c, i) => {
       const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k); const hk = $('[data-hk]', c.e); if (hk) hk.innerHTML = hocaOzet(k);
-      const g = $('.gk', c.e); const bh = String(BOY(B, k)); if (Math.abs(i - odak) <= 1 || g.dataset.h !== bh || !g.querySelector('svg')) { g.innerHTML = kucuk(k, W, B); g.dataset.h = bh; }
-      const a = $('.alt', c.e); if (a && !a.querySelector('[data-al]:disabled')) { const h = takipDugmesi(k); if (a.dataset.h !== h) { a.innerHTML = h; a.dataset.h = h; } $('.nd', c.e).innerHTML = nedenHtml(k); }
+      const g = $('.gk', c.e); const bh = String(BOY(B, k, W)); if (Math.abs(i - odak) <= 1 || g.dataset.h !== bh || !g.querySelector('svg')) { g.innerHTML = kucuk(k, W, B); g.dataset.h = bh; }
+      const a = $('.alt', c.e); if (a && !a.querySelector('[data-al]:disabled')) { const h = takipDugmesi(k); if (a.dataset.h !== h) { a.innerHTML = h; a.dataset.h = h; } $('.nd', c.e).innerHTML = altSatir(k); }
     });
   };
   kur(); document.documentElement.classList.add('akan');
