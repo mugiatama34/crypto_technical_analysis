@@ -52,7 +52,6 @@ export function kaynagiSec() {
 export const haneBul = (coin, ref, h) => haneOf(Number.isInteger(h) ? h : sozlesme?.get(`${coin}USDT`)?.hane, ref);
 /** Bybit sözleşmesinin miktar adımı ve alt sınırları; bilinmiyorsa null. */
 export const sozlesmeOf = (coin) => sozlesme?.get(`${coin}USDT`)?.miktar || null;
-export const tvAdres = (coin) => `https://www.tradingview.com/chart/?symbol=${D.borsa.toUpperCase()}:${encodeURIComponent(`${coin}USDT.P`)}`;
 
 /** Alt dilim mumları (dalganın içini saymak için), canlı mum dahil. */
 export const altMum = async (instId, d, n) => {

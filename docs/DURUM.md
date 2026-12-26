@@ -619,3 +619,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - `dersAdaylari` (yalnız Fi kullanır): D'den sonra C'nin ötesini gören üçgen elenir. C'ye tam değmek bozmaz. Ölçülmüş `ucgenSinyali` ve bot aynı.
 - Canlı: `yer()` → `bozuk` ("Üçgen bozuldu"); kart listeden düşer, takibe alınamaz, fiyat dönse de sonraki taramaya kadar öyle kalır. Takip kayıtları, X ve Fib kartları değişmedi.
 - O anki piyasada (60 coin × 3 dilim) 6 karttan yalnız LINK 4H düştü. Bağımsız ekran denetimi: yüklenebilir. Testler 758 (756 geçti, 2 todo).
+
+## 26.12.2026 (6) — Fi: TradingView yerine OpenMarket (kullanıcı isteği)
+- Kurulum ayrıntısında üç nokta: "OpenMarket'te aç" (coin ve dilim hazır bağlantı) ve "OpenMarket'e çizdir". Yeni saf modül `src/ui/sahne/omarket.js`.
+- Çizdir: kartın katmanı ve planı `chart_drawing_add` satırlarına çevrilir, hazır metin `claude.ai/new?q=` ile açılır ya da kopyalanır. Metni kişi gönderir; Claude onun kendi OpenMarket bağlantısıyla çizer. Fi hiçbir hesaba bağlanmaz, anahtar tutmaz.
+- OpenMarket'te denendi: `Path` tam 4 nokta ister; 1,272 seviyesi varsayılanda kapalı, `style.fibLevels` ile açılır. OpenMarket Fib'i doğrusal, Fi log hesaplar; çizgi girişten biraz kayabilir, giriş kutusu esastır.
+- Eski arayüz (`app.js`) ve bot mesajındaki TradingView bağlantıları değişmedi. Bağımsız denetim: yüklenebilir. Testler 760 (758 geçti, 2 todo).

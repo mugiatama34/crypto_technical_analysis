@@ -27,7 +27,7 @@ export function yaprakAc(baslik, icerik, { kur, kapan, sinif = '' } = {}) {
   y.className = sinif; y.setAttribute('aria-label', baslik);
   y.innerHTML = `<header class="bas"><h2 style="flex:1" tabindex="-1" autofocus></h2><button type="button" class="sim" data-kapat aria-label="Kapat">${S.kapat}</button></header><div class="yic">${icerik}</div>`;
   $('h2', y).textContent = baslik;
-  if (!y.open) y.showModal();
+  if (y.open) $('h2', y).focus(); else y.showModal();
   y.scrollTop = 0; kapaninca = kapan || null; kur?.($('.yic', y));
 }
 export const yaprakKapat = () => { if (yap().open) yap().close(); };

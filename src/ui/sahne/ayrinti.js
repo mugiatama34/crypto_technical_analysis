@@ -1,11 +1,12 @@
 // Ayrıntı: fiyat, saydam pozisyon alanlı grafik, seviyeler; altında açılan ölçüler, check list ve sinyaller. Gelişmiş grafik üç noktada.
 // tür: 'k' açılış kurulumu · 't' takip kaydı · 's' tarama sonucu.
-import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, altMum, kurulumSatiri, katmanlar, ayarla, tvAdres, planOf, sozlesmeOf, coindeki, guncelKurulum } from './durum.js?v=1';
+import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, altMum, kurulumSatiri, katmanlar, ayarla, planOf, sozlesmeOf, coindeki, guncelKurulum } from './durum.js?v=1';
 import { sayi, R, imzali, yuzde, konum, paylar, kurulumBul, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, adKisa, hataMetni, uyarilar, eskidi, sinirGecti } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
 import { katmanlarOf, kurulumSinyali, saklanacak, talimat, halMetni } from './cizim.js?v=1';
 import { altCek } from '../../scan/altdilim.js';
 import { rsiGorunumu } from './rsi.js?v=1';
+import { omAdres, claudeAdres, cizMetni, cizilen, BAGLANTI } from './omarket.js?v=1';
 import { kartSayfasi } from './kart.js?v=1';
 import { riskBlok, riskAc } from './risk.js?v=1';
 import { takipDugmesi, nedenHtml, takibeAlDokun } from './acilis.js?v=1';
@@ -174,8 +175,23 @@ export function ayrinti(git, tip, id) {
 
   const paylas = () => kartSayfasi(v, { kat: acikler().length ? acikler() : katlar.filter((K) => K.kume).slice(0, 1), rsi: rsiHesap(), uyari: tip === 'k' ? [...uyarilar(v, coindeki(v)).map((x) => x.kisa), ...(v.hoca?.madde.some((x) => x.id === 'rsi' && x.simdilik) ? ['RSI uyumu şimdilik'] : [])] : [], hoca: hocaSimdi(), seviyeler: seviyeler() });
   function menu() {
-    yaprakAc(`${v.coin} ${v.tf}`, `${satir('Gelişmiş grafik', 'Yakınlaştırma, yapı, yol engelleri', 'data-is="gelismis"')}${satir('Kart olarak paylaş', '', 'data-is="paylas"')}${satir('TradingView\'da aç', '', `href="${esc(tvAdres(v.coin))}" target="_blank" rel="noopener"`)}`, {
-      kur: (k) => { k.addEventListener('click', (e) => { const is = e.target.closest('[data-is]')?.dataset.is; if (is === 'paylas') paylas(); else if (is === 'gelismis') gelismis(); }); },
+    yaprakAc(`${v.coin} ${v.tf}`, `${satir('Gelişmiş grafik', 'Yakınlaştırma, yapı, yol engelleri', 'data-is="gelismis"')}${satir('Kart olarak paylaş', '', 'data-is="paylas"')}${satir('OpenMarket\'te aç', 'Coin ve dilim hazır gelir', `href="${esc(omAdres(v.coin, v.tf, D.borsa))}" target="_blank" rel="noopener"`)}${cizdirilir() ? satir('OpenMarket\'e çizdir', 'Claude senin grafiğine çizer', 'data-is="cizdir"') : ''}`, {
+      kur: (k) => { k.addEventListener('click', (e) => { const is = e.target.closest('[data-is]')?.dataset.is; if (is === 'paylas') paylas(); else if (is === 'gelismis') gelismis(); else if (is === 'cizdir') cizdir(); }); },
+    });
+  }
+  // ---- OpenMarket'e çizdir: metni kişi kendi Claude'una gönderir, Claude onun OpenMarket hesabında çizer.
+  const cizKat = () => { katHesap(); return acikler().length ? acikler() : katlar.filter((K) => K.kume).slice(0, 1); };
+  function cizdirilir() { return v.yer !== 'bozuk' && !!cizMetni(v, cizKat(), D.borsa); }
+  function cizdir() {
+    const metin = cizMetni(v, cizKat(), D.borsa), ad = cizilen(v, cizKat()).map((K) => esc(K.ad)).join(', ');
+    yaprakAc('OpenMarket\'e çizdir', `<p class="metin">Claude bu kartı senin OpenMarket grafiğine çizer: ${[ad, v.giris != null && `giriş, stop ve hedef${v.h2 !== v.h1 || v.erken ? 'ler' : ''}`].filter(Boolean).join('; ')}. Metin hazır gelir, göndermek sende.</p><div class="ikili" style="padding:8px 20px 4px"><button type="button" class="dugme" data-metin aria-live="polite">Metni kopyala</button><a class="dugme bir" href="${esc(claudeAdres(metin))}" target="_blank" rel="noopener">Claude'da aç</a></div>
+      ${bolum('İlk kez mi kullanıyorsun?', 'Bağlama', `<p class="metin alt0">Bir kez yapılır, en kolayı bilgisayarda. Herkes kendi Claude ve OpenMarket hesabını bağlar.</p><ol class="metin adim"><li>claude.ai'de Customize, sonra Connectors bölümünü aç.</li><li>Artıya bas, "Add custom connector" seç ve şu adresi yapıştır: <b>${BAGLANTI}</b></li><li>OpenMarket hesabınla gir ve "Read and control charts" iznini seç.</li><li>Sohbette artı, Connectors altında OpenMarket açık olsun.</li></ol>${satir('Adresi kopyala', '', 'data-adres')}`, 'om')}`, {
+      kur: (k) => k.addEventListener('click', async (e) => {               // sonuç düğmenin üstünde: haber şeridi açık sayfanın altında kalır
+        const m = e.target.closest('[data-metin]'), b = m || e.target.closest('[data-adres]'); if (!b) return;
+        const y = b.querySelector('span') || b, once = b.dataset.ad ||= y.textContent; let s = 'Kopyalandı';
+        try { await navigator.clipboard.writeText(m ? metin : BAGLANTI); } catch { s = 'Kopyalanamadı'; }
+        y.textContent = s; clearTimeout(b.hz); b.hz = setTimeout(() => { y.textContent = once; }, 2000);
+      }),
     });
   }
   const katAnahtar = () => [[true, tip === 's' ? 'Bu kurulumu oluşturanlar' : 'Çizimler'], [false, 'Bu coinde bulunan ötekiler']].map(([kume, ad]) => { const l = katlar.filter((K) => K.kume === kume); return l.length ? `<p class="grup">${ad}</p>${l.map((K) => anahtar(esc(K.ad), '', `data-s="${esc(K.id)}"`, acikKat.has(K.id))).join('')}` : ''; }).join('');

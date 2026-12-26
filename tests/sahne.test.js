@@ -161,3 +161,33 @@ test('motor notu: noktalı ondalık Türkçe yazılır, Türkçe sayı bozulmaz'
   assert.equal(notOku('Giriş 1.575,1, fark 0,12'), 'Giriş 1.575,1, fark 0,12');
   assert.equal(notOku('AB=CD: AB/XA –, BC/AB 0.642; D'), 'AB=CD: BC/AB 0,642; D');
 });
+import { omAdres, claudeAdres, cizimler, cizilen, cizMetni } from '../src/ui/sahne/omarket.js';
+test('OpenMarket: bağlantı borsaya göre; çizim noktaları kartınkiyle aynı, pozisyon doğru tarafta', () => {
+  assert.equal(omAdres('ATOM', '4H', 'Bybit'), 'https://openmarket.xyz/chart/?symbol=BYBIT:ATOMUSDT&interval=4h');
+  assert.equal(omAdres('BTC', '15m', 'OKX'), 'https://openmarket.xyz/chart/?symbol=OKEX_SWAP:BTC-USDT-SWAP&interval=15m');
+  const n = (ad, t, f) => ({ ad, t, f }), H = 3600e3, v = { coin: 'ATOM', tf: '1H', yon: 'long', giris: 0.922, stop: 0.892, h1: 0.96, h2: 0.982, bolge: [0.9145, 0.93], mum: [[100 * H, 1, 1, 1, 1]] };
+  const K = { nokta: [n('İtki başı', 10 * H, 0.884), n('İtki ucu', 30 * H, 0.982), n('A', 50 * H, 0.934), n('B', 80 * H, 0.977)], cizgi: [], seviye: [] };
+  const l = cizimler(v, [K]);
+  assert.deepEqual(l.map((x) => x.tool), ['FibonacciRetracement', 'FibonacciTrend', 'ElliottCorrection', 'Rectangle', 'LongPosition', 'HorizontalRay']);
+  assert.deepEqual(l[0].anchors, [{ role: 'from', time: 10 * H, price: 0.884 }, { role: 'to', time: 30 * H, price: 0.982 }]);
+  assert.ok(l[1].style.fibLevels.some((x) => x.value === 1.272 && x.enabled), '1,272 çizgisi açık');
+  const c = l[2].anchors.at(-1); assert.ok(c.role === 'c' && c.price === 0.922 && c.time > 80 * H);
+  for (const x of l) for (const q of x.anchors) assert.ok(Number.isFinite(q.time) && Number.isFinite(q.price));
+  assert.ok(l[4].anchors[1].time - l[4].anchors[0].time >= 2 * H);
+  assert.deepEqual(cizimler({ ...v, stop: 1.1 }, []), [], 'ters plan pozisyon kutusu olmaz');
+  assert.equal(cizMetni({ ...v, giris: null }, [], 'Bybit'), '');
+  const m = cizMetni(v, [K], 'Bybit'); assert.ok(m.includes('BYBIT:ATOMUSDT, 1h') && m.includes('Emir girme') && m.includes('alarm') && !cizMetni({ ...v, yer: 'stop' }, [K], 'Bybit').includes('alarm') && claudeAdres(m).length < 9000);
+  const U = { nokta: ['0', 'A', 'B', 'C', 'D', 'E?'].map((a, i) => n(a, (10 + i * 10) * H, 1 + i / 100)), cizgi: [], seviye: [] };
+  assert.deepEqual(cizimler(v, [U])[0].anchors.map((x) => x.role), ['p0', 'a', 'b', 'c', 'd', 'e']);
+});
+test('OpenMarket: gerçek tarama çizimlerinde her aracın nokta sayısı ve rolü OpenMarket\'inkiyle aynı', async () => {
+  const ROL = { FibonacciRetracement: 'from,to', FibonacciTrend: 'start,pivot,retracement', ElliottCorrection: 'p0,a,b,c', ElliottImpulse: 'p0,p1,p2,p3,p4,p5', ElliottTriangle: 'p0,a,b,c,d,e', ElliottDoubleCombo: 'p0,w,x,y', Path: 'point,point,point,point', TrendLine: 'start,end', Text: 'point', HorizontalLine: 'point', HorizontalRay: 'point', Rectangle: 'from,to', LongPosition: 'entry,target,stop', ShortPosition: 'entry,target,stop' }, YAZI = ['Text', 'HorizontalLine', 'HorizontalRay'], gorulen = new Set();
+  for (const coin of ['BTC', 'ETH', 'SOL', 'XRP', 'DOGE']) {
+    const { candles, live } = await fixtureProvider.candles(`${coin}-USDT-SWAP`, '1H', 400), ctx = makeContext({ candles, live, tf: '1H', symbol: coin }), mum = live ? [...candles, live] : candles;
+    for (const K of katmanlarOf(runDetectors(ctx), { mum, atr: ctx.atrNow })) { assert.ok(cizilen({ coin, tf: '1H', mum: [[mum.at(-1).time]] }, [K]).length, `${K.ad} metne girer`); for (const x of cizimler({ coin, tf: '1H', mum: [[mum.at(-1).time]] }, [K])) {
+      gorulen.add(x.tool); assert.equal(x.anchors.map((q) => q.role).join(), ROL[x.tool], x.tool); assert.ok(!x.text || YAZI.includes(x.tool));
+      for (const q of x.anchors) assert.ok(Number.isInteger(q.time) && q.time > 1e11 && Number.isFinite(q.price), `${K.ad} ${x.tool}`);
+    } }
+  }
+  assert.ok(gorulen.size >= 4 && [...gorulen].some((x) => x.startsWith('Elliott')), [...gorulen].join());
+});
