@@ -40,13 +40,13 @@ export function seriKos(coin, tf, c, h1) {
   return out;
 }
 /** Güne göre bloklu bootstrap: iki grubun ort. R farkının %95 aralığı. */
-export function farkAraligi(a, b, alan = 'R', reps = 2000, tohum = 20261225) {
+export function farkAraligi(a, b, alan = 'R', reps = 2000, tohum = 20261225, basamak = 3) {
   const gun = new Map(), ek = (l, j) => { for (const t of l) if (Number.isFinite(t[alan])) { const g = Math.floor(entryTimeOf(t) / 86400e3), v = gun.get(g) || [0, 0, 0, 0]; v[j] += t[alan]; v[j + 1]++; gun.set(g, v); } };
   ek(a, 0); ek(b, 2);
   const G = [...gun.values()], rnd = mulberry32(tohum), f = (l) => { const s = [0, 0, 0, 0]; for (const v of l) for (let q = 0; q < 4; q++) s[q] += v[q]; return s[1] && s[3] ? s[0] / s[1] - s[2] / s[3] : null; };
   const orn = []; for (let q = 0; q < reps; q++) { const x = f(G.map(() => G[Math.floor(rnd() * G.length)])); if (x != null) orn.push(x); }
-  orn.sort((x, y) => x - y); const y = (p) => +orn[Math.floor(p * (orn.length - 1))].toFixed(3), o = f(G);
-  return { fark: o == null ? null : +o.toFixed(3), ga95: orn.length ? [y(0.025), y(0.975)] : null, gun: G.length };
+  orn.sort((x, y) => x - y); const y = (p) => +orn[Math.floor(p * (orn.length - 1))].toFixed(basamak), o = f(G);
+  return { fark: o == null ? null : +o.toFixed(basamak), ga95: orn.length ? [y(0.025), y(0.975)] : null, gun: G.length };
 }
 export function karar(Y, H, fark) {
   if ([Y.train, Y.valid, H.train, H.valid].some((s) => s.n < MIN_N)) return 'sonuçsuz';

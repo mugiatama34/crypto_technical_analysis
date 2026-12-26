@@ -607,3 +607,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - İki bağımsız denetim (ekran, dalga mantığı; ikişer tur). Dalga denetçisi 20 bacağı kör okudu, 16'sında aynı kanıda.
 - **Bulunan, dokunulmayan hata:** `src/core/zigzag.js` dönüşü geç onaylayınca (ATR küçülürken) onay mumundan arama başlatıyor, aradaki daha uç mumu atlıyor; A gerçek uç olmuyor. 60 coin 2021–2023 4H'de 3.094 kurulumun 67'si (%2,2). Botun çekirdeği: düzeltme kuralı değiştirir, kullanıcı kararı ve ölçüm ister.
 - Testler 753 (751 geçti, 2 todo).
+
+## 26.12.2026 (4) — ZigZag geç onay düzeltmesi ölçüldü (kullanıcı: "Evet, ölçümü yap")
+- `zigzagUcDuzelt` (`src/core/zigzag.js`) eklendi, **varsayılan kapalı**: bot, Fi ve eski ölçümler aynı. Ön kayıt `docs/arastirma/on-kayit-zigzag-uc.md`, betik `backtest/lab/zigzag-uc.mjs`.
+- **Sonuç:** Fi kartları fark −0,007R [−0,014; −0,0004] → zararlı (çok küçük); bot 4H fark −0,005R [−0,018; +0,007] → zararsız. Öneri: açma. Karar kullanıcıda, canlıda değişiklik yok.
+- Betik hükmü önce yuvarlanmış uçla verip "zararsız" yazdı; düzeltildi, test eklendi. `farkAraligi` isteğe bağlı `basamak` aldı (varsayılan 3, eski sonuçlar aynı). `sweep.mjs --dump`: `--variants` satırlarının işlem dökümü.
+- Testler 757 (755 geçti, 2 todo).

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Ön kayıtlı ölçüm: ZigZag geç onay düzeltmesi (docs/arastirma/on-kayit-zigzag-uc.md). Eski ve düzeltilmiş hesap aynı veride yan yana.
 //   node backtest/lab/zigzag-uc.mjs                → docs/backtest/zigzag-uc.json (8 süreç; elliott + eski-veri önbelleği gerekir)
+//   --topla                                        parçalar hazırsa yalnız toplama ve karar (aynı ham işlemler)
 //   --deneme BTC,ETH                               yalnız sayım basar (plan ve kurulum sayısı), sonuç basmaz, dosya yazmaz
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +20,8 @@ import { eskiOku, ESKI } from './eski-veri.mjs';
 import { zigzag, zigzagUcDuzelt } from '../../src/core/zigzag.js';
 
 const BIL = 'backtest/cache/elliott', K = 'backtest/cache/zz', DAY = 864e5, PAY = 0.03;
+/** Hüküm yuvarlanmamış uçla verilir: 3 basamakta −0,0007 "0" görünüp hükmü çeviriyordu (26.12, koşudan sonra bulundu). */
+const fark5 = (a, b, alan = 'R') => farkAraligi(a, b, alan, 2000, 20261225, 5);
 const SIFIR = { n: 0, yanlis: 0, kirilan: 0 }, ekle = (a, x) => ({ n: a.n + x.n, yanlis: a.yanlis + x.yanlis, kirilan: a.kirilan + x.kirilan });
 const DOLAN = new Set(['stopped', 'tp1_be', 'tp2', 'timeout', 'tp1_timeout', 'time_stop']);
 
@@ -80,19 +83,19 @@ async function main() {
   if (process.argv.includes('--hazirla')) { await hazirla(); console.log('hazır'); return; }
   if (sec) { const t0 = Date.now(), r = await parca(0, 1, sec); for (const x of r) console.log('deneme (sonuç yok)', x.coin, 'plan', x.plan.eski.length, x.plan.yeni.length, 'kurulum', ortus(x.kurulum.eski, x.kurulum.yeni, (s) => s), 'uç', x.uc, `${Date.now() - t0} ms`); return; }
   await hazirla(); const { b } = evren(), N = 8, ben = fileURLToPath(import.meta.url), split = b.startMs + (b.endMs - b.startMs) * 2 / 3;
-  await Promise.all(Array.from({ length: N }, (_, i) => new Promise((ok, no) => execFile(process.execPath, ['--max-old-space-size=4000', ben, '--parca', `${i}/${N}`], (e, so, se) => (e ? no(new Error(se || e.message)) : ok())))));
+  if (!process.argv.includes('--topla')) await Promise.all(Array.from({ length: N }, (_, i) => new Promise((ok, no) => execFile(process.execPath, ['--max-old-space-size=4000', ben, '--parca', `${i}/${N}`], (e, so, se) => (e ? no(new Error(se || e.message)) : ok())))));
   const r = Array.from({ length: N }, (_, i) => JSON.parse(fs.readFileSync(path.join(K, `p${i}.json`), 'utf8'))).flat(), al = (al_, ad, d) => r.filter((x) => !d || x.d === d).flatMap((x) => x[al_][ad] || []);
   const topla = (ad, d) => r.filter((x) => x.d === d).map((x) => x.uc[ad]).reduce(ekle, SIFIR);
-  const rep = { meta: { prereg: 'docs/arastirma/on-kayit-zigzag-uc.md', pay: PAY, split, coin: { bilinen: b.coins.length, yeni: r.filter((x) => x.d === 'yeni').length }, generatedAt: Date.now() }, uc: {}, kart: {}, bot: {} };
+  const rep = { meta: { prereg: 'docs/arastirma/on-kayit-zigzag-uc.md', pay: PAY, split, coin: { bilinen: r.filter((x) => x.d === 'bilinen').length, yeni: r.filter((x) => x.d === 'yeni').length }, generatedAt: Date.now() }, uc: {}, kart: {}, bot: {} };
   // 1) Fi kartları (kesişime kör limit)
   const oz = (l) => { const s = stats(l), h = stats(l.filter((t) => t.hedgedR != null).map((t) => ({ ...t, R: t.hedgedR }))); return { n: s.n, avgR: s.avgR, pf: s.profitFactor, hedgedR: h.avgR }; }, kap = { eski: [], yeni: [] };
   for (const d of ['yeni', 'bilinen']) {
     const btc = d === 'yeni' ? eskiOku('BTC') : await getHistoryCached('BTC-USDT-SWAP', '1H', b.startMs, b.endMs, { cacheDir: BIL }), btc4 = to4h(btc), L = {};
     for (const ad of ['eski', 'yeni']) { L[ad] = al('kart', ad, d); attachBtc(L[ad], (tf, t) => { const c = tf === '4H' ? btc4 : btc, i = idxAt(c, t + 1) - 1; return i >= 0 ? c[i].close : null; }, 0.05); kap[ad].push(...L[ad]); }
     rep.uc[d] = { eski: topla('eski', d), yeni: topla('yeni', d) };
-    rep.kart[d] = { kurulum: ortus(al('kurulum', 'eski', d), al('kurulum', 'yeni', d), (s) => s), islem: ortus(L.eski, L.yeni, (t) => `${t.coin}|${t.tf}|${t.time}|${t.direction}|${t.entry}`), eski: oz(L.eski), yeni: oz(L.yeni), fark: farkAraligi(L.yeni, L.eski), farkHedge: farkAraligi(L.yeni, L.eski, 'hedgedR') };
+    rep.kart[d] = { kurulum: ortus(al('kurulum', 'eski', d), al('kurulum', 'yeni', d), (s) => s), islem: ortus(L.eski, L.yeni, (t) => `${t.coin}|${t.tf}|${t.time}|${t.direction}|${t.entry}`), eski: oz(L.eski), yeni: oz(L.yeni), fark: fark5(L.yeni, L.eski), farkHedge: fark5(L.yeni, L.eski, 'hedgedR') };
   }
-  rep.kart.hepsi = { eski: oz(kap.eski), yeni: oz(kap.yeni), fark: farkAraligi(kap.yeni, kap.eski), farkHedge: farkAraligi(kap.yeni, kap.eski, 'hedgedR') };
+  rep.kart.hepsi = { eski: oz(kap.eski), yeni: oz(kap.yeni), fark: fark5(kap.yeni, kap.eski), farkHedge: fark5(kap.yeni, kap.eski, 'hedgedR') };
   // 2) Botun canlıya eşit 4H satırı (sweep.mjs)
   const T = {}, vf = path.join(K, 'varyant.json'); fs.writeFileSync(vf, JSON.stringify([{ ...liveVariants().find((v) => v.name === LIVE_NAME_C), dump: true }]));
   for (const ad of ['eski', 'yeni']) {
@@ -102,7 +105,7 @@ async function main() {
     execFileSync(process.execPath, ['--max-old-space-size=6000', 'backtest/sweep.mjs', '--in', dir, '--out', dir, '--cache', K, '--variants', vf, '--only', '--dump', path.join(dir, 'islem.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
     T[ad] = { hepsi: JSON.parse(fs.readFileSync(path.join(dir, 'islem.json'), 'utf8')), plan: pl };
   }
-  const D = (ad, f = () => true) => T[ad].hepsi.filter((t) => DOLAN.has(t.outcome) && f(t)), kb = (f) => ({ eski: oz(D('eski', f)), yeni: oz(D('yeni', f)), fark: farkAraligi(D('yeni', f), D('eski', f)), farkHedge: farkAraligi(D('yeni', f), D('eski', f), 'hedgedR') });
+  const D = (ad, f = () => true) => T[ad].hepsi.filter((t) => DOLAN.has(t.outcome) && f(t)), kb = (f) => ({ eski: oz(D('eski', f)), yeni: oz(D('yeni', f)), fark: fark5(D('yeni', f), D('eski', f)), farkHedge: fark5(D('yeni', f), D('eski', f), 'hedgedR') });
   rep.bot = { plan: ortus(T.eski.plan, T.yeni.plan, (t) => `${t.coin}|${t.time}|${t.direction}`), planAyni: ortus(T.eski.plan, T.yeni.plan, (t) => `${t.coin}|${t.time}|${t.direction}|${t.entry}|${t.stop}|${t.tp1}`), sinyal: ortus(T.eski.hepsi, T.yeni.hepsi, (t) => `${t.coin}|${t.time}|${t.d}`),
     hepsi: kb(), egitim: kb((t) => t.time < split), dogrulama: kb((t) => t.time >= split), long: kb((t) => t.d === 1), short: kb((t) => t.d === -1) };
   rep.hukum = { kart: hukum(rep.kart.hepsi.fark), bot: hukum(rep.bot.hepsi.fark) };

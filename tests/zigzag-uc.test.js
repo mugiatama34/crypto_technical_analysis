@@ -30,4 +30,6 @@ test('zigzag uç: sabit ATR\'de iki hesap aynıdır', () => {
 test('zigzag uç: örtüşme ve hüküm', () => {
   assert.deepEqual(ortus([1, 2, 3], [2, 3, 4], (x) => x), { eski: 3, yeni: 3, ortak: 2 });
   assert.deepEqual([[0.01, 0.05], [-0.02, 0.01], [-0.04, 0.02], [-0.05, -0.01]].map((ga95) => hukum({ ga95 })), ['zararsız', 'zararsız', 'belirsiz', 'zararlı']);
+  // sıfırın hemen altındaki üst uç yuvarlanıp "0" olmaz
+  assert.equal(hukum({ ga95: [-0.01392, -0.00074] }), 'zararlı');
 });

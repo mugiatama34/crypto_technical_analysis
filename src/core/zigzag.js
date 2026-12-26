@@ -8,7 +8,8 @@ export function fillAtr(atrArr) {
 }
 
 /**
- * Geç onay düzeltmesi (26.12.2026, VARSAYILAN KAPALI; ölçüm: docs/arastirma/on-kayit-zigzag-uc.md). ATR küçülürken bir dönüş, ucundan
+ * Geç onay düzeltmesi (26.12.2026, VARSAYILAN KAPALI; ölçüldü: kartlarda −0,007R, botta fark yok →
+ * açma kararı kullanıcıda, docs/arastirma/on-kayit-zigzag-uc.md). ATR küçülürken bir dönüş, ucundan
  * birkaç mum sonra onaylanabilir. Kapalıyken karşı uç onay mumundan aranır ve aradaki daha uç mum atlanır; açıkken uçtan sonraki
  * ilk mumdan aranır (pivotsAsOf'taki geçici uçla aynı kural). Sabit ATR'de iki hesap aynıdır.
  */
