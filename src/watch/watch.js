@@ -37,6 +37,12 @@ export function watchEarlyOf(p, price = null) {
   return { early, earlyPortion: e.portion, midPortion: e.mid, midStop: e.midStop };
 }
 
+/**
+ * Takip listesinde bekleyen girişin geçerlilik süresi (saat). 4H: 72 (kullanıcı kararı 26.12; 24 saat yalnız 6 mumdu), ötekiler botla
+ * aynı 24. Yalnız takip listesi: canlı bot PLAN_DEFAULTS.expireHours kullanır, değişmez. Kayıtta expireHours varsa o geçerli.
+ */
+export const beklemeSaati = (tf) => (tf === '4H' ? 72 : PLAN_DEFAULTS.expireHours);
+
 /** Taramadaki satırdan takip kaydı; plan kurulamazsa { error }. Eşikler gevşek: kullanıcı ne gördüyse onu dondurur. */
 export function makeWatch(row, now = Date.now()) {
   const p = buildPlan(row, { minScore: 0, minRR: 0, minRR1: 0, maxDistAtr: 99, fibPlan: true });
@@ -45,7 +51,7 @@ export function makeWatch(row, now = Date.now()) {
     id: `${p.key}|${now}`, key: p.key, coin: p.coin, instId: p.instId, tf: p.tf, direction: p.direction, d: p.d,
     entry: p.entry, stop: p.stop, tp1: p.tp1, tp2: p.tp2, rr1: p.rr1, rr: p.rr, zone: p.zone, atr: p.atr, score: p.score,
     priceAtAdd: p.price, sentAt: now, addedAt: now, status: p.status, activeAt: p.inZone ? now : null,
-    signals: p.signals.slice(0, 6).map((s) => s.name), note: '', updatedAt: now, lastPrice: p.price, ...watchEarlyOf(p),
+    signals: p.signals.slice(0, 6).map((s) => s.name), note: '', updatedAt: now, lastPrice: p.price, expireHours: beklemeSaati(p.tf), ...watchEarlyOf(p),
   };
 }
 
@@ -69,7 +75,7 @@ export function num(v, canli = null) {
 /**
  * Elle takip kaydı (taramada olmayan işlem: arkadaşın, kendi PA işlemin…): giriş/stop/TP verilir, bot kurallarıyla izlenir.
  * tp2 boşsa tp1 (tek hedef). sentAt: kurulumun zamanı (geçmiş olabilir: o andan sonraki mumlar takip edilir).
- * expireHours: limit emrin geçerlilik süresi (vars. 24, bot ile aynı). early: isteğe bağlı erken hedef fiyatı (giriş ile TP1
+ * expireHours: limit emrin geçerlilik süresi (boşsa beklemeSaati). early: isteğe bağlı erken hedef fiyatı (giriş ile TP1
  * arasında; boşsa erken hedefsiz, eski düzen; doluysa WATCH_EARLY payları). → kayıt ya da { error }.
  */
 export function makeManualWatch(f, now = Date.now()) {
@@ -91,7 +97,7 @@ export function makeManualWatch(f, now = Date.now()) {
     id: `${coin}|${tf}|${direction}|elle|${sentAt}|${entry}|${stop}`, key: `${coin}|${tf}|${direction}|elle`, coin, instId: `${coin}-USDT-SWAP`, tf, direction, d,
     entry, stop, tp1, tp2, rr1: +((d * (tp1 - entry)) / risk).toFixed(2), rr: +((d * (tp2 - entry)) / risk).toFixed(2), zone: [entry, entry], atr: risk, score: null,
     priceAtAdd: null, sentAt, addedAt: now, status: 'waiting', activeAt: null, signals: [`elle · ${label}`], label, manual: true,
-    expireHours: Number.isFinite(num(f.expireHours)) && num(f.expireHours) > 0 ? num(f.expireHours) : PLAN_DEFAULTS.expireHours,
+    expireHours: Number.isFinite(num(f.expireHours)) && num(f.expireHours) > 0 ? num(f.expireHours) : beklemeSaati(tf),
     note: String(f.note || ''), updatedAt: now, lastPrice: null, ...ef,
   };
 }
@@ -102,7 +108,7 @@ export function updateWatch(item, candles, now = Date.now()) {
   // trackPlan, kaydın eklendiği mumu atlar (öncesini de içerir). Fi sunucusu o mumun eklendikten SONRAKİ kalanını dakikalık
   // mumlardan kurup kayda yazar (ilkMum); varsa atlanan mumun yerine geçer → 4H kayıtta ilk saatler kör kalmaz.
   if (item.ilkMum?.time > item.sentAt) candles = [...candles.filter((c) => c.time <= item.sentAt), item.ilkMum, ...candles.filter((c) => c.time > item.ilkMum.time)];
-  const r = trackPlan(item, candles, now, { expireHours: item.expireHours ?? PLAN_DEFAULTS.expireHours });
+  const r = trackPlan(item, candles, now, { expireHours: item.expireHours ?? beklemeSaati(item.tf) });
   const next = { ...item, ...r.patch, status: r.status, lastPrice: candles[candles.length - 1].close, updatedAt: now };
   for (const ev of r.events) {
     if (ev === 'active') next.activeAt = r.patch.filledAt ?? now;

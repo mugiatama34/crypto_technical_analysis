@@ -57,3 +57,13 @@ test('elle kayıt geçmiş mumlarla izlenir: dolum → hedef, kapanış zamanı 
   const { item } = updateWatch(w, [c(1, 2.37, 2.40), c(2, 2.34, 2.39), c(3, 2.38, 2.47), c(4, 2.45, 2.52)], t0 + 30 * H);
   assert.equal(item.status, 'done'); assert.equal(item.closedAt, t0 + 4 * H); assert.ok(watchR(item) > 1.5);
 });
+
+test('bekleme süresi: takipte 4H 72 saat, ötekiler 24; elle yazılan geçerli; botun varsayılanı aynı', async () => {
+  const { beklemeSaati } = await import('../src/watch/watch.js'), { PLAN_DEFAULTS } = await import('../bot/plan.js'), S = 3600e3;
+  assert.equal(PLAN_DEFAULTS.expireHours, 24); assert.deepEqual(['15m', '1H', '4H', '1D'].map(beklemeSaati), [24, 24, 72, 24]);
+  const hal = (o, saat) => updateWatch({ ...base, ...o }, [{ time: saat * S, open: 101, high: 101, low: 101, close: 101 }], saat * S).item.status;
+  assert.equal(hal({ tf: '4H' }, 71), 'waiting'); assert.equal(hal({ tf: '4H' }, 73), 'expired'); assert.equal(hal({ tf: '1H' }, 25), 'expired');
+  assert.equal(hal({ tf: '4H', expireHours: 24 }, 25), 'expired');
+  const el = (o) => makeManualWatch({ coin: 'X', direction: 'long', entry: 100, stop: 98, tp1: 103, ...o }, 5000).expireHours;
+  assert.equal(el({ tf: '4H', expireHours: '' }), 72); assert.equal(el({ tf: '1H', expireHours: '' }), 24); assert.equal(el({ tf: '4H', expireHours: '12' }), 12);
+});

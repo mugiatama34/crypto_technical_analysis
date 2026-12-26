@@ -625,3 +625,8 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - Çizdir: kartın katmanı ve planı `chart_drawing_add` satırlarına çevrilir, hazır metin `claude.ai/new?q=` ile açılır ya da kopyalanır. Metni kişi gönderir; Claude onun kendi OpenMarket bağlantısıyla çizer. Fi hiçbir hesaba bağlanmaz, anahtar tutmaz.
 - OpenMarket'te denendi: `Path` tam 4 nokta ister; 1,272 seviyesi varsayılanda kapalı, `style.fibLevels` ile açılır. OpenMarket Fib'i doğrusal, Fi log hesaplar; çizgi girişten biraz kayabilir, giriş kutusu esastır.
 - Eski arayüz (`app.js`) ve bot mesajındaki TradingView bağlantıları değişmedi. Bağımsız denetim: yüklenebilir. Testler 760 (758 geçti, 2 todo).
+
+## 26.12.2026 (7) — Takip: 4H'de bekleme süresi 72 saat (kullanıcı kararı: "4H kartlarda süreyi 72 saate çıkar")
+- `beklemeSaati` (`src/watch/watch.js`): 4H 72, öteki dilimler 24 saat. Yeni kayda yazılır; açık ve bekleyen eski 4H kayıtlar da 72'ye geçer. Elle yazılan süre geçerli kalır.
+- Yalnız takip listesi (kâğıt izleme). Canlı botun `PLAN_DEFAULTS.expireHours` = 24 değişmedi. Fi kartlarında ayrıca ölçülmedi; bot planlarında 11.11 ölçümü 24 → 72'nin sonucu değiştirmediğini gösterdi.
+- Testler 761 (759 geçti, 2 todo).
