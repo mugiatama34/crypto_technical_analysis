@@ -1,19 +1,20 @@
 // Açılış: kaydırdıkça büyüyen kurulum kartları. Kurulum yoksa takipteki işlemler, o da yoksa neden (kapalı / sürüyor / hata / yok).
 import { D, gorunumK, gorunumW, takiptekiler, takipte, kurulumuTakibeAl, kurulumYukle, mumlar, coindeki } from './durum.js?v=1';
-import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, grupla, donusSirasi, adBoy, adKisa, hataMetni, uyarilar } from './bicim.js?v=1';
+import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, grupla, donusSirasi, adBoy, adKisa, hataMetni, uyarilar, engelMetni } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
 import { bugunSatir, bugunYenile } from './bugun.js?v=1';
+import { uzakStopSatir, uzakStopIds } from './uzakstop.js?v=1';
 import { esc } from '../format.js';
 import { hocaSay, gelisAdi } from '../../scan/hoca.js';
 import { donusAdi } from '../../scan/donus.js';
 import { $, $$, S, fi, yon, haber } from './ortak.js?v=1';
 
 const PAY = 70, AR = 34;                                                       // küçük kartın görünen payı
-let odakId = null, odakSira = 0, odakTip = '';                         // geri dönünce aynı kart; listeden düştüyse en yakın sıra
+let odakId = null, odakSira = 0, odakTip = '', altta = false;                         // geri dönünce aynı kart; listeden düştüyse en yakın sıra
 const yerMetni = (k) => ({ bolgede: '<span class="hap">Bölgede</span>', stop: 'stop geçildi', bozuk: 'üçgen bozuldu', hedef: 'hedef 1 geçildi', gecti: `giriş geçildi<br>stopa <b>${yuzde(stopUzak(k))}</b>` }[k.yer] || `girişe <b>${yuzde(uzaklik(k))}</b>`);
 const sag = (k) => (k.tip === 't' && k.R != null ? `<b class="${renk(k.R)}">${R(k.R)}</b>` : yerMetni(k));
 const anMetni = (k) => (k.tip === 't' ? esc(k.durum.replace(/ \(.*\)/, '')) : `${eskiMi(k.fiyatAt, Date.now(), 120e3) ? 'son fiyat ' : ''}${zaman(k.fiyatAt)}`);
-export const nedenAlinamaz = (k) => (k.engel ? `Stop ${yuzde(k.engel.stopYuzde)} uzakta; takip kuralı en çok ${yuzde(k.engel.sinir, 0)}` : k.yer === 'stop' ? 'Fiyat stop seviyesini geçti' : k.yer === 'bozuk' ? 'Fiyat C\'yi geçti, üçgen bozuldu' : k.yer === 'hedef' ? 'Fiyat hedef 1\'i geçti' : '');
+export const nedenAlinamaz = (k) => (k.engel ? engelMetni(k.engel) : k.yer === 'stop' ? 'Fiyat stop seviyesini geçti' : k.yer === 'bozuk' ? 'Fiyat C\'yi geçti, üçgen bozuldu' : k.yer === 'hedef' ? 'Fiyat hedef 1\'i geçti' : '');
 /** Takibe al / Takipte / Takibe alınamaz. Nedeni nedenHtml yazar. */
 export function takipDugmesi(k) {
   const w = takipte(k); if (w) return `<a class="dugme mor" href="#ayrinti/t/${encodeURIComponent(w.id)}">Takipte ${S.ileri}</a>`;
@@ -74,8 +75,8 @@ export function acilis(git) {
   const yeniden = (e) => { const b = e.target.closest('[data-yeniden]'); if (b) { b.disabled = true; b.textContent = 'Deneniyor'; kurulumYukle(); } };
   const [bas, acik, dug] = K.length ? [] : bosMetin(hal, D.kur);
   if (!N) {
-    kok.innerHTML = `<main class="bos">${fi(72)}<h1 tabindex="-1">${bas}</h1><p class="kucuk" role="status">${esc(acik)}</p>${dug}<div data-bugun-yer>${bugunSatir()}</div></main>`; kok.firstChild.addEventListener('click', yeniden);
-    return { ids: () => [], guncelle: (tur) => { if (tur === 'ilerleme') { const [, a] = bosMetin(listeHali(), D.kur), p = $('.bos p'), c = $('.cizgi i'), il = D.kur.ilerleme; if (p) p.textContent = a; if (c && il?.[1]) c.style.transform = `scaleX(${il[0] / il[1]})`; } else if (tur === 'kurulum' || (tur === 'takip' && takiptekiler().length)) git(); else bugunYenile(); } };
+    kok.innerHTML = `<main class="bos">${fi(72)}<h1 tabindex="-1">${bas}</h1><p class="kucuk" role="status">${esc(acik)}</p>${dug}<div data-bugun-yer>${bugunSatir()}</div><div data-us>${uzakStopSatir()}</div></main>`; kok.firstChild.addEventListener('click', yeniden);
+    return { ids: uzakStopIds, guncelle: (tur) => { if (tur === 'ilerleme') { const [, a] = bosMetin(listeHali(), D.kur), p = $('.bos p'), c = $('.cizgi i'), il = D.kur.ilerleme; if (p) p.textContent = a; if (c && il?.[1]) c.style.transform = `scaleX(${il[0] / il[1]})`; } else if (tur === 'kurulum' || (tur === 'takip' && takiptekiler().length)) git(); else { bugunYenile(); const u = $('[data-us]'), h = uzakStopSatir(); if (u && u.innerHTML !== h && u.dataset.h !== h) { u.innerHTML = h; u.dataset.h = h; } } } };
   }
   const onceki = { id: odakTip === tip ? odakId : null, sira: odakTip === tip ? odakSira : 0 };
   let L = diz(); dizi = L.map((k) => k.id); const F = tip === 'k' ? yakinlar.size : N, Un = N - F;   // F: ilk "uzak" kartın sırası
@@ -92,45 +93,50 @@ export function acilis(git) {
   kok.innerHTML = `<main class="akis"><div class="duraklar"></div><div class="tutucu"><header class="bas"><h1 tabindex="-1" data-bas><b></b><small data-alt></small></h1><span class="say"></span>${tip === 't' && hal !== 'bos' ? dug : ''}</header><div data-bugun-yer>${bugunSatir()}</div><div class="yigin"></div></div></main>`;
   kok.firstChild.addEventListener('click', yeniden);
   const akis = $('.akis'), tut = $('.tutucu'), yig = $('.yigin'), say = $('.say'), sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let us = uzakStopSatir(), ekY = 0;                                          // en alttaki "Stopu uzak" satırı; kısa ekranda sığmazsa son kart ekY kadar yukarı kayar
   let B = 0, A = 0, W = 0, kartlar = [], odak = -1, bekler = 0, sonKay = 0, parmak = false, hazir = false;
   const kur = () => {
     const gz = getComputedStyle($('#gez')); W = yig.clientWidth - 26;
     const alan = yig.clientHeight - (parseFloat(gz.height) + parseFloat(gz.bottom)) - 6;
-    B = Math.round(Math.max(410, Math.min(620, alan - (N > 2 ? 2 : 1) * PAY - 2 - (F > 0 && F < N ? AR : 0)))); A = Math.round(Math.min(460, B * 0.8)); // A: bir karttan ötekine kaydırma yolu
-    akis.style.height = `${tut.clientHeight + (N - 1) * A}px`;
-    $('.duraklar').innerHTML = L.map((_, i) => `<i class="durak" style="top:${i * A}px"></i>`).join('');
-    yig.innerHTML = L.map((k, i) => kart(k, i, W, B)).join('') + (F > 0 && F < N ? `<p class="ara-bas" aria-hidden="true">${UZAK}</p>` : '') + (N === 1 ? `<a class="altnot" style="top:${B + 8}px" href="#${tip === 'k' ? 'takip' : 'tara'}"><span>${tip === 'k' && F ? 'Başka yaklaşan yok' : ''}</span>${tip === 'k' ? (takiptekiler().length ? `<b>Takipte ${takiptekiler().length} açık işlem ${S.ileri}</b>` : '') : `<b>Kendin tara ${S.ileri}</b>`}</a>` : '');
+    const gerek = us ? (N === 1 ? 108 : 58) : 0;
+    B = Math.round(Math.max(410, Math.min(620, alan - Math.max((N > 2 ? 2 : 1) * PAY + 2 + (F > 0 && F < N ? AR : 0), gerek)))); ekY = us ? Math.ceil(Math.max(0, B + gerek - alan)) : 0; A = Math.round(Math.min(460, B * 0.8)); // A: bir karttan ötekine kaydırma yolu
+    akis.style.height = `${tut.clientHeight + (N - 1) * A + ekY}px`; yig.style.clipPath = ekY ? 'inset(-18px 0 -400px)' : '';
+    $('.duraklar').innerHTML = L.map((_, i) => `<i class="durak" style="top:${i * A}px"></i>`).join('') + (ekY ? `<i class="durak" style="top:${(N - 1) * A + ekY}px"></i>` : '');
+    yig.innerHTML = L.map((k, i) => kart(k, i, W, B)).join('') + (F > 0 && F < N ? `<p class="ara-bas" aria-hidden="true">${UZAK}</p>` : '') + (N === 1 ? `<a class="altnot" style="top:${B + 8 + (us ? 50 : 0)}px" href="#${tip === 'k' ? 'takip' : 'tara'}"><span>${tip === 'k' && F ? 'Başka yaklaşan yok' : ''}</span>${tip === 'k' ? (takiptekiler().length ? `<b>Takipte ${takiptekiler().length} açık işlem ${S.ileri}</b>` : '') : `<b>Kendin tara ${S.ileri}</b>`}</a>` : '') + (us ? `<div class="usy" data-us>${us}</div>` : '');
     kartlar = $$('.kart').map((e) => ({ e, ad: $('.ad', e), ic: $('.kic', e), v: null })); odak = -1; ciz();
   };
   // Uzak bölümünün başlığı ilk uzak kartın üstünde durur; o kart öne gelince başlık yukarıdaki ekran başlığına geçer.
   const ara = (i, p) => (F > 0 && i >= F ? AR * Math.max(0, Math.min(1, F - p)) : 0);
   const ciz = () => {
-    bekler = 0; let p = Math.max(0, Math.min(N - 1, scrollY / A)); if (sakin) p = Math.round(p);
+    bekler = 0; const kal = Math.max(0, Math.min(ekY, scrollY - (N - 1) * A)); let p = Math.max(0, Math.min(N - 1, scrollY / A)); if (sakin) p = Math.round(p);
+    if (hazir) altta = kal > ekY / 2;
     kartlar.forEach((c, i) => {
-      const d = i - p, y = (d <= 0 ? Math.max(d, -2) * 7 : Math.min(d, 1) * (B + 6) + Math.max(0, d - 1) * PAY) + ara(i, p), s = d <= 0 ? 1 + Math.max(d, -2) * 0.035 : 1 - 0.055 * Math.min(d, 1), gor = d > -2.5 && y < innerHeight;
+      const d = i - p, y = (d <= 0 ? Math.max(d, -2) * 7 : Math.min(d, 1) * (B + 6) + Math.max(0, d - 1) * PAY) + ara(i, p) - kal, s = d <= 0 ? 1 + Math.max(d, -2) * 0.035 : 1 - 0.055 * Math.min(d, 1), gor = d > -2.5 && y < innerHeight;
       if (gor !== c.v) { c.e.style.visibility = gor ? '' : 'hidden'; c.v = gor; } if (!gor) return;
       const b = d <= 0 ? 1 : Math.max(0, Math.min(1, (1 - d - 0.12) / 0.6)), q = Math.max(0, 1 - Math.abs(d));
       c.e.style.transform = `translate3d(0,${y.toFixed(2)}px,0) scale(${s.toFixed(4)})`; c.ic.style.opacity = b.toFixed(3); c.ic.style.transform = `scale(${(0.93 + 0.07 * b).toFixed(4)})`; c.ad.style.transform = `scale(${(1 + 0.18 * (d <= 0 ? 1 : q)).toFixed(4)})`;
     });
+    const u = $('.usy'); if (u) u.style.transform = `translate3d(0,${(B + 10 + Math.max(0, N - 1 - p) * PAY + (F < N ? ara(N, p) : 0) - kal).toFixed(1)}px,0)`;
+    const an = ekY && $('.altnot'); if (an) an.style.transform = `translateY(${-kal}px)`;
     const ab = $('.ara-bas'); if (ab) { const d = F - p, v = Math.max(0, Math.min(1, d)); ab.style.opacity = v.toFixed(3); ab.style.transform = `translate3d(0,${((B + 6) * v + Math.max(0, d - 1) * PAY + 8).toFixed(1)}px,0)`; }
     const o = Math.round(p); basYaz(o); if (o !== odak) { odak = o; if (hazir) { odakId = L[o]?.id; odakSira = o; odakTip = tip; } kartlar.forEach((c, i) => { c.ic.inert = i !== o; c.e.toggleAttribute('data-odak', i === o); }); say.innerHTML = N > 1 ? `${o + 1}<i> / ${N}</i>` : ''; }
   };
   const kay = () => { sonKay = performance.now(); bekler ||= requestAnimationFrame(ciz); }; let en = innerWidth, ty = tut.clientHeight;
-  const yenidenKur = () => { const o = Math.max(0, odak); hazir = false; kur(); scrollTo(0, o * A); hazir = true; odak = -1; ciz(); };
+  const yenidenKur = () => { const o = Math.max(0, odak); hazir = false; kur(); scrollTo(0, o * A + (altta ? ekY : 0)); hazir = true; odak = -1; ciz(); };
   const boy = () => { if (innerWidth !== en || Math.abs(tut.clientHeight - ty) > 1) { en = innerWidth; ty = tut.clientHeight; yenidenKur(); } };
   const dok = async (e) => {
     const al = e.target.closest('[data-al]'); if (al) { const id = al.dataset.al, r = await takibeAlDokun(al, () => kurulumuTakibeAl(id)), c = al.closest('.alt'); if (!r.error && c) { c.innerHTML = takipDugmesi(gorunumK(D.kur.liste.find((k) => k.key === id) || L.find((k) => k.id === id).ham)); $('a', c)?.focus({ preventScroll: true }); } return; }
     const b = e.target.closest('.kbas'); if (!b) return; const i = +b.dataset.i;
     if (i === odak) location.hash = `ayrinti/${tip}/${encodeURIComponent(L[i].id)}`; else scrollTo({ top: i * A, behavior: sakin ? 'auto' : 'smooth' });
   };
-  const odakla = (e) => { const b = e.target.closest('.kbas'); if (b?.matches(':focus-visible') && +b.dataset.i !== odak) scrollTo({ top: b.dataset.i * A }); }; // klavyeyle gezerken odaklanan küçük kart öne gelir
+  const odakla = (e) => { if (ekY && e.target.closest('.usy') && e.target.matches(':focus-visible')) { scrollTo({ top: (N - 1) * A + ekY }); return; } const b = e.target.closest('.kbas'); if (b?.matches(':focus-visible') && +b.dataset.i !== odak) scrollTo({ top: b.dataset.i * A }); }; // klavyeyle gezerken odaklanan küçük kart öne gelir
   const basla = () => { parmak = true; }, bitir = () => { parmak = false; sonKay = performance.now(); };
   // Kart içeriği yerinde yenilenir; kaydırma sürerken beklenir ki parmağın altında bir şey kaymasın.
   let zam = 0;
   const yenile = () => {
     clearTimeout(zam); if (parmak || performance.now() - sonKay < 500) { zam = setTimeout(yenile, 600); return; }
     const y = ham(); if (degisti(y) || (tip === 't' && listeHali() === 'liste')) { git(); return; }
-    const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); if (bugunYenile()) yenidenKur(); basYaz(Math.max(0, odak));
+    const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); const uh = uzakStopSatir(), uv = !!uh !== !!us, uy = uh !== us; us = uh; if (bugunYenile() || uv) yenidenKur(); else if (uy) $('.usy').innerHTML = uh; basYaz(Math.max(0, odak));
     kartlar.forEach((c, i) => {
       const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k); const hk = $('[data-hk]', c.e); if (hk) hk.innerHTML = hocaOzet(k); $('[data-dn]', c.e).innerHTML = donusSatir(k);
       const g = $('.gk', c.e); const bh = String(BOY(B, k, W)); if (Math.abs(i - odak) <= 1 || g.dataset.h !== bh || !g.querySelector('svg')) { g.innerHTML = kucuk(k, W, B); g.dataset.h = bh; }
@@ -140,12 +146,12 @@ export function acilis(git) {
   kur(); document.documentElement.classList.add('akan');
   addEventListener('scroll', kay, { passive: true }); addEventListener('resize', boy); addEventListener('touchstart', basla, { passive: true }); addEventListener('touchend', bitir, { passive: true }); addEventListener('touchcancel', bitir, { passive: true });
   yig.addEventListener('click', dok); yig.addEventListener('focusin', odakla);
-  const don = donusSirasi(dizi, onceki.id, onceki.sira) * A, koy = () => scrollTo(0, don);
+  const don = donusSirasi(dizi, onceki.id, onceki.sira) * A + (altta ? ekY : 0), koy = () => scrollTo(0, don);
   koy(); hazir = true; odak = -1; ciz();
   requestAnimationFrame(() => { if (!parmak && Math.abs(scrollY - don) > 1 && akis.isConnected) { koy(); ciz(); } });   // iOS eski kaydırmayı geri koyabiliyor
   if (tip === 't') Promise.allSettled(L.filter((k) => !k.mum).map((k) => mumlar(k.instId, k.tf))).then(yenile);
   return {
-    ids: () => L.map((k) => k.instId),
+    ids: () => [...L.map((k) => k.instId), ...uzakStopIds()],
     guncelle: (tur) => { if (['kurulum', 'fiyat', 'takip', 'hane'].includes(tur)) yenile(); },
     birak: () => { clearTimeout(zam); document.documentElement.classList.remove('akan'); removeEventListener('scroll', kay); removeEventListener('resize', boy); removeEventListener('touchstart', basla); removeEventListener('touchend', bitir); removeEventListener('touchcancel', bitir); cancelAnimationFrame(bekler); },
   };

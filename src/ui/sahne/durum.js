@@ -10,7 +10,7 @@ import { UP_TF } from '../../scan/regime.js';
 import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
-import { satirOf, kurulumlarAlt, kurulumSirala, FI_KURAL } from '../../scan/setups.js';
+import { satirOf, hepsiAlt, kurulumSirala, ayir, FI_KURAL } from '../../scan/setups.js';
 import { GEVSEK } from '../../scan/gevsek.js';
 import { yapiOku } from '../../scan/yapi.js';
 import { oku } from './okuma.js?v=1';
@@ -25,7 +25,7 @@ import { fixtureProvider } from '../../data/fixture.js';
 import { loadSettings, saveSettings, effectiveDetectors } from '../settings.js';
 import { fillChance } from '../../scan/fillchance.js?v=1';
 import { katmanlarOf, kurulumSinyali } from './cizim.js?v=1';
-import { haneOf, yer, konum, rKat, cevir, neden, hataMetni, sinirGecti } from './bicim.js?v=1';
+import { haneOf, yer, konum, uzaklik, kurulumBul, rKat, cevir, neden, hataMetni, sinirGecti } from './bicim.js?v=1';
 
 export const FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
 const saglayici = FIXTURE ? fixtureProvider : okxProvider;
@@ -33,7 +33,7 @@ const saglayici = FIXTURE ? fixtureProvider : okxProvider;
 export const D = {
   borsa: 'OKX', sunucu: false,
   ayar: loadSettings(),
-  kur: { yukleniyor: true, liste: [], tfs: ['1H', '4H'] },
+  kur: { yukleniyor: true, liste: [], uzakStop: [], tfs: ['1H', '4H'] },
   fiyat: new Map(),                                                  // instId → { p, at }
   watch: loadWatch(), esit: '',                                      // esit: son eşitleme mesajı
   cache: new Map(),
@@ -98,7 +98,7 @@ const canli = (instId, p, at) => { const c = D.fiyat.get(instId); return c && c.
 // ------------------------------------------------------------------ açılış kurulumları
 let kurSurer = null;
 /** Bildirim ayarı değişti: eldeki liste eski ayarın; sunucu hemen yeniden tarar. */
-export const ayarDegisti = () => { D.kur = { ...D.kur, bitti: null, liste: [], ayarAt: Date.now() }; setTimeout(kurulumYukle, 400); };
+export const ayarDegisti = () => { D.kur = { ...D.kur, bitti: null, liste: [], uzakStop: [], ayarAt: Date.now() }; setTimeout(kurulumYukle, 400); };
 const SAKLI = 'fi-kurulum-v1';
 export function kurulumYukle() { return (kurSurer ||= kurulumKos().catch((e) => { D.kur = { ...D.kur, yukleniyor: false, hata: e.message }; }).finally(() => { kurSurer = null; yay('kurulum'); })); }
 async function kurulumKos() {
@@ -106,7 +106,7 @@ async function kurulumKos() {
     let r, j = null;
     try { r = await fetch('api/kurulumlar', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (r.ok) j = await r.json(); } catch { D.kur = { ...D.kur, yukleniyor: false, ag: true }; return; }
     if (Array.isArray(j?.kurulumlar)) {
-      D.kur = { kaynak: 'sunucu', acik: j.acik, tfs: j.tfs || [], coin: j.coin, bitti: j.bitti, hata: j.hata, liste: j.kurulumlar, bildirilen: j.bildirilen || [], ayarAt: D.kur.ayarAt };
+      D.kur = { kaynak: 'sunucu', acik: j.acik, tfs: j.tfs || [], coin: j.coin, bitti: j.bitti, hata: j.hata, liste: j.kurulumlar, uzakStop: j.uzakStop || [], bildirilen: j.bildirilen || [], ayarAt: D.kur.ayarAt };
       if (!D.sunucu) kaynagiSec();                                   // açılışta sunucuya ulaşılamamıştı
       return;
     }
@@ -128,11 +128,11 @@ async function istemciTara() {
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let j; (j = isler.shift());) {
       const [c, tf] = j;
-      try { const v = await mumlar(c.instId, tf); l.push(...await kurulumlarAlt({ coin: c.coin, instId: c.instId, tf, candles: v.candles, live: v.live }, (d, n) => altMum(c.instId, d, n))); } catch (e) { hata++; ilk ||= e.message; }
+      try { const v = await mumlar(c.instId, tf); l.push(...await hepsiAlt({ coin: c.coin, instId: c.instId, tf, candles: v.candles, live: v.live }, (d, n) => altMum(c.instId, d, n))); } catch (e) { hata++; ilk ||= e.message; }
       D.kur.ilerleme = [++n, top]; yay('ilerleme');
     }
   }));
-  const s = { tfs, coin: coinler.length, bitti: Date.now(), hata: hata >= top ? ilk || 'ulaşılamadı' : hata || null, liste: kurulumSirala(l) };
+  const { kartlar, uzakStop } = ayir(l), s = { tfs, coin: coinler.length, bitti: Date.now(), hata: hata >= top ? ilk || 'ulaşılamadı' : hata || null, liste: kurulumSirala(kartlar), uzakStop: kurulumSirala(uzakStop) };
   D.kur = { kaynak: 'istemci', acik: true, ...s };
   if (!FIXTURE && hata < top) try { sessionStorage.setItem(SAKLI, JSON.stringify(s)); } catch { /* sığmadı */ }
 }
@@ -179,6 +179,10 @@ export const ayarIzi = (s) => JSON.stringify([s.preset, s.detectors, s.weights, 
 export const konumR = (r) => { const p = planOf(r); return p ? konum({ yon: r.direction, giris: p.entry, stop: p.stop, h1: p.tp1, bolge: p.zone, atr: r.atr, ...canli(r.instId, r.price, D.tara.ozet?.at) }) : 'Plan yok'; };
 /** Aynı coinin açılışta görünen öteki kurulum kartları. */
 export const coindeki = (v) => D.kur.liste.filter((k) => k.coin === v.coin && k.key !== v.id).map(gorunumK).filter((k) => !k.engel && !['stop', 'bozuk', 'hedef'].includes(k.yer));
+/** Stopu takip sınırından uzak olduğu için kart olmayan kurulumlar, girişe yakın olan önce. Stopu ya da hedef 1'i geçen ve bu arada kart olan düşer. */
+export const uzakStoplar = () => (D.kur.uzakStop || []).filter((k) => !D.kur.liste.some((x) => x.key === k.key)).map(gorunumK).filter((v) => !['stop', 'hedef'].includes(v.yer)).sort((a, b) => uzaklik(a) - uzaklik(b));
+/** Kurulum anahtarı → kayıt: önce kartlar, sonra stopu uzak olanlar, en son aynı coin, dilim ve yöndeki kart. */
+export const kurulumOf = (id) => [...D.kur.liste, ...(D.kur.uzakStop || [])].find((k) => k.key === id) || kurulumBul(D.kur.liste, id);
 export const takiptekiler = () => D.watch.filter(isOpen);
 /** Bu kurulum zaten takipte mi: aynı coin, dilim, yön ve (yarım ATR içinde) aynı giriş. Elle eklenen işlemler sayılmaz. */
 export const takipte = (v) => D.watch.find((w) => ayniIs(w, v));

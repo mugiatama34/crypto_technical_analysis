@@ -648,3 +648,10 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - **Ne:** `src/scan/donus.js`. Fiyat bölgeye değdikten sonra uçtan ilk 5 parçalı dönüş geldi mi, geri çekilmesi nerede (Ders 7). Kartta, ayrıntıda, girilmiş açık takip kaydında ve Tara'nın coin sayfasında görünür. Kapanmış alt dilim mumlarıyla sayılır; canlı fiyat hâli ilerletir.
 - **Yalnız gösterim:** puan, "Hoca: n uyuyor", sıralama, bildirim, takip ve `hoca-kayit.jsonl` değişmedi. Bot kullanmaz.
 - **Ölçülmedi.** Akraba K1 ölçümünde 329 değmede işlem oluşmamıştı; ekranda da yazıyor. Görünme sıklığı (kazanç değil): bölgeye değen 24 kartın 5'inde kart listedeyken, 9'unda izlenseydi 5'li geldi.
+
+## 27.12.2026 (2) — "Stopu uzak" satırı (kullanıcı: "Onay çıkınca ikimize de yükle")
+
+- **Neden:** VVV 1H kesişimi bulunmuş ama stop %5,25 uzakta olduğu için (sınır %5, 25.12 kararı) iz bırakmadan gizlenmişti.
+- **Ne:** Kurulum ekranının en altında, varsa tek satır; dokununca liste, oradan ayrıntı. Yalnız 0,618×1,272 kesişimleri; tek engeli stop uzaklığı olanlar (`setups.js` `uzakStoplar`, `engel` alanı). Sunucu ayrı listede verir (`api/kurulumlar` → `uzakStop`). X'ten giriş ve üçgen girmez.
+- **Yalnız bilgi:** kart olmaz, takibe alınmaz, bildirilmez, `hoca-kayit.jsonl`'ye girmez. %5 sınırı değişmedi. Bot kullanmaz.
+- 240 satırda (80 coin × 15m, 1H, 4H) 15 kartın tamamı eski kodla birebir. Aynı anda gizli kalan 2 kurulum vardı. Test: `tests/uzakstop.test.js`.

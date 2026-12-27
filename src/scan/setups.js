@@ -1,7 +1,7 @@
 // Fi açılış ekranının kurulumları: bildirimleri gönderen kuralın (bot/fibalert.js clustersOf, 0,618×1,272) fiyata yakın sonuçları.
 // Sunucu (GET api/kurulumlar) ve sunucusuz sayfa aynı işlevi kullanır; ekrandaki sayılar takibe alınca dondurulanla aynıdır (makeWatch).
 import { clustersOf, FIB_ALERT_DEFAULTS } from '../../bot/fibalert.js';
-import { buildPlan } from '../../bot/plan.js';
+import { buildPlan, PLAN_DEFAULTS } from '../../bot/plan.js';
 import { GEVSEK } from './gevsek.js';
 import { hocaKontrol, buyukItki, buyukYaz } from './hoca.js';
 import { dersAdaylari, rsiOku, rsiMadde } from './dersler.js';
@@ -25,11 +25,22 @@ export function kurulumlarOf(satir, o = FI_KURAL, alt = null) {
   const donus = (k) => { const d = k.yon === 'long' ? 1 : -1, t = k.pts.at(-1).time; return { ...k, donus: donusOku({ alt, tf: k.tf, d, atr: k.atr, bas: bolgeDegme(mum, mum.findIndex((m) => m.time === t), k.sig.entry, d, o.zoneAtr * k.atr) }) }; };
   return [...kesisimler(satir, o, say), ...dersKurulumlari(satir, o, say)].map(donus);
 }
+/**
+ * Stopu takip sınırından (PLAN_DEFAULTS.maxRiskPct) uzak olduğu için kart olmayan kesişimler; öteki her şart aynı.
+ * Yalnız bilgi: ayrı listede durur (`engel` alanı dolu), bildirilmez, takibe alınmaz, hoca kaydına girmez.
+ */
+export function uzakStoplar(satir, o = FI_KURAL, alt = null) {
+  const mum = satir.live ? [...satir.candles, satir.live] : satir.candles, z = (p) => ({ time: mum[p.i].time, price: p.price });
+  return kesisimler(satir, o, alt && Object.keys(alt).length ? (a, b) => altSayim(alt, satir.tf, z(a), z(b)) : null, true);
+}
+/** Kartlar ve stopu uzak olanlar. Alt mumlar ayrı çekilir: eski bir uzak kurulum kartın alt dilim sayımını değiştirmesin. ayir() ile ayrılır. */
+export const hepsiAlt = async (satir, cek, o = FI_KURAL, sure = 8000) => (await Promise.all([kurulumlarOf, uzakStoplar].map((of) => kurulumlarAlt(satir, cek, o, sure, of)))).flat();
+export const ayir = (l) => ({ kartlar: l.filter((k) => !k.engel), uzakStop: l.filter((k) => k.engel) });
 /** Kurulum varsa alt dilimlerini çekip dalgaların içini orada sayar. cek(dilim, sayı) → mumlar. Çekilemezse ya da sure ms'de gelmezse kendi dilimindeki sayım kalır. */
-export async function kurulumlarAlt(satir, cek, o = FI_KURAL, sure = 8000) {
-  const l = kurulumlarOf(satir, o); if (!l.length) return l;
+export async function kurulumlarAlt(satir, cek, o = FI_KURAL, sure = 8000, of = kurulumlarOf) {
+  const l = of(satir, o); if (!l.length) return l;
   let z; const alt = await Promise.race([altCek(satir.tf, Math.min(...l.map((k) => k.pts[0].time)), cek), new Promise((c) => { z = setTimeout(c, Math.max(0, sure), {}); })]); clearTimeout(z);
-  return Object.keys(alt).length ? kurulumlarOf(satir, o, alt) : l;
+  return Object.keys(alt).length ? of(satir, o, alt) : l;
 }
 /** Son dönüşten (i0) sonra fiyatın girişe ilk değdiği mum: { t, n: kaç mum önce } | null. */
 const degmeOf = (mum, i0, p, d) => { const i = mum.findIndex((m, j) => j > i0 && (d === 1 ? m.low <= p : m.high >= p)); return i < 0 ? null : { t: mum[i].time, n: mum.length - 1 - i }; };
@@ -39,7 +50,7 @@ function buyukEkle(h, mum, pts, giris, atr, bolgeAtr) {
   const d = pts[1].price > pts[0].price ? 1 : -1, i = mum.findIndex((m, j) => j > pts[3].i && d * ((d === 1 ? m.low : m.high) - giris) <= bolgeAtr * atr);
   return buyukYaz(h, b, mum[i < 0 ? mum.length - 1 : i].time - mum[pts[1].i].time, d === 1, i >= 0);
 }
-function kesisimler(satir, o, say) {
+function kesisimler(satir, o, say, uzak = false) {
   return clustersOf(satir, o).filter((c) => c.dist <= o.nearAtr).flatMap((c) => {
     const s = c.sig, all = satir.live ? [...satir.candles, satir.live] : satir.candles, N = s.meta.points, d = s.direction === 'long' ? 1 : -1;
     if (degmeOf(all, N[3].i, s.stop, d)) return [];   // stopu görmüş kurulum bitmiştir (X ve üçgende de öyle)
@@ -52,8 +63,11 @@ function kesisimler(satir, o, say) {
       mum: all.slice(-KURULUM_MUM).map((m) => [m.time, m.open, m.high, m.low, m.close]),
     };
     const p = buildPlan(satirOf(k), GEVSEK);
-    if (p.ok) return [{ ...k, giris: p.entry, stop: p.stop, h1: p.tp1, h2: p.tp2, rr1: p.rr1, rr2: p.rr }];
-    return []; // takibe alınamayan (ör. stop %5'ten uzak) kurulum listelenmez, bildirilmez (kullanıcı kararı, 25.12.2026)
+    const kur = (q, ek) => [{ ...k, giris: q.entry, stop: q.stop, h1: q.tp1, h2: q.tp2, rr1: q.rr1, rr2: q.rr, ...ek }];
+    if (p.ok) return uzak ? [] : kur(p);
+    if (!uzak) return []; // takibe alınamayan (ör. stop %5'ten uzak) kurulum kart olmaz, bildirilmez (kullanıcı kararı, 25.12.2026)
+    const g = buildPlan(satirOf(k), { ...GEVSEK, maxRiskPct: Infinity });   // tek engel stop uzaklığıysa "Stopu uzak" listesine girer (27.12.2026)
+    return g.ok ? kur(g, { engel: { stopYuzde: (Math.abs(g.entry - g.stop) / g.entry) * 100, sinir: PLAN_DEFAULTS.maxRiskPct } }) : [];
   });
 }
 /** Kesişimin RSI maddesi (Ders 3): A'daki RSI ile son bacağın RSI'ı, itki ucundan beri çizilen RSI çizgisi. */

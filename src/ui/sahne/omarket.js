@@ -2,6 +2,7 @@
 // Fi çizmez ve OpenMarket hesabına bağlanmaz: metni kişi kendi Claude'una gönderir, Claude onun kendi OpenMarket bağlantısıyla çizer.
 // Noktalar kartın katmanından gelir (cizim.js); burada yeni bir tepe, dip ya da seviye hesaplanmaz.
 import { TIMEFRAMES } from '../../data/okx.js';
+import { engelMetni } from './bicim.js?v=1';
 
 export const BAGLANTI = 'https://mcp.openmarket.xyz/';
 const pazar = (coin, borsa) => (borsa === 'Bybit' ? ['BYBIT', `${coin}USDT`] : ['OKEX_SWAP', `${coin}-USDT-SWAP`]);
@@ -56,7 +57,7 @@ export function cizimler(v, kat = []) {
 /** Metne gerçekten bir şey yazan katmanlar: sayfa yalnız bunların adını söyler. */
 export const cizilen = (v, kat) => kat.filter((K) => cizimler({ ...v, giris: null }, [K]).length);
 /** Giriş hâlâ bekleniyor mu: alarm ancak o zaman sorulur. */
-const girisBekler = (v) => planVar(v) && (v.tip === 't' ? !!v.bekliyor : !['bolgede', 'gecti', 'stop', 'bozuk'].includes(v.yer));
+const girisBekler = (v) => !v.engel && planVar(v) && (v.tip === 't' ? !!v.bekliyor : !['bolgede', 'gecti', 'stop', 'bozuk'].includes(v.yer));
 
 /** Kişinin Claude'una gidecek metin. Çizilecek bir şey yoksa boş. */
 export function cizMetni(v, kat, borsa) {
@@ -64,7 +65,7 @@ export function cizMetni(v, kat, borsa) {
   const [b, s] = pazar(v.coin, borsa), tf = String(v.tf).toLowerCase();
   return `Bu kurulumu OpenMarket grafiğime çizer misin? OpenMarket bağlantımı kullan, cevabı Türkçe ver.
 
-${v.coin} ${v.tf}${planVar(v) ? ` ${v.yon === 'long' ? 'Long' : 'Short'}` : ''}. Grafik: ${b}:${s}, ${tf}.
+${v.coin} ${v.tf}${planVar(v) ? ` ${v.yon === 'long' ? 'Long' : 'Short'}` : ''}. Grafik: ${b}:${s}, ${tf}.${v.engel ? `\n${engelMetni(v.engel)}. Bu yüzden takibe alınmıyor, çizim yalnız bilgi için.` : ''}
 
 1. chart_list ile çalışma alanlarıma bak. Kalıcı bir tane varsa onu seç, birkaç taneyse hangisi olduğunu bana sor. Yeni geçici grafik açma.
 2. Sembolü ve dilimi yukarıdakine getir. Eski çizimlerimi silme; aynısı zaten varsa ikinci kez ekleme.

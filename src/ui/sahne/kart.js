@@ -1,7 +1,7 @@
 // Paylaşım kartı: ayrıntı ekranındaki grafiğin aynısı + seviyeler → PNG (1080 px geniş). kartSvg saf; kartSayfasi önizlemeyi açar.
 // Resim önizlemede hazırlanır, dokununca beklemeden paylaşılır (iOS paylaşımı dokunuşun içinde ister).
 // Kartta kişisel veri yok: not, miktar, dolar riski ve uygulamanın adresi yazılmaz.
-import { sayi, konum, R, renk, adKisa } from './bicim.js?v=1';
+import { sayi, konum, R, renk, adKisa, engelMetni } from './bicim.js?v=1';
 import { grafik, RSI_BOY } from './grafik.js?v=1';
 import { resimPaylas } from '../share-card.js?v=1';
 import { esc } from '../format.js';
@@ -49,8 +49,8 @@ export function kartSayfasi(v, x) {
   yaprakAc('Kartı paylaş', '<div class="kon"><p class="metin" role="status">Resim hazırlanıyor</p><button type="button" class="dugme bir" data-gonder disabled>Paylaş</button></div>', {
     kapan: () => { acik = false; if (ac) URL.revokeObjectURL(ac); },
     kur: (k) => {
-      let blob = null; const b = $('[data-gonder]', k), z = new Date(), ad = { fileName: `${v.coin}-${v.tf}-${v.yon}-${z.toISOString().slice(0, 16).replace(/[-:T]/g, '')}.png`, shareTitle: `${v.coin} ${v.tf}`, shareText: kartMetni(v, x.seviyeler) };
-      pngYap(kartSvg(v, { ...x, stil: grafikStili() })).then((p) => { if (!acik) return; blob = p; ac = URL.createObjectURL(p); const i = new Image(); i.alt = kartMetni(v, x.seviyeler); i.src = ac; $('.metin', k).replaceWith(i); b.disabled = false; }).catch((e) => { if (acik) $('.metin', k).textContent = `Kart hazırlanamadı: ${e.message}`; });
+      let blob = null; const b = $('[data-gonder]', k), z = new Date(), ad = { fileName: `${v.coin}-${v.tf}-${v.yon}-${z.toISOString().slice(0, 16).replace(/[-:T]/g, '')}.png`, shareTitle: `${v.coin} ${v.tf}`, shareText: [kartMetni(v, x.seviyeler), v.engel && engelMetni(v.engel)].filter(Boolean).join(' · ') };
+      pngYap(kartSvg(v, { ...x, stil: grafikStili() })).then((p) => { if (!acik) return; blob = p; ac = URL.createObjectURL(p); const i = new Image(); i.alt = ad.shareText; i.src = ac; $('.metin', k).replaceWith(i); b.disabled = false; }).catch((e) => { if (acik) $('.metin', k).textContent = `Kart hazırlanamadı: ${e.message}`; });
       b.addEventListener('click', () => { if (blob) resimPaylas(blob, ad, haber); });
     },
   });

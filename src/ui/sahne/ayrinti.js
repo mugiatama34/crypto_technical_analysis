@@ -1,7 +1,7 @@
 // Ayrıntı: fiyat, saydam pozisyon alanlı grafik, seviyeler; altında açılan ölçüler, check list ve sinyaller. Gelişmiş grafik üç noktada.
 // tür: 'k' açılış kurulumu · 't' takip kaydı · 's' tarama sonucu.
-import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, altMum, kurulumSatiri, katmanlar, ayarla, planOf, sozlesmeOf, coindeki, guncelKurulum, takipDonusu } from './durum.js?v=1';
-import { sayi, R, imzali, yuzde, konum, paylar, kurulumBul, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, adKisa, hataMetni, uyarilar, eskidi, sinirGecti } from './bicim.js?v=1';
+import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, altMum, kurulumSatiri, katmanlar, ayarla, planOf, sozlesmeOf, coindeki, guncelKurulum, takipDonusu, kurulumOf } from './durum.js?v=1';
+import { sayi, R, imzali, yuzde, konum, paylar, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, adKisa, hataMetni, uyarilar, eskidi, sinirGecti, engelMetni } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
 import { katmanlarOf, kurulumSinyali, saklanacak, talimat, halMetni } from './cizim.js?v=1';
 import { altCek } from '../../scan/altdilim.js';
@@ -20,7 +20,7 @@ import { drawRow, destroyChart } from '../chart.js';
 import { $, $$, S, yon, haber, satir, anahtar, yaprakAc, yaprakKapat, onayla } from './ortak.js?v=1';
 
 const bul = (tip, id) => { try {
-  if (tip === 'k') { const k = kurulumBul(D.kur.liste, id); return k && gorunumK(k); }
+  if (tip === 'k') { const k = kurulumOf(id); return k && gorunumK(k); }
   if (tip === 't') { const w = D.watch.find((x) => x.id === id); return w && gorunumW(w); }
   const r = D.tara.satirlar.find((x) => `${x.coin}|${x.tf}` === id); return r?.best ? gorunumR(r) : null;
 } catch (e) { console.warn(e); return null; } };
@@ -56,7 +56,7 @@ const flatBolum = (h, v, bas) => {
 /** Dönüş teyidi (Ders 7): bölgeden sonra ilk 5 parçalı dönüş. */
 const donusBolum = (x, v) => (x ? `<div class="flat"><b class="dnb"><span>Dönüş teyidi</span><em class="${x.hal === 'kirildi' ? 'dk' : ''}">${donusAdi(x)}</em></b><p>${esc(donusMetni(x, (p) => sayi(p, v.hane), v.tip === 't' && !v.bekliyor))}</p>${donusSeviye(x).length ? `${olcu(donusSeviye(x).map(([a, p]) => [a, sayi(p, v.hane)]))}<p>Ayrı bir giriş yolu; ${v.tip === 't' ? 'işlemin' : 'kartın'} girişi ve stopu değişmez.</p>` : ''}<p class="kucuk">Bilgi içindir. Ölçümde yeterli örnek çıkmadı, işe yarayıp yaramadığı bilinmiyor.</p></div>` : '');
 
-let aranan = null;                                                     // listede aranıp bulunamayan son bildirim anahtarı
+let aranan = null, engelliId = null;                                                     // listede aranıp bulunamayan son bildirim anahtarı
 const acikD = new Set(); let sonId = ''; const acikKat = new Set();                    // açık çizim katmanları: seçilen kalır, başka kayda geçince kapanır
 export function ayrinti(git, tip, id) {
   let v = bul(tip, id), mum = null, kl = null, birakildi = false; const kok = $('#uyg');
@@ -66,11 +66,11 @@ export function ayrinti(git, tip, id) {
     // Bildirimden gelinmiş olabilir: eldeki liste eskiyse önce yenisi alınır, "artık yok" ancak ondan sonra denir.
     const hal = kurulumHali(D.kur), [coin, tf] = String(id).split('|'), taze = tip !== 'k' || aranan === id, bekle = !taze || ['yukleniyor', 'ilk'].includes(hal), bilinmez = ['ag', 'hata', 'eski'].includes(hal) || D.kur.ag, ad = /^[A-Z0-9]{1,20}$/i.test(coin) ? coin.toUpperCase() : '';
     if (!taze) kurulumYukle().finally(() => { aranan = id; if (!birakildi) git(); });
-    const [bas, acik] = tip !== 'k' ? ['Kayıt bulunamadı', { t: 'Bu kayıt listede yok; silinmiş olabilir.', s: 'Tarama sonuçları sayfa yenilenince silinir. Yeniden tara.' }[tip] || ''] : bekle ? ['Yükleniyor', 'Kurulumlar alınıyor.'] : bilinmez ? ['Kurulum okunamadı', 'Güncel kurulum listesi alınamadı. Bağlantı gelince yeniden denenir.'] : ['Bu kurulum artık listede yok', `${ad ? `${ad} ${esc(tf || '')}: fiyat` : 'Fiyat'} bölgeden uzaklaşmış ya da kurulum geçersiz olmuş. Takibe aldıysan Takip ekranında durur.`];
+    const [bas, acik] = tip !== 'k' ? ['Kayıt bulunamadı', { t: 'Bu kayıt listede yok; silinmiş olabilir.', s: 'Tarama sonuçları sayfa yenilenince silinir. Yeniden tara.' }[tip] || ''] : bekle ? ['Yükleniyor', 'Kurulumlar alınıyor.'] : bilinmez ? ['Kurulum okunamadı', 'Güncel kurulum listesi alınamadı. Bağlantı gelince yeniden denenir.'] : ['Bu kurulum artık listede yok', `${ad ? `${ad} ${esc(tf || '')}: fiyat` : 'Fiyat'} bölgeden uzaklaşmış ya da kurulum geçersiz olmuş.${engelliId === id ? '' : ' Takibe aldıysan Takip ekranında durur.'}`];
     kok.innerHTML = `<main class="sayfa"><header class="bas geri">${geri}<h1 tabindex="-1">${bas}</h1></header><p class="metin" role="status">${acik}</p>${tip === 'k' && ad && !bekle ? satir(`${ad} coin analizi`, 'Bütün dilimler', `href="coin.html#${encodeURIComponent(ad)}"`) : ''}</main>`;
     return { ids: () => [], birak: () => { birakildi = true; }, guncelle: (tur) => { if ((tur === 'kurulum' && tip === 'k' && taze) || (tur === 'takip' && tip === 't' && bul(tip, id))) git(); } };
   }
-  id = v.id;                                                           // bildirimdeki anahtar değişmişse bulunan kurulumunki
+  id = v.id; engelliId = v.engel ? id : null;                                                           // bildirimdeki anahtar değişmişse bulunan kurulumunki
   const t = tip === 't', W = () => kok.clientWidth || 390, GH = () => Math.max(296, Math.min(400, innerHeight - 562)) + (acikKat.size ? 76 : 0);
   const yuzR = (p, r) => `${imzali((p / v.giris - 1) * 100, 1, '%')} · ${R(r)}`, P = () => paylar(v), pk = (x) => (x ? `%${x} kapanır` : '');
   const seviyeler = () => { if (v.giris == null) return []; const p = P(); return [['Giriş', v.giris, '', '', ''], ['Stop', v.stop, 'eksi', yuzR(v.stop, -1), ''], ...(v.erken ? [['Erken', v.erken, 'arti', yuzR(v.erken, v.erkenR), pk(p.erken)]] : []), ...(v.h2 !== v.h1 ? [['Hedef 1', v.h1, 'arti', yuzR(v.h1, v.rr1), pk(p.h1)], ['Hedef 2', v.h2, 'arti', yuzR(v.h2, v.rr2), pk(p.h2)]] : [['Hedef', v.h1, 'arti', yuzR(v.h1, v.rr1), pk(p.h1)]])]; };
@@ -147,7 +147,7 @@ export function ayrinti(git, tip, id) {
     const olculer = t ? [['Eklendi', zaman(w.addedAt)], ['Girildi', w.activeAt && zaman(w.activeAt)], ['Erken hedef', w.earlyAt && zaman(w.earlyAt)], ['Hedef 1', w.tp1At && zaman(w.tp1At)], ['Kapandı', w.closedAt && zaman(w.closedAt)], ['Eklenince fiyat', w.priceAtAdd && sayi(w.priceAtAdd, v.hane)], ['Etiket', w.label && esc(w.label)], ['Güncellendi', zaman(w.updatedAt)]]
       : [['ATR', sayi(v.atr, v.hane)], ['Puan', tip === 's' && v.puan != null ? `${v.puan} / 100` : null], ['Dolma şansı', v.dolma != null && v.dolma < 1 ? `yaklaşık ${yuzde(v.dolma * 100, 0)}` : null], ['Uyumlu dilimler', m ? (m.direction === r.direction ? `${m.tfs.join(', ')} · ${m.score}` : 'çelişkili') : null], ['BTC\'ye göre', tr?.rsBtc != null ? `${imzali(tr.rsBtc, 1, '%')} · ${tr.rsSide > 0 ? 'güçlü' : 'zayıf'}` : null]];
     return `<div class="ozet"><div class="fiyat" data-f>${sayi(v.fiyat, v.hane)}</div><p data-oz>${ozetSag()}</p></div><div class="gk">${cizG()}</div><p class="kucuk rsm">${esc(rsiMetin())}</p>${dikkat()}<div class="kat">${katSec()}</div>
-    ${v.giris == null ? `<section class="cam"><p class="planyok"><b>Plan kurulamadı</b><small>${esc(v.planYok || '')}</small></p></section>` : `<section class="cam"><ul class="sev">${seviyeler().map(([a, p, c, r1, pay]) => `<li><button type="button" data-kopya="${p.toFixed(v.hane)}" aria-label="${a} ${sayi(p, v.hane)}, kopyala"><small>${a}</small><b class="${c}">${sayi(p, v.hane)}</b><small class="r">${r1}${pay ? `<span>${pay}</span>` : ''}</small>${S.kopya}</button></li>`).join('')}</ul>${t && !v.acik ? '' : `<div data-risk>${riskBlok(v, D.ayar, sozlesmeOf(v.coin))}</div>`}
+    ${v.giris == null ? `<section class="cam"><p class="planyok"><b>Plan kurulamadı</b><small>${esc(v.planYok || '')}</small></p></section>` : `<section class="cam"><ul class="sev">${seviyeler().map(([a, p, c, r1, pay]) => `<li><button type="button" data-kopya="${p.toFixed(v.hane)}" aria-label="${a} ${sayi(p, v.hane)}, kopyala"><small>${a}</small><b class="${c}">${sayi(p, v.hane)}</b><small class="r">${r1}${pay ? `<span>${pay}</span>` : ''}</small>${S.kopya}</button></li>`).join('')}</ul>${(t && !v.acik) || v.engel ? '' : `<div data-risk>${riskBlok(v, D.ayar, sozlesmeOf(v.coin))}</div>`}
     ${t ? `<input class="not" data-not aria-label="Not" autocomplete="off" placeholder="Not (ör. Bybit'te açtım, 0,5 risk)" value="${esc(w.note || '')}"><button type="button" class="dugme" data-cikar>${v.acik ? 'Takipten çıkar' : 'Kaydı sil'}</button>` : `<div class="alt">${takipDugmesi(v)}</div><div class="nd">${nedenHtml(v)}</div>`}</section>`}
     ${t ? '' : `<p class="metin uyari">${v.tur ? `Bakılacak yer, sinyal değil. ${OLCUM[v.tur]}` : v.fib ? 'Bakılacak yer, sinyal değil. Bu kural geçmiş ölçümde kazandırmadı.' : 'Bakılacak yer, sinyal değil.'}</p>`}
     <div data-dn>${donusBolum(donusu(), v)}</div>${t && !v.acik ? '' : flatBolum(hocaSimdi(), v, okumaAni())}${ayniCoin()}${tersSonuc()}<div class="bolumler">${hocaBolum(hocaSimdi(), okumaAni(), v.tur || { "X'ten giriş": 'x', "Üçgenin E'si": 'e' }[v.ham.hoca?.yapi])}${fibNot() ? bolum('Bölge neden burada?', '', `<p class="metin">${esc(cevir(fibNot()))}</p>${dayanak()}`, 'not') : ''}${(v.giris != null && !v.engel) || t ? klBolum() : ''}
@@ -182,7 +182,7 @@ export function ayrinti(git, tip, id) {
     else if (c('[data-cikar]') && await onayla(v.acik ? 'Takipten çıkarılsın mı?' : 'Kayıt silinsin mi?', `${v.coin} ${v.tf} bütün cihazlarından silinir. Geri alınamaz.`, v.acik ? 'Çıkar' : 'Sil')) { birakildi = true; takiptenCikar(id); haber(`${v.coin} listeden çıkarıldı`); location.hash = 'takip'; }
   });
 
-  const paylas = () => kartSayfasi(v, { kat: acikler().length ? acikler() : katlar.filter((K) => K.kume).slice(0, 1), rsi: rsiHesap(), uyari: tip === 'k' ? [...uyarilar(v, coindeki(v)).map((x) => x.kisa), ...(v.hoca?.madde.some((x) => x.id === 'rsi' && x.simdilik) ? ['RSI uyumu şimdilik'] : [])] : tip === 's' ? uyarilar(v).map((x) => x.kisa) : [], hoca: hocaSimdi(), seviyeler: seviyeler() });
+  const paylas = () => kartSayfasi(v, { kat: acikler().length ? acikler() : katlar.filter((K) => K.kume).slice(0, 1), rsi: rsiHesap(), uyari: tip === 'k' ? [...(v.engel ? [`${engelMetni(v.engel)}, takibe alınmaz`] : []), ...uyarilar(v, coindeki(v)).map((x) => x.kisa), ...(v.hoca?.madde.some((x) => x.id === 'rsi' && x.simdilik) ? ['RSI uyumu şimdilik'] : [])] : tip === 's' ? uyarilar(v).map((x) => x.kisa) : [], hoca: hocaSimdi(), seviyeler: seviyeler() });
   function menu() {
     yaprakAc(`${v.coin} ${v.tf}`, `${satir('Gelişmiş grafik', 'Yakınlaştırma, yapı, yol engelleri', 'data-is="gelismis"')}${satir('Kart olarak paylaş', '', 'data-is="paylas"')}${satir('OpenMarket\'te aç', 'Coin ve dilim hazır gelir', `href="${esc(omAdres(v.coin, v.tf, D.borsa))}" target="_blank" rel="noopener"`)}${cizdirilir() ? satir('OpenMarket\'e çizdir', 'Claude senin grafiğine çizer', 'data-is="cizdir"') : ''}`, {
       kur: (k) => { k.addEventListener('click', (e) => { const is = e.target.closest('[data-is]')?.dataset.is; if (is === 'paylas') paylas(); else if (is === 'gelismis') gelismis(); else if (is === 'cizdir') cizdir(); }); },

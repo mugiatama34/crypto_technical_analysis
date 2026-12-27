@@ -14,6 +14,9 @@ export function imzali(x, h = 1, on = '') {
 export const R = (x) => (Number.isFinite(x) ? `${imzali(x, 1)}R` : '–');
 export const rKat = (k, p) => ((k.yon === 'short' ? -1 : 1) * (p - k.giris)) / Math.abs(k.giris - k.stop);
 export const yuzde = (x, h = 1) => (Number.isFinite(x) ? `%${sayi(Math.abs(x), h)}` : '–');
+/** Takip sınırını aşan stop: sınıra yapışıksa iki hane ("%5,0 uzakta, en çok %5" çelişmesin). */
+export const engelYuzde = (e) => yuzde(e.stopYuzde, e.stopYuzde < e.sinir + 0.05 ? 2 : 1);
+export const engelMetni = (e) => `Stop ${engelYuzde(e)} uzakta; takip kuralı en çok ${yuzde(e.sinir, 0)}`;
 export const renk = (x) => (!Number.isFinite(x) || Math.abs(x) < 0.05 ? '' : x < 0 ? 'eksi' : 'arti');
 
 const yonu = (y) => (y === 'short' ? -1 : 1);
