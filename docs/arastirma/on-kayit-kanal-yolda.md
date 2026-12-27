@@ -30,3 +30,13 @@ TP1 ve TP2'ye varma oranı; kanal var ama yolda değil; hiç kanal yok; çizgi T
 ## Bilinen sınırlar
 Aynı 36 ay ve aynı işlemler başka soruları da gördü. Evren bugünün coinleri. Etiket "büyük eğilim ters" bilgisini de taşır: fark çıkarsa çizginin kendisinden mi
 eğilimden mi olduğu bu testle ayrılmaz. Ölçülen makinenin çizdiği kanal; hocanın ya da arkadaşın göz kararı çizdiği değil. Kırılımdan sonra giriş ölçülmez.
+
+## Sonuç (27.12.2026; `docs/backtest/kanal-yolda.json`, 49 coin, 1504 dolan işlem; ön kayıt commit'i `5c2efd26f` koşudan önce)
+| Satır | Eğitim ort. R / PF (n) | Doğrulama ort. R / PF (n) | Hedge'li eğ / doğr | TP1'e varan eğ / doğr |
+|---|---|---|---|---|
+| **Çizgi yolda** | +0,005 / 1,01 (401) | 0,000 / 1,00 (290) | −0,065 / +0,014 | %31,9 / %32,1 |
+| **Çizgi yolda değil** | −0,070 / 0,91 (445) | −0,011 / 0,98 (368) | −0,088 / −0,109 | %29,7 / %30,7 |
+
+- "Yolda değil − yolda" farkı −0,046R, %95 −0,209 … +0,126 (hedge'li −0,066, −0,192 … +0,067) → **geçmedi**. İşaret beklenenin tersi, ama rastlantıdan ayırt edilemiyor.
+- Kullanım: uyarı satırı konmaz; kanal yalnız çizim olabilir. "Yolda çizgi olan daha iyi" diye de okunmaz. Başka eşik denenmez.
+- Dört ana hücre (ort. R, PF, hedge'li R) işlem dökümünden ayrı kodla yeniden hesaplandı, aynı çıktı.

@@ -660,3 +660,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 
 - `dersKurulumlari(…, uzak)`: tek engeli stop uzaklığı olanlar; ölçümdeki süzgeç (hedef 1 en az 1,7R) aynı. Listede tür adı yazar. Kartı olan yapının aynısı (`ayniYapi`) listede tekrarlanmaz.
 - 300 satırda 17 kart eski kodla birebir; listeye 6 kurulum girdi (3 kesişim, 2 X, 1 üçgen).
+
+## 27.12.2026 (4) — Yoldaki kanal çizgisi ölçüldü, geçmedi (kullanıcı: "Evet")
+
+- **Neden:** arkadaşın ATOM 4H çiziminde büyük alçalan kanalın üst çizgisi girişle hedef arasındaydı; hedefi zorlaştırıyor mu diye soruldu.
+- **Sonuç:** fark −0,046R (%95 −0,209 … +0,126) → geçmedi; uyarı satırı konmaz. Ayrıntı `docs/arastirma/on-kayit-kanal-yolda.md`. Kanal tanımı `src/scan/kanal.js`, ölçüm `backtest/lab/kanal-yolda.mjs`, test `tests/kanal.test.js`.
+- **Açık:** Fi ayrıntısına "Kanallar" çizimi (yalnız gösterim) için maket hazır, kullanıcının seçimi bekleniyor. Canlıda değişiklik yok.

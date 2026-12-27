@@ -114,3 +114,6 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
 - **X'ten giriş, üçgenin E'si, kesişimde RSI (25.12, `docs/arastirma/on-kayit-ders-kurulumlari.md`; `ders-kurulumlari.json`, 36 ay, 49 coin, 1H + 4H, kör limit):**
   X −0,121R / −0,188R (n 759 / 520), E −0,048R / −0,048R (460 / 424), hedge'li hepsi eksi → geçmedi. RSI işareti (uyumsuzluk ya da RSI çizgisi kırılması) var − yok farkı
   −0,030R, %95 −0,231 … +0,164; dilimler arasında işaret değiştiriyor → geçmedi. Başka eşik denenmez.
+- **Yoldaki ters kanal çizgisi (27.12, `docs/arastirma/on-kayit-kanal-yolda.md`; `kanal-yolda.json`, 36 ay, 49 coin, 1H + 4H, kesişime kör limit):** girişle TP1 arasında ters yönlü kanalın çizgisi olanlar
+  +0,005R PF 1,01 n 401 hedge'li −0,065 · 0,000R PF 1,00 n 290 hedge'li +0,014; olmayanlar −0,070R PF 0,91 n 445 hedge'li −0,088 · −0,011R PF 0,98 n 368 hedge'li −0,109. Fark (yok − var) −0,046R, %95 −0,209 … +0,126 → **geçmedi**: çizgi
+  hedefi zorlaştırmıyor (TP1'e varma %32 ↔ %30). Kanal kırılımından sonra giriş ölçülmedi. Başka eşik denenmez.
