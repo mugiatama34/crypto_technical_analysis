@@ -14,7 +14,7 @@ let odakId = null, odakSira = 0, odakTip = '', altta = false;                   
 const yerMetni = (k) => ({ bolgede: '<span class="hap">Bölgede</span>', stop: 'stop geçildi', bozuk: 'üçgen bozuldu', hedef: 'hedef 1 geçildi', gecti: `giriş geçildi<br>stopa <b>${yuzde(stopUzak(k))}</b>` }[k.yer] || `girişe <b>${yuzde(uzaklik(k))}</b>`);
 const sag = (k) => (k.tip === 't' && k.R != null ? `<b class="${renk(k.R)}">${R(k.R)}</b>` : yerMetni(k));
 const anMetni = (k) => (k.tip === 't' ? esc(k.durum.replace(/ \(.*\)/, '')) : `${eskiMi(k.fiyatAt, Date.now(), 120e3) ? 'son fiyat ' : ''}${zaman(k.fiyatAt)}`);
-export const nedenAlinamaz = (k) => (k.engel ? engelMetni(k.engel) : k.yer === 'stop' ? 'Fiyat stop seviyesini geçti' : k.yer === 'bozuk' ? 'Fiyat C\'yi geçti, üçgen bozuldu' : k.yer === 'hedef' ? 'Fiyat hedef 1\'i geçti' : '');
+export const nedenAlinamaz = (k) => (k.engel && k.yer !== 'bozuk' ? engelMetni(k.engel) : k.yer === 'stop' ? 'Fiyat stop seviyesini geçti' : k.yer === 'bozuk' ? 'Fiyat C\'yi geçti, üçgen bozuldu' : k.yer === 'hedef' ? 'Fiyat hedef 1\'i geçti' : '');
 /** Takibe al / Takipte / Takibe alınamaz. Nedeni nedenHtml yazar. */
 export function takipDugmesi(k) {
   const w = takipte(k); if (w) return `<a class="dugme mor" href="#ayrinti/t/${encodeURIComponent(w.id)}">Takipte ${S.ileri}</a>`;

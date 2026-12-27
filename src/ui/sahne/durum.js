@@ -10,7 +10,7 @@ import { UP_TF } from '../../scan/regime.js';
 import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
-import { satirOf, hepsiAlt, kurulumSirala, ayir, FI_KURAL } from '../../scan/setups.js';
+import { satirOf, hepsiAlt, kurulumSirala, ayir, ayniYapi, FI_KURAL } from '../../scan/setups.js';
 import { GEVSEK } from '../../scan/gevsek.js';
 import { yapiOku } from '../../scan/yapi.js';
 import { oku } from './okuma.js?v=1';
@@ -180,7 +180,7 @@ export const konumR = (r) => { const p = planOf(r); return p ? konum({ yon: r.di
 /** Aynı coinin açılışta görünen öteki kurulum kartları. */
 export const coindeki = (v) => D.kur.liste.filter((k) => k.coin === v.coin && k.key !== v.id).map(gorunumK).filter((k) => !k.engel && !['stop', 'bozuk', 'hedef'].includes(k.yer));
 /** Stopu takip sınırından uzak olduğu için kart olmayan kurulumlar, girişe yakın olan önce. Stopu ya da hedef 1'i geçen ve bu arada kart olan düşer. */
-export const uzakStoplar = () => (D.kur.uzakStop || []).filter((k) => !D.kur.liste.some((x) => x.key === k.key)).map(gorunumK).filter((v) => !['stop', 'hedef'].includes(v.yer)).sort((a, b) => uzaklik(a) - uzaklik(b));
+export const uzakStoplar = () => (D.kur.uzakStop || []).filter((k) => !D.kur.liste.some((x) => x.key === k.key || ayniYapi(x, k))).map(gorunumK).filter((v) => !['stop', 'bozuk', 'hedef'].includes(v.yer)).sort((a, b) => uzaklik(a) - uzaklik(b));
 /** Kurulum anahtarı → kayıt: önce kartlar, sonra stopu uzak olanlar, en son aynı coin, dilim ve yöndeki kart. */
 export const kurulumOf = (id) => [...D.kur.liste, ...(D.kur.uzakStop || [])].find((k) => k.key === id) || kurulumBul(D.kur.liste, id);
 export const takiptekiler = () => D.watch.filter(isOpen);

@@ -1,7 +1,7 @@
 // "Stopu uzak" listesi: yalnız stop uzaklığı yüzünden kart olamayan kesişimler. Kart, bildirim ve takip kuralı değişmez.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kurulumlarOf, uzakStoplar, hepsiAlt, ayir, FI_KURAL } from '../src/scan/setups.js';
+import { kurulumlarOf, uzakStoplar, hepsiAlt, ayir, ayniYapi, dersKurulumlari, FI_KURAL } from '../src/scan/setups.js';
 import { bildirilecekler } from '../sunucu/cekirdek.mjs';
 
 const S = 3600e3;
@@ -39,4 +39,19 @@ test('metin: sınıra yapışık stop iki hane; OpenMarket metni alarm sormaz, n
   assert.equal(engelMetni({ stopYuzde: 5.03, sinir: 5 }), 'Stop %5,03 uzakta; takip kuralı en çok %5'); assert.match(engelMetni({ stopYuzde: 5.248, sinir: 5 }), /%5,2 /);
   const v = { tip: 'k', coin: 'X', tf: '1H', yon: 'long', giris: 100, stop: 94, h1: 110, h2: 115, yer: 'uzak', bolge: [99, 101], hane: 1, mum: [[S, 105, 106, 104, 105]] };
   assert.match(cizMetni(v, [], 'Bybit'), /alarm/); const m = cizMetni({ ...v, engel: { stopYuzde: 6, sinir: 5 } }, [], 'Bybit'); assert.doesNotMatch(m, /alarm/); assert.match(m, /Stop %6,0 uzakta; takip kuralı en çok %5\. Bu yüzden takibe alınmıyor/);
+});
+test("X'ten giriş ve üçgen: stopu uzak olan ayrı listede, kartlar arasında değil; ölçüm süzgeci aynı", () => {
+  const var_ = { x: 0, e: 0 };
+  for (let s0 = 1; s0 < 500 && !(var_.x && var_.e); s0++) {
+    let s = s0 * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, m = []; let p = 100;
+    for (let i = 0; i < 260; i++) { const o = p; p *= 1 + (r() - 0.5) * 0.12; m.push({ time: i * S, open: o, high: Math.max(o, p) * 1.003, low: Math.min(o, p) * 0.997, close: p, volume: 1 }); }
+    const x = { coin: 'X', instId: 'X-USDT-SWAP', tf: '1H', candles: m, live: null }; assert.ok(kurulumlarOf(x).every((k) => !k.engel));
+    for (const k of dersKurulumlari(x, FI_KURAL, null, true)) { var_[k.tur]++; assert.ok(k.engel.stopYuzde > 5 && k.rr1 >= 1.7 && k.hoca.madde.length); assert.ok(uzakStoplar(x).some((y) => y.key === k.key) && !kurulumlarOf(x).some((y) => y.key === k.key)); }
+  }
+  assert.ok(var_.x && var_.e);
+});
+test('kartı olan yapı ikinci kez listelenmez', () => {
+  const k = (o) => ({ coin: 'A', yon: 'long', giris: 100, pts: [1, 2, 3, 4].map((price) => ({ price })), ...o });
+  assert.ok(ayniYapi(k(), k({ tur: 'x', giris: 90 }))); assert.ok(ayniYapi(k({ tur: 'e', pts: [{ price: 9 }] }), k({ tur: 'e', giris: 100.2 })));
+  assert.ok(!ayniYapi(k(), k({ yon: 'short' }))); assert.ok(!ayniYapi(k({ pts: [{ price: 9 }] }), k()));
 });

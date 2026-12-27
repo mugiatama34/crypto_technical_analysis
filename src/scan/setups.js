@@ -26,15 +26,21 @@ export function kurulumlarOf(satir, o = FI_KURAL, alt = null) {
   return [...kesisimler(satir, o, say), ...dersKurulumlari(satir, o, say)].map(donus);
 }
 /**
- * Stopu takip sınırından (PLAN_DEFAULTS.maxRiskPct) uzak olduğu için kart olmayan kesişimler; öteki her şart aynı.
+ * Stopu takip sınırından (PLAN_DEFAULTS.maxRiskPct) uzak olduğu için kart olmayan kurulumlar (kesişim, X'ten giriş, üçgenin E'si); öteki her şart aynı.
  * Yalnız bilgi: ayrı listede durur (`engel` alanı dolu), bildirilmez, takibe alınmaz, hoca kaydına girmez.
  */
 export function uzakStoplar(satir, o = FI_KURAL, alt = null) {
   const mum = satir.live ? [...satir.candles, satir.live] : satir.candles, z = (p) => ({ time: mum[p.i].time, price: p.price });
-  return kesisimler(satir, o, alt && Object.keys(alt).length ? (a, b) => altSayim(alt, satir.tf, z(a), z(b)) : null, true);
+  const say = alt && Object.keys(alt).length ? (a, b) => altSayim(alt, satir.tf, z(a), z(b)) : null;
+  return [...kesisimler(satir, o, say, true), ...dersKurulumlari(satir, o, say, true)];
 }
 /** Kartlar ve stopu uzak olanlar. Alt mumlar ayrı çekilir: eski bir uzak kurulum kartın alt dilim sayımını değiştirmesin. ayir() ile ayrılır. */
 export const hepsiAlt = async (satir, cek, o = FI_KURAL, sure = 8000) => (await Promise.all([kurulumlarOf, uzakStoplar].map((of) => kurulumlarAlt(satir, cek, o, sure, of)))).flat();
+/** Tek engeli stop uzaklığı olan plan → sınırsız plan ve engel; değilse null. */
+const engelliPlan = (k) => { const g = buildPlan(satirOf(k), { ...GEVSEK, maxRiskPct: Infinity }); return g.ok ? { g, engel: { stopYuzde: (Math.abs(g.entry - g.stop) / g.entry) * 100, sinir: PLAN_DEFAULTS.maxRiskPct } } : null; };
+const noktalar = (k) => k.pts.map((p) => +Number(p.price).toPrecision(8)).join();
+/** Aynı yapının iki okuması mı: aynı coin ve yönde aynı dönüş noktaları ya da aynı türün (X, üçgen) aynı girişi. Kartı olan yapı "Stopu uzak"ta ikinci kez görünmesin. */
+export const ayniYapi = (a, b) => a.coin === b.coin && a.yon === b.yon && (noktalar(a) === noktalar(b) || (!!a.tur && a.tur === b.tur && Math.abs(a.giris / b.giris - 1) < 0.003));
 export const ayir = (l) => ({ kartlar: l.filter((k) => !k.engel), uzakStop: l.filter((k) => k.engel) });
 /** Kurulum varsa alt dilimlerini çekip dalgaların içini orada sayar. cek(dilim, sayı) → mumlar. Çekilemezse ya da sure ms'de gelmezse kendi dilimindeki sayım kalır. */
 export async function kurulumlarAlt(satir, cek, o = FI_KURAL, sure = 8000, of = kurulumlarOf) {
@@ -66,8 +72,7 @@ function kesisimler(satir, o, say, uzak = false) {
     const kur = (q, ek) => [{ ...k, giris: q.entry, stop: q.stop, h1: q.tp1, h2: q.tp2, rr1: q.rr1, rr2: q.rr, ...ek }];
     if (p.ok) return uzak ? [] : kur(p);
     if (!uzak) return []; // takibe alınamayan (ör. stop %5'ten uzak) kurulum kart olmaz, bildirilmez (kullanıcı kararı, 25.12.2026)
-    const g = buildPlan(satirOf(k), { ...GEVSEK, maxRiskPct: Infinity });   // tek engel stop uzaklığıysa "Stopu uzak" listesine girer (27.12.2026)
-    return g.ok ? kur(g, { engel: { stopYuzde: (Math.abs(g.entry - g.stop) / g.entry) * 100, sinir: PLAN_DEFAULTS.maxRiskPct } }) : [];
+    const e = engelliPlan(k); return e ? kur(e.g, { engel: e.engel }) : [];   // tek engel stop uzaklığıysa "Stopu uzak" listesine girer (27.12.2026)
   });
 }
 /** Kesişimin RSI maddesi (Ders 3): A'daki RSI ile son bacağın RSI'ı, itki ucundan beri çizilen RSI çizgisi. */
@@ -79,7 +84,7 @@ function rsiEkle(h, mum, kapali, [, P1, A, B], d) {
 export const DERS_AD = { x: "X'ten giriş", e: "Üçgenin E'si" };
 const yz = (x) => String(+x.toFixed(2)).replace('.', ',');
 /** X'ten giriş (Ders 6) ve üçgenin E'si (Ders 5). Ölçümde kazandırmadı (on-kayit-ders-kurulumlari.md): kart olur, bildirilmez, sona iner. */
-export function dersKurulumlari(satir, o = FI_KURAL, say = null) {
+export function dersKurulumlari(satir, o = FI_KURAL, say = null, uzak = false) {
   const ctx = makeContext({ candles: satir.candles, live: satir.live || null, tf: satir.tf, symbol: satir.coin }), atr = ctx.atrNow, mum = ctx.all, kapali = satir.candles.length - 1;
   if (ctx.n < 60 || !(atr > 0)) return [];
   const var_ = new Set();   // tür başına planı kurulabilen en yakın aday
@@ -101,10 +106,10 @@ export function dersKurulumlari(satir, o = FI_KURAL, say = null) {
       hoca: { madde, n: madde.filter((y) => !y.sart && y.ok === true).length, of: madde.filter((y) => !y.sart).length, yapi: ad, ...(say ? { alt: true } : {}), ...(ic.length ? { ic } : {}), hal: null },
       mum: mum.slice(-KURULUM_MUM).map((m) => [m.time, m.open, m.high, m.low, m.close]),
     };
-    const pl = buildPlan(satirOf(k), GEVSEK);
+    let pl = buildPlan(satirOf(k), GEVSEK), engel = null; if (uzak) { const e = pl.ok ? null : engelliPlan(k); if (!e) return []; pl = e.g; engel = e.engel; }
     // Ölçümdeki süzgeç: stop en az %1, hedef 1 en az 1,7R
     if (!pl.ok || Math.abs(pl.entry - pl.stop) / pl.entry < 0.01 || pl.rr1 < 1.7) return []; var_.add(s.tur);
-    return [{ ...k, giris: pl.entry, stop: pl.stop, h1: pl.tp1, h2: pl.tp2, rr1: pl.rr1, rr2: pl.rr }];
+    return [{ ...k, giris: pl.entry, stop: pl.stop, h1: pl.tp1, h2: pl.tp2, rr1: pl.rr1, rr2: pl.rr, ...(engel ? { engel } : {}) }];
   });
 }
 const es = (k) => ({ key: k.key, tf: k.tf, ...(k.tur ? { tur: k.tur } : {}), giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, degme: k.degme ?? null });

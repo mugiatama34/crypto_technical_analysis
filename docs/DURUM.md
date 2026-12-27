@@ -652,6 +652,11 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 ## 27.12.2026 (2) — "Stopu uzak" satırı (kullanıcı: "Onay çıkınca ikimize de yükle")
 
 - **Neden:** VVV 1H kesişimi bulunmuş ama stop %5,25 uzakta olduğu için (sınır %5, 25.12 kararı) iz bırakmadan gizlenmişti.
-- **Ne:** Kurulum ekranının en altında, varsa tek satır; dokununca liste, oradan ayrıntı. Yalnız 0,618×1,272 kesişimleri; tek engeli stop uzaklığı olanlar (`setups.js` `uzakStoplar`, `engel` alanı). Sunucu ayrı listede verir (`api/kurulumlar` → `uzakStop`). X'ten giriş ve üçgen girmez.
+- **Ne:** Kurulum ekranının en altında, varsa tek satır; dokununca liste, oradan ayrıntı. Yalnız 0,618×1,272 kesişimleri; tek engeli stop uzaklığı olanlar (`setups.js` `uzakStoplar`, `engel` alanı). Sunucu ayrı listede verir (`api/kurulumlar` → `uzakStop`).
 - **Yalnız bilgi:** kart olmaz, takibe alınmaz, bildirilmez, `hoca-kayit.jsonl`'ye girmez. %5 sınırı değişmedi. Bot kullanmaz.
 - 240 satırda (80 coin × 15m, 1H, 4H) 15 kartın tamamı eski kodla birebir. Aynı anda gizli kalan 2 kurulum vardı. Test: `tests/uzakstop.test.js`.
+
+## 27.12.2026 (3) — "Stopu uzak"a X'ten giriş ve üçgenin E'si de eklendi (kullanıcı isteği)
+
+- `dersKurulumlari(…, uzak)`: tek engeli stop uzaklığı olanlar; ölçümdeki süzgeç (hedef 1 en az 1,7R) aynı. Listede tür adı yazar. Kartı olan yapının aynısı (`ayniYapi`) listede tekrarlanmaz.
+- 300 satırda 17 kart eski kodla birebir; listeye 6 kurulum girdi (3 kesişim, 2 X, 1 üçgen).

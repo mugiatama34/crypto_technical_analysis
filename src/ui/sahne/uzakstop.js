@@ -2,6 +2,7 @@
 // Kurulum ekranının en altında tek satır, dokununca liste. Yalnız bilgi: bildirilmez, takibe alınmaz (kullanıcı kararı, 27.12.2026).
 import { D, uzakStoplar } from './durum.js?v=1';
 import { konum, yuzde, engelYuzde, adKisa, zaman, eskiMi } from './bicim.js?v=1';
+import { DERS_AD } from '../../scan/setups.js';
 import { esc } from '../format.js';
 import { S, yon, yaprakAc, yaprakKapat } from './ortak.js?v=1';
 
@@ -14,7 +15,7 @@ export function uzakStopSatir() {
 }
 export function uzakStopAc() {
   const l = uzakStoplar();
-  yaprakAc('Stopu uzak', `<p class="metin">${l.length ? `Stopu girişten ${yuzde(l[0].engel.sinir, 0)}'ten uzak kurulumlar. Takip kuralına uymadığı için kart olmaz, takibe alınmaz, bildirim gelmez. Fiyat girişe yaklaşınca burada görünür. Son tarama ${zaman(D.kur.bitti)}.` : 'Şu an stopu uzak kurulum yok.'}</p>${l.map((k) => `<a class="olay us" href="#ayrinti/k/${encodeURIComponent(k.id)}"><span><b>${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}</small></span><span><b>Stop ${engelYuzde(k.engel)}</b><small>${konum(k)}</small></span>${S.ileri}</a>`).join('')}`, {
+  yaprakAc('Stopu uzak', `<p class="metin">${l.length ? `Stopu girişten ${yuzde(l[0].engel.sinir, 0)}'ten uzak kurulumlar. Takip kuralına uymadığı için kart olmaz, takibe alınmaz, bildirim gelmez. Fiyat, coinin oynaklığına göre girişe yaklaşınca burada görünür. Son tarama ${zaman(D.kur.bitti)}.` : 'Şu an stopu uzak kurulum yok.'}</p>${l.map((k) => `<a class="olay us" href="#ayrinti/k/${encodeURIComponent(k.id)}"><span><b>${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}</small><small>${DERS_AD[k.tur] || 'Fib kesişimi'}</small></span><span><b>Stop ${engelYuzde(k.engel)}</b><small>${konum(k)}</small></span>${S.ileri}</a>`).join('')}`, {
     kur: (y) => y.addEventListener('click', (e) => { if (e.target.closest('.olay')) yaprakKapat(); }),
   });
 }
