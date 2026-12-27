@@ -5,6 +5,7 @@ import { coinler, coinSirasi, baglam, eki, durumu, nedeni, cetvelYeri } from './
 import { grafik } from './grafik.js?v=1';
 import { suzSirala } from './suzgec.js?v=1';
 import { esc } from '../format.js';
+import { donusAdi } from '../../scan/donus.js';
 import { DETECTORS } from '../../scan/registry.js';
 import { PRESETS, PRESET_MAP } from '../../scan/presets.js';
 import { TF_ORDER } from '../../data/okx.js';
@@ -64,7 +65,7 @@ const SAYIM = (a) => (/WXY/.test(a) ? 'çift zigzag' : /zigzag/i.test(a) ? 'zigz
 function aciklama(o) {
   if (o.tur === 'uc') return `<p class="metin alt0">Tarama buna “${SAYIM(o.sistem)}” dedi. Üç noktayla (0, 1, 2) zigzag, W-X-Y ve itki aynı görünür; bu yüzden Kurulumlar ekranında yok. 1'den 2'ye geri çekilme ${oran(o.geri)} oldu, aranan 0,79–0,89${o.geldi ? '; o aralığa bir kez girdi' : ''}.</p>`;
   const h = o.tur === 'kart' ? o.kart.hoca : o.hoca; if (!h?.madde) return '';
-  return `<ul class="mad" aria-label="Hoca kontrolü">${h.madde.filter((m) => !m.sart).map((m) => `<li><span>${esc(m.ad)}</span><b class="${m.ok === true ? '' : m.ok === false ? 'eksi' : 'sol'}">${m.ok === true ? 'Uyuyor' : m.ok === false ? 'Uymuyor' : m.bekler ? 'Bekliyor' : 'Net değil'}</b></li>`).join('')}</ul>${o.tur === 'dalga3' ? '<p class="metin alt0">Dalgaların içi yalnız bu grafikte sayıldı; Kurulum kartları alt dilime de bakar.</p>' : ''}`;
+  return `<ul class="mad" aria-label="Hoca kontrolü">${h.madde.filter((m) => !m.sart).map((m) => `<li><span>${esc(m.ad)}</span><b class="${m.ok === true ? '' : m.ok === false ? 'eksi' : 'sol'}">${m.ok === true ? 'Uyuyor' : m.ok === false ? 'Uymuyor' : m.bekler ? 'Bekliyor' : 'Net değil'}</b></li>`).join('')}${o.tur === 'kart' && o.kart.donus && o.kart.donus.hal !== 'veri' ? `<li><span>Dönüş teyidi</span><b class="${o.kart.donus.hal === 'kirildi' ? 'dk' : 'sol'}">${donusAdi(o.kart.donus)}</b></li>` : ''}</ul>${o.tur === 'dalga3' ? '<p class="metin alt0">Dalgaların içi yalnız bu grafikte sayıldı; Kurulum kartları alt dilime de bakar.</p>' : ''}`;
 }
 const cizimi = (o) => { const l = []; if (o.nokta?.every((q) => q.t)) l.push({ id: 'yapi', ad: 'Dalga noktaları', renk: '#fff', bas: o.nokta[0].t, kutu: [], seviye: [], cizgi: [{ tur: 'kesik', p: o.nokta }], nokta: o.nokta.map((q, i, a) => ({ ...q, ust: i ? q.f > a[i - 1].f : q.f > a[1].f })), uclar: o.nokta.map((q) => q.f) });
   if (!o.bos && o.h1 == null) for (const [ad, p, renk] of [['Beklenen', o.giris, '#c9b8ff'], ['Biter', o.stop, '#ff8291']]) l.push({ id: ad, ad, renk, bas: Infinity, kutu: [], seviye: [{ f: p, ad, ana: true }], cizgi: [], nokta: [], uclar: [p] });

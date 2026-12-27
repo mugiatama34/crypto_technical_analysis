@@ -642,3 +642,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - Okuma sırası (`src/ui/sahne/okuma.js`): kurulum kartı (puan ters yönde olsa da kartın yönü) → hocanın yapısı (`src/scan/yapi.js`: 3. dalga bölgesi, biten ABC, üç nokta) → plan. Yapı, seçilen hazır aramadan bağımsız okunur.
 - "Hocanın yapısı var" şartı: kart, biten ABC ya da en az 2 maddesi uyan ve uyanı uymayandan çok 3. dalga; stop en çok %5, fiyat en çok %10 uzakta. **Gösterim eşikleri, ölçülmedi**; puana, bildirime ve bota girmez.
 - Dar stopta grafikteki stop yazısı girişin öteki yanına geçiyordu, düzeldi (bütün Fi grafikleri).
+
+## 27.12.2026 — Fi'ye "Dönüş teyidi" satırı (kullanıcı: "Olur")
+
+- **Ne:** `src/scan/donus.js`. Fiyat bölgeye değdikten sonra uçtan ilk 5 parçalı dönüş geldi mi, geri çekilmesi nerede (Ders 7). Kartta, ayrıntıda, girilmiş açık takip kaydında ve Tara'nın coin sayfasında görünür. Kapanmış alt dilim mumlarıyla sayılır; canlı fiyat hâli ilerletir.
+- **Yalnız gösterim:** puan, "Hoca: n uyuyor", sıralama, bildirim, takip ve `hoca-kayit.jsonl` değişmedi. Bot kullanmaz.
+- **Ölçülmedi.** Akraba K1 ölçümünde 329 değmede işlem oluşmamıştı; ekranda da yazıyor. Görünme sıklığı (kazanç değil): bölgeye değen 24 kartın 5'inde kart listedeyken, 9'unda izlenseydi 5'li geldi.

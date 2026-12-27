@@ -15,6 +15,8 @@ import { GEVSEK } from '../../scan/gevsek.js';
 import { yapiOku } from '../../scan/yapi.js';
 import { oku } from './okuma.js?v=1';
 import { hocaSay, hocaCanli, cDegil } from '../../scan/hoca.js';
+import { donusOku, donusCanli } from '../../scan/donus.js';
+import { altCek } from '../../scan/altdilim.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
 import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
@@ -148,6 +150,7 @@ export function gorunumK(k) {
   if (['bolgede', 'gecti', 'stop'].includes(v.yer)) v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
   if (v.yer === 'bozuk' && k.hoca?.madde) { const madde = k.hoca.madde.map((m) => (m.id === 'rsi' ? { id: m.id, ad: m.ad, ok: null, metin: 'Üçgen bozuldu; RSI artık bu giriş için onay sayılmaz.' } : m)); v.hoca = { ...k.hoca, madde, n: madde.filter((m) => !m.sart && m.ok === true).length }; }
   if (sinirGecti(v, v.hoca?.sinir)) v.hoca = cDegil(v.hoca);
+  if (k.donus && !['stop', 'bozuk'].includes(v.yer)) v.donus = donusCanli(k.donus, v.fiyat, ['bolgede', 'gecti'].includes(v.yer));
   return v;
 }
 /** R'ler yuvarlanmamış seviyelerden; fiyatın yeri tek işlevden. */
@@ -180,6 +183,12 @@ export const takiptekiler = () => D.watch.filter(isOpen);
 /** Bu kurulum zaten takipte mi: aynı coin, dilim, yön ve (yarım ATR içinde) aynı giriş. Elle eklenen işlemler sayılmaz. */
 export const takipte = (v) => D.watch.find((w) => ayniIs(w, v));
 const ayniIs = (w, v) => { const g = v.giris ?? planOf(v)?.entry; return !w.manual && w.coin === v.coin && (w.tf === v.tf || v.es?.some((e) => e.tf === w.tf)) && w.direction === (v.yon ?? v.direction) && isOpen(w) && (g == null || Math.abs(w.entry - g) <= 0.5 * (v.atr || w.atr)); };
+/** Girilmiş açık takip kaydının dönüş teyidi: kart listeden düşse de girişten beri alt dilimde sayılır. Yalnız gösterim; kayda yazılmaz. */
+export async function takipDonusu(w) {
+  if (w.manual || !isOpen(w) || !w.activeAt || !(w.atr > 0) || !TIMEFRAMES[w.tf]) return null;
+  const ms = TIMEFRAMES[w.tf].ms, bas = Math.floor(w.activeAt / ms) * ms;
+  return donusOku({ alt: await altCek(w.tf, bas, (d, n) => altMum(w.instId, d, n)), tf: w.tf, bas, d: w.direction === 'long' ? 1 : -1, atr: w.atr });
+}
 /** Girişi bekleyen takip kaydının listedeki güncel kurulumu: okuması girene kadar değişir. */
 export const guncelKurulum = (w) => { const k = ['waiting', 'confirming'].includes(w.status) && D.kur.liste.find((x) => !!x.tur === !!w.tur && ayniIs(w, x)); return k ? gorunumK(k) : null; };
 export { isOpen };

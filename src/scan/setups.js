@@ -7,6 +7,7 @@ import { hocaKontrol, buyukItki, buyukYaz } from './hoca.js';
 import { dersAdaylari, rsiOku, rsiMadde } from './dersler.js';
 import { makeContext } from './context.js';
 import { altSayim, altCek } from './altdilim.js';
+import { donusOku, bolgeDegme } from './donus.js';
 import { TIMEFRAMES } from '../data/okx.js';
 
 export const KURULUM_MUM = 130; // grafik için gönderilen mum sayısı
@@ -20,7 +21,9 @@ export const satirOf = (k) => ({ coin: k.coin, instId: k.instId, tf: k.tf, price
 export function kurulumlarOf(satir, o = FI_KURAL, alt = null) {
   const mum = satir.live ? [...satir.candles, satir.live] : satir.candles, z = (p) => ({ time: mum[p.i].time, price: p.price });
   const say = alt && Object.keys(alt).length ? (a, b) => altSayim(alt, satir.tf, z(a), z(b)) : null;   // dalganın içi alt dilimde sayılır
-  return [...kesisimler(satir, o, say), ...dersKurulumlari(satir, o, say)];
+  // Dönüş teyidi yalnız gösterimdir (donus.js); alt mum yoksa 'veri'
+  const donus = (k) => { const d = k.yon === 'long' ? 1 : -1, t = k.pts.at(-1).time; return { ...k, donus: donusOku({ alt, tf: k.tf, d, atr: k.atr, bas: bolgeDegme(mum, mum.findIndex((m) => m.time === t), k.sig.entry, d, o.zoneAtr * k.atr) }) }; };
+  return [...kesisimler(satir, o, say), ...dersKurulumlari(satir, o, say)].map(donus);
 }
 /** Kurulum varsa alt dilimlerini çekip dalgaların içini orada sayar. cek(dilim, sayı) → mumlar. Çekilemezse ya da sure ms'de gelmezse kendi dilimindeki sayım kalır. */
 export async function kurulumlarAlt(satir, cek, o = FI_KURAL, sure = 8000) {
