@@ -364,9 +364,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1590.81,
+   "lastPrice": 1592.9,
    "status": "open",
-   "unrealizedR": -0.43,
+   "unrealizedR": -0.435,
    "breakeven": false,
    "partialDone": false
   },
@@ -458,9 +458,9 @@
    "tp": 0.061154039999999986,
    "openTime": 1796643101000,
    "seenAt": 1796643930802,
-   "lastPrice": 0.10489,
+   "lastPrice": 0.10473,
    "status": "open",
-   "unrealizedR": 0.092,
+   "unrealizedR": 0.099,
    "breakeven": false,
    "partialDone": false
   },
@@ -577,9 +577,9 @@
    "tp": 0.5932999999999999,
    "openTime": 1797740196000,
    "seenAt": 1797741044028,
-   "lastPrice": 0.7602,
+   "lastPrice": 0.7601,
    "status": "open",
-   "unrealizedR": -0.044,
+   "unrealizedR": -0.043,
    "breakeven": false,
    "partialDone": false
   },
@@ -646,9 +646,9 @@
    "tp": 0.05718999999999998,
    "openTime": 1797793308000,
    "seenAt": 1797794132205,
-   "lastPrice": 0.06366,
+   "lastPrice": 0.06361,
    "status": "open",
-   "unrealizedR": -0.39,
+   "unrealizedR": -0.383,
    "breakeven": false,
    "partialDone": false
   },
@@ -690,13 +690,13 @@
    "tp": 0.018902640000000002,
    "openTime": 1797885132000,
    "seenAt": 1797885932258,
-   "lastPrice": 0.0244,
+   "lastPrice": 0.02443,
    "status": "open",
-   "unrealizedR": -0.262,
+   "unrealizedR": -0.267,
    "breakeven": false,
    "partialDone": false
   }
  ],
- "updatedAt": 1798369250449,
+ "updatedAt": 1798370130881,
  "src": "r50-4h"
 }
