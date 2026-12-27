@@ -666,3 +666,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - **Neden:** arkadaşın ATOM 4H çiziminde büyük alçalan kanalın üst çizgisi girişle hedef arasındaydı; hedefi zorlaştırıyor mu diye soruldu.
 - **Sonuç:** fark −0,046R (%95 −0,209 … +0,126) → geçmedi; uyarı satırı konmaz. Ayrıntı `docs/arastirma/on-kayit-kanal-yolda.md`. Kanal tanımı `src/scan/kanal.js`, ölçüm `backtest/lab/kanal-yolda.mjs`, test `tests/kanal.test.js`.
 - **Açık:** Fi ayrıntısına "Kanallar" çizimi (yalnız gösterim) için maket hazır, kullanıcının seçimi bekleniyor. Canlıda değişiklik yok.
+
+## 28.12.2026 — Fi'ye "Kanallar" çizimi (kullanıcı maketten A'yı seçti)
+
+- **Ne:** kart ayrıntısı, açık takip kaydı ve Tara sonucunda "Nasıl çizildi?" bölümünde düğme. Büyük kanal (`src/scan/kanal.js`, ölçülen tanım) kalın ve ortası kesikli; düzeltmenin küçük kanalı ince, yalnız fiyat içindeyse (0,5 ATR payla). Kapalı başlar. Kod: `cizim.js` `kanalKatmani`, `kanalYeri`.
+- **Yalnız çizim:** ölçümü geçmedi (27.12 (4)); ekranda, paylaşım kartında ve OpenMarket metninde yazar. Puana, karta, takip kaydına, bildirime ve bota girmez.
+- Tarama kodu değişmedi. Test: `tests/kanal.test.js`.

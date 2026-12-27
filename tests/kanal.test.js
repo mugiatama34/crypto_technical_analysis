@@ -32,3 +32,30 @@ test('Kanal kararı: az işlem sonuçsuz; aralık sıfırı içeriyorsa geçmez'
   assert.equal(karar(g(200, 0.1), g(200, -0.1), { ga95: [-0.01, 0.3] }), 'geçmedi');
   assert.equal(karar(g(200, 0.1), g(200, -0.1), { ga95: [0.01, 0.3] }), 'geçti (engel)');
 });
+
+test('Kanal çizimi: büyük kanal ve düzeltmenin kanalı; kayıtla saklanmaz, OpenMarket metnine bütün çizgileriyle girer', async () => {
+  const { kanalKatmani, saklanacak } = await import('../src/ui/sahne/cizim.js'), { cizimler } = await import('../src/ui/sahne/omarket.js');
+  const c = seri(), H = 3600e3, simdi = 122 * H, P = (i, price) => ({ time: i * H, price });
+  const pts = [P(80, 82), P(100, 90.2), P(108, 86.2), P(112, 89.6)];
+  const K = kanalKatmani({ mum: c, yon: 'long', tf: '1H', hane: 2, pts, simdi });
+  assert.equal(K.ad, 'Kanallar'); assert.deepEqual(K.cizgi.map((x) => x.tur), ['ana', 'ana', 'kesik', 'ic', 'ic']); assert.ok(K.cizgi.every((x) => x.p[1].t === 120 * H));
+  assert.match(K.metin[0], /^Büyük kanal alçalıyor: üst çizgisi/); assert.deepEqual(saklanacak([K]), []);
+  assert.equal(cizimler({ coin: 'X', tf: '1H', mum: [[120 * H]] }, [K]).filter((x) => x.tool === 'TrendLine').length, 5);
+  assert.equal(kanalKatmani({ mum: c, yon: 'long', tf: '1H', pts: null, simdi }).ad, 'Kanal');
+  assert.equal(kanalKatmani({ mum: c, yon: 'short', tf: '1H', pts: null, simdi }), null);
+  // Fiyat küçük kanaldan çıktıysa küçük kanal çizilmez
+  assert.equal(kanalKatmani({ mum: c, yon: 'short', tf: '1H', pts: [P(80, 60), P(100, 70), P(105, 68), P(112, 69)], simdi }), null);
+  // Açık mum kanalı bozmaz, yalnız çizgiler ona uzar
+  const acik = [...c, { ...c.at(-1), time: 121 * H, close: 120, high: 120 }];
+  assert.equal(kanalKatmani({ mum: acik, yon: 'long', tf: '1H', pts: null, simdi: 121.5 * H }).cizgi[0].p[1].t, 121 * H);
+});
+test('Kanal kurulumun sebebi gibi görünmez: paylaşım adı asıl kurulum, OpenMarket metni açıklar, fiyatın yeri söylenir', async () => {
+  const { kanalKatmani, kanalYeri } = await import('../src/ui/sahne/cizim.js'), { cizimler, cizMetni } = await import('../src/ui/sahne/omarket.js'), { kurulumAdi } = await import('../src/ui/sahne/kart.js');
+  const c = seri(), K = kanalKatmani({ mum: c, yon: 'long', tf: '1H', hane: 2, simdi: 122 * 3600e3 }), [, ust, alt] = K.sinir[0], v = { coin: 'X', tf: '1H', mum: [[120 * 3600e3]] };
+  assert.equal(kurulumAdi({ tip: 't' }, [K, { ad: 'Fib kesişimi', grup: 'fib' }]), 'Fib kesişimi'); assert.equal(kurulumAdi({ tip: 's' }, [K]), '');
+  const l = cizimler(v, [K]).filter((x) => x.tool === 'TrendLine'); assert.deepEqual(l.map((x) => [x.text || '', x.style.lineStyle, x.style.lineWidth]), [['Büyük kanal', 'solid', 3], ['', 'solid', 3], ['', 'dashed', 2]]);
+  assert.match(cizMetni(v, [K], 'Bybit'), /kanal çizgileri yalnız çizim, giriş sebebi değil/);
+  assert.equal(kanalYeri(K, (ust + alt) / 2), 'Fiyat şu an kanalın içinde.'); assert.equal(kanalYeri(K, alt - 1), 'Fiyat şu an büyük kanalın alt çizgisinin altında.');
+  assert.equal(kanalYeri({ sinir: [['büyük', 10, 5], ['küçük', 8, 7]] }, 9), 'Fiyat şu an küçük kanalın üst çizgisinin üstünde.');
+  assert.equal(kanalYeri({ sinir: [['büyük', 10, 5], ['küçük', 8, 7]] }, 11), 'Fiyat şu an iki kanalın da üstünde.');
+});

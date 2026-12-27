@@ -3,7 +3,7 @@
 import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, altMum, kurulumSatiri, katmanlar, ayarla, planOf, sozlesmeOf, coindeki, guncelKurulum, takipDonusu, kurulumOf } from './durum.js?v=1';
 import { sayi, R, imzali, yuzde, konum, paylar, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, adKisa, hataMetni, uyarilar, eskidi, sinirGecti, engelMetni } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
-import { katmanlarOf, kurulumSinyali, saklanacak, talimat, halMetni } from './cizim.js?v=1';
+import { katmanlarOf, kanalKatmani, kanalYeri, kurulumSinyali, saklanacak, talimat, halMetni } from './cizim.js?v=1';
 import { altCek } from '../../scan/altdilim.js';
 import { rsiGorunumu } from './rsi.js?v=1';
 import { omAdres, claudeAdres, cizMetni, cizilen, BAGLANTI } from './omarket.js?v=1';
@@ -93,13 +93,20 @@ export function ayrinti(git, tip, id) {
     const k = kurulumu();
     return k?.pts?.length >= 4 ? [kurulumSinyali(k)] : [];
   };
+  /** Kanal her açılışta güncel mumlardan bulunur, kayıtla saklanmaz. Kurulum kartının kısa mum dizisi yetmez: uzun dizi gelince çizilir. Biten işlemde yok. */
+  let kanalMum = null;
+  const kanalEkle = () => {
+    const hazir = tip === 's' || !!mum; let K = null; katlar = katlar.filter((x) => x.grup !== 'kanal'); kanalMum = mum; if (hazir && !(t && !v.acik)) try { K = kanalKatmani({ mum: cizMum(), yon: v.yon, tf: v.tf, hane: v.hane, pts: kurulumu()?.pts || v.ham.pts }); } catch (e) { console.warn('Kanal', e); }
+    // Asıl çizimin hemen yanında durur; kendi grubundadır, kurulumu oluşturanlardan sayılmaz
+    if (K) katlar.splice(katlar.findIndex((x) => x.kume) + 1, 0, { ...K, kume: 'cizim' }); else if (hazir) acikKat.delete('kanal');
+  };
   const katHesap = () => {
     // Sinyalin mum sırası taramadaki mumlara göredir; tarama sonucunda hep o mumlardan çevrilir.
-    if (tip === 's' ? katMum : katMum === v.mum) return;
+    if (tip === 's' ? katMum : katMum === v.mum) { if (kanalMum !== mum) kanalEkle(); return; }
     const m = tip === 's' ? (v.ham.live ? [...v.ham.candles, v.ham.live] : v.ham.candles) : cizMum(); katMum = tip === 's' ? m : v.mum;
-    if (t && v.ham.cizim?.length) { katlar = v.ham.cizim.map((K) => ({ ...K, kume: true })); return; }
+    if (t && v.ham.cizim?.length) { katlar = v.ham.cizim.map((K) => ({ ...K, kume: true })); kanalEkle(); return; }
     const once = new Set(tip === 's' ? v.ham.best.signals.map((s) => s.id) : []);
-    katlar = katmanlarOf(kaynakSinyal(), { mum: m, atr: v.atr, hane: v.hane, plan: [v.giris, v.stop, v.h1, v.h2], alt, tf: v.tf }).map((K) => ({ ...K, kume: tip !== 's' || once.has(K.id) })); altIste();
+    katlar = katmanlarOf(kaynakSinyal(), { mum: m, atr: v.atr, hane: v.hane, plan: [v.giris, v.stop, v.h1, v.h2], alt, tf: v.tf }).map((K) => ({ ...K, kume: tip !== 's' || once.has(K.id) })); kanalEkle(); altIste();
   };
   const acikler = () => katlar.filter((K) => acikKat.has(K.id));
   const cizG = () => { katHesap(); return grafik(v, { w: W(), h: GH(), n: 66, kat: acikler(), rsi: rsiHesap() }); };
@@ -110,12 +117,13 @@ export function ayrinti(git, tip, id) {
   const katSec = () => {
     katHesap(); if (!katlar.length) return '';
     const l = katlar.filter((K) => K.kume || acikKat.has(K.id)), ilk = l.filter((K, i) => i < 6 || acikKat.has(K.id));
-    return `<div class="kbs"><p class="kucuk">${acikKat.size ? 'Nasıl çizildi?' : 'Nasıl çizildi? Dokun, grafikte görünsün.'}</p>${acikKat.size ? '<button type="button" data-kat-temiz>Temizle</button><button type="button" data-buyut>Büyüt</button>' : ''}</div><div class="kser">${ilk.map(cip).join('')}${katlar.length > ilk.length ? `<button type="button" data-kat-hepsi>Tümü, ${katlar.length}</button>` : ''}</div>${acikler().map((K) => `<div class="kacik" style="--kr:${K.renk}"><b><i></i>${esc(K.ad)}</b>${K.metin.map((x) => `<p>${esc(x)}</p>`).join('')}${K.sayim.length ? `<ul>${K.sayim.map((x) => `<li><b>${esc(x.ad)}</b><span>${x.beklenen}'li olmalı: ${esc(x.metin)}</span><em class="${x.hal}">${halMetni(x.hal)}</em></li>`).join('')}</ul><p>${esc(K.sayimOzet)}</p>` : ''}</div>`).join('')}`;
+    return `<div class="kbs"><p class="kucuk">${acikKat.size ? 'Nasıl çizildi?' : 'Nasıl çizildi? Dokun, grafikte görünsün.'}</p>${acikKat.size ? '<button type="button" data-kat-temiz>Temizle</button><button type="button" data-buyut>Büyüt</button>' : ''}</div><div class="kser">${ilk.map(cip).join('')}${katlar.length > ilk.length ? `<button type="button" data-kat-hepsi>Tümü, ${katlar.length}</button>` : ''}</div>${acikler().map((K) => `<div class="kacik" style="--kr:${K.renk}"><b><i></i>${esc(K.ad)}</b>${K.sinir ? `<p data-kyr>${kanalYeri(K, v.fiyat)}</p>` : ''}${K.metin.map((x) => `<p>${esc(x)}</p>`).join('')}${K.sayim.length ? `<ul>${K.sayim.map((x) => `<li><b>${esc(x.ad)}</b><span>${x.beklenen}'li olmalı: ${esc(x.metin)}</span><em class="${x.hal}">${halMetni(x.hal)}</em></li>`).join('')}</ul><p>${esc(K.sayimOzet)}</p>` : ''}</div>`).join('')}`;
   };
   const katYenile = () => { const e = $('.kat', g), kay = $('.kser', e)?.scrollLeft || 0; $('.gk', g).innerHTML = cizG(); rsiYaz(); e.innerHTML = katSec(); const s = $('.kser', e); if (s) s.scrollLeft = kay; };
   const rsiYaz = () => { const e = $('.rsm', g); if (e) e.textContent = rsiMetin(); };
   /** Bölgeye gelmemiş kurulumda RSI işareti geçicidir; geldi mi kararı Hoca kontrolündeki maddeyle aynı yerden okunur. */
   const rsiMetin = () => (rsiV?.metin ? `${rsiV.metin}${tip === 'k' && v.hoca?.madde.some((x) => x.id === 'rsi' && x.simdilik) ? RSI_ERKEN : ''}` : '');
+  const kanalYerYaz = () => { const e = $('[data-kyr]', g), m = e && kanalYeri(katlar.find((K) => K.grup === 'kanal'), v.fiyat); if (m && e.textContent !== m) e.textContent = m; };
   const katDegis = (id) => { acikKat[acikKat.has(id) ? 'delete' : 'add'](id); };
   const ozetSag = () => (t ? (v.bekliyor && Number.isFinite(v.fiyat) ? `${konum(v)}<small>${esc(v.durum)}</small>` : `<b class="${v.bekliyor ? '' : renk(v.R)}">${R(v.R)}</b><small>${esc(v.durum)}</small>`)
     : `${v.giris == null ? `Puan ${v.puan} / 100` : konum(v)}<small>${eskiMi(v.fiyatAt, Date.now(), 120e3) ? 'son fiyat ' : ''}${zaman(v.fiyatAt)}</small>`);
@@ -163,7 +171,7 @@ export function ayrinti(git, tip, id) {
   const al = (tur) => {
     const y = bul(tip, id); if (!y) { if (tur === 'takip' || tur === 'kurulum') git(); return; }
     const once = v, c0 = cGecti(); if (y.id !== v.id) { git(); return; } v = y; if (mum) v.mum = mum;
-    if (tur === 'fiyat' && ((once.yer === v.yer && c0 === cGecti()) || $('[data-al]:disabled', g))) { $('[data-f]', g).textContent = sayi(v.fiyat, v.hane); $('[data-oz]', g).innerHTML = ozetSag(); $('.gk', g).innerHTML = cizG(); donusYaz(); donusIste(); const a = $('.alt', g), h = v.giris != null && !t && takipDugmesi(v); if (a && h && !a.querySelector('[data-al]:disabled') && once.yer !== v.yer) { a.innerHTML = h; $('.nd', g).innerHTML = nedenHtml(v); } return; }
+    if (tur === 'fiyat' && ((once.yer === v.yer && c0 === cGecti()) || $('[data-al]:disabled', g))) { $('[data-f]', g).textContent = sayi(v.fiyat, v.hane); $('[data-oz]', g).innerHTML = ozetSag(); $('.gk', g).innerHTML = cizG(); kanalYerYaz(); donusYaz(); donusIste(); const a = $('.alt', g), h = v.giris != null && !t && takipDugmesi(v); if (a && h && !a.querySelector('[data-al]:disabled') && once.yer !== v.yer) { a.innerHTML = h; $('.nd', g).innerHTML = nedenHtml(v); } return; }
     if (document.activeElement?.matches('.not')) return;             // not yazılırken yeniden çizme
     ciz();
   };
@@ -182,14 +190,16 @@ export function ayrinti(git, tip, id) {
     else if (c('[data-cikar]') && await onayla(v.acik ? 'Takipten çıkarılsın mı?' : 'Kayıt silinsin mi?', `${v.coin} ${v.tf} bütün cihazlarından silinir. Geri alınamaz.`, v.acik ? 'Çıkar' : 'Sil')) { birakildi = true; takiptenCikar(id); haber(`${v.coin} listeden çıkarıldı`); location.hash = 'takip'; }
   });
 
-  const paylas = () => kartSayfasi(v, { kat: acikler().length ? acikler() : katlar.filter((K) => K.kume).slice(0, 1), rsi: rsiHesap(), uyari: tip === 'k' ? [...(v.engel ? [`${engelMetni(v.engel)}, takibe alınmaz`] : []), ...uyarilar(v, coindeki(v)).map((x) => x.kisa), ...(v.hoca?.madde.some((x) => x.id === 'rsi' && x.simdilik) ? ['RSI uyumu şimdilik'] : [])] : tip === 's' ? uyarilar(v).map((x) => x.kisa) : [], hoca: hocaSimdi(), seviyeler: seviyeler() });
+  const paylas = () => kartSayfasi(v, { kat: acikler().length ? acikler() : anaKat(), adKat: cizKat(), rsi: rsiHesap(), uyari: [...(acikler().some((K) => K.grup === 'kanal') ? ['Kanal yalnız çizim, giriş sebebi değil'] : []), ...(tip === 'k' ? [...(v.engel ? [`${engelMetni(v.engel)}, takibe alınmaz`] : []), ...uyarilar(v, coindeki(v)).map((x) => x.kisa), ...(v.hoca?.madde.some((x) => x.id === 'rsi' && x.simdilik) ? ['RSI uyumu şimdilik'] : [])] : tip === 's' ? uyarilar(v).map((x) => x.kisa) : [])], hoca: hocaSimdi(), seviyeler: seviyeler() });
   function menu() {
     yaprakAc(`${v.coin} ${v.tf}`, `${satir('Gelişmiş grafik', 'Yakınlaştırma, yapı, yol engelleri', 'data-is="gelismis"')}${satir('Kart olarak paylaş', '', 'data-is="paylas"')}${satir('OpenMarket\'te aç', 'Coin ve dilim hazır gelir', `href="${esc(omAdres(v.coin, v.tf, D.borsa))}" target="_blank" rel="noopener"`)}${cizdirilir() ? satir('OpenMarket\'e çizdir', 'Claude senin grafiğine çizer', 'data-is="cizdir"') : ''}`, {
       kur: (k) => { k.addEventListener('click', (e) => { const is = e.target.closest('[data-is]')?.dataset.is; if (is === 'paylas') paylas(); else if (is === 'gelismis') gelismis(); else if (is === 'cizdir') cizdir(); }); },
     });
   }
   // ---- OpenMarket'e çizdir: metni kişi kendi Claude'una gönderir, Claude onun OpenMarket hesabında çizer.
-  const cizKat = () => { katHesap(); return acikler().length ? acikler() : katlar.filter((K) => K.kume).slice(0, 1); };
+  const anaKat = () => katlar.filter((K) => K.kume === true).slice(0, 1);
+  /** Çizdirilecekler: yalnız kanal açıksa kurulumun kendi çizimi de eklenir. */
+  const cizKat = () => { katHesap(); const l = acikler(); return l.some((K) => K.grup !== 'kanal') ? l : [...anaKat(), ...l]; };
   function cizdirilir() { return v.yer !== 'bozuk' && !!cizMetni(v, cizKat(), D.borsa); }
   function cizdir() {
     const metin = cizMetni(v, cizKat(), D.borsa), ad = cizilen(v, cizKat()).map((K) => esc(K.ad)).join(', ');
@@ -203,7 +213,7 @@ export function ayrinti(git, tip, id) {
       }),
     });
   }
-  const katAnahtar = () => [[true, tip === 's' ? 'Bu kurulumu oluşturanlar' : 'Çizimler'], [false, 'Bu coinde bulunan ötekiler']].map(([kume, ad]) => { const l = katlar.filter((K) => K.kume === kume); return l.length ? `<p class="grup">${ad}</p>${l.map((K) => anahtar(esc(K.ad), '', `data-s="${esc(K.id)}"`, acikKat.has(K.id))).join('')}` : ''; }).join('');
+  const katAnahtar = () => [[true, tip === 's' ? 'Bu kurulumu oluşturanlar' : 'Çizimler'], ['cizim', 'Yalnız çizim'], [false, 'Bu coinde bulunan ötekiler']].map(([kume, ad]) => { const l = katlar.filter((K) => K.kume === kume); return l.length ? `<p class="grup">${ad}</p>${l.map((K) => anahtar(esc(K.ad), '', `data-s="${esc(K.id)}"`, acikKat.has(K.id))).join('')}` : ''; }).join('');
   function katListe() { yaprakAc('Çizimler', `<p class="metin">Az sayıda açık tut; hepsi birden açılınca grafik okunmaz.</p>${katAnahtar()}`, { kur: (k) => k.addEventListener('change', (e) => { if (e.target.dataset.s) { katDegis(e.target.dataset.s); katYenile(); } }) }); }
   const planCizgi = () => (v.giris == null ? [] : [{ id: 'plan', name: 'Plan', draw: [['Giriş', v.giris, '#a78bfa', 'solid'], ['Stop', v.stop, '#ff8291', 'dashed'], [v.h2 !== v.h1 ? 'Hedef 1' : 'Hedef', v.h1, '#3ddc97', 'dashed'], ...(v.h2 !== v.h1 ? [['Hedef 2', v.h2, '#3ddc97', 'dashed']] : [])].map(([label, price, color, style]) => ({ kind: 'hline', price, color, label, style })) }]);
   /** Bugünkü lightweight-charts grafiği ve katmanları. */
@@ -229,7 +239,7 @@ export function ayrinti(git, tip, id) {
   }
 
   ciz();
-  const mumAl = () => ayrintiMumu(v).then((m) => { if (birakildi) return; mum = mumDizi(m, 1400); v.mum = mum; if (tip === 's') { $('.gk', g).innerHTML = cizG(); rsiYaz(); } else katYenile(); }).catch(() => { if (birakildi || v.mum) return; v.mumHata = true; $('.gk', g).innerHTML = cizG(); });
+  const mumAl = () => ayrintiMumu(v).then((m) => { if (birakildi) return; mum = mumDizi(m, 1400); v.mum = mum; katYenile(); }).catch(() => { if (birakildi || v.mum) return; v.mumHata = true; $('.gk', g).innerHTML = cizG(); });
   mumAl(); const sz = setInterval(() => { if (document.visibilityState === 'visible' && (!t || v.acik)) mumAl(); }, 60e3);
   if (!t && v.giris != null) { const r = tip === 's' ? v.ham : satirOf(v.ham); kontrolListesi(r).catch((e) => ({ error: e.message })).then((c) => { kl = c; if (tip === 's') kontrolYaz(r, c); if (!birakildi) ciz(); }); }
   const boy = () => { $('.gk', g).innerHTML = cizG(); }; addEventListener('resize', boy);

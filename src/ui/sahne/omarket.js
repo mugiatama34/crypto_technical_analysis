@@ -17,6 +17,8 @@ const planVar = (v) => { const d = v.yon === 'long' ? 1 : -1; return [v.giris, v
 const seviye = (l, ana) => ({ fibLevels: [...new Set([...l, ana])].sort((x, y) => x - y).map((value) => ({ value, color: value === ana ? '#FFD166' : '#9598A1', enabled: true })) });
 const oran = (K, ek) => +(K.seviye.find((x) => x.ana && (ek ? x.ad.endsWith(ek) : /^[\d,]+$/.test(x.ad)))?.ad.match(/^[\d,]+/)?.[0].replace(',', '.') || (ek ? 1.272 : 0.618));
 
+/** Kanal çizgisinin adı ve biçimi ekrandakiyle aynı: büyük kalın, ortası kesikli, küçük ince; ad yalnız ilk çizgide. */
+const kanalYazi = (l, c) => [c.tur !== 'kesik' && l.find((x) => x.tur === c.tur) === c ? (c.tur === 'ic' ? 'Küçük kanal' : 'Büyük kanal') : '', { color: '#FFA05C', fontColor: '#FFA05C', lineWidth: { ana: 3, kesik: 2 }[c.tur] || 1, lineStyle: c.tur === 'kesik' ? 'dashed' : 'solid' }];
 /** v: ekran görünümü, kat: çizilecek katmanlar. → [{ tool, text?, anchors: [{ role, time, price }] }] (chart_drawing_add girdisi) */
 export function cizimler(v, kat = []) {
   const ms = TIMEFRAMES[v.tf]?.ms || 3600e3, son = v.mum?.at(-1)?.[0], simdi = son ?? Math.floor((v.fiyatAt || Date.now()) / ms) * ms, bas = v.girdi ? Math.floor(v.girdi / ms) * ms : simdi, sag = bas + 24 * ms, l = [];
@@ -34,12 +36,12 @@ export function cizimler(v, kat = []) {
       ekle('ElliottCorrection', [al('p0', 'W'), al('a', 'a'), al('b', 'b'), giris('c', 'b')]);
     } else if (var_('0', 'A', 'B', 'C', 'D', 'E?')) ekle('ElliottTriangle', [al('p0', '0'), al('a', 'A'), al('b', 'B'), al('c', 'C'), al('d', 'D'), giris('e', 'D')]);
     else {                                                                // öteki kalıplar: ana çizgi, nokta adları, öne çıkan seviyeler
-      const dolu = K.cizgi.filter((x) => x.tur !== 'ic'), ana = dolu.length ? dolu : K.cizgi, p = ana[0]?.p || [], harf = K.nokta.map((q) => q.ad.replace(/[^0-9A-Z]/gi, '').toLowerCase()).join('');
+      const kanal = K.grup === 'kanal', dolu = kanal ? K.cizgi : K.cizgi.filter((x) => x.tur !== 'ic'), ana = dolu.length ? dolu : K.cizgi, p = ana[0]?.p || [], harf = K.nokta.map((q) => q.ad.replace(/[^0-9A-Z]/gi, '').toLowerCase()).join('');
       const hazir = p.length === 6 && /^0?12345$/.test(harf) ? ['ElliottImpulse', ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']] : p.length === 4 && /^0?abc$/.test(harf) ? ['ElliottCorrection', ['p0', 'a', 'b', 'c']] : p.length === 6 && /^0?abcde$/.test(harf) ? ['ElliottTriangle', ['p0', 'a', 'b', 'c', 'd', 'e']] : p.length === 4 && /^0?wxy$/.test(harf) ? ['ElliottDoubleCombo', ['p0', 'w', 'x', 'y']] : null;
       if (hazir) ekle(hazir[0], p.map((q, i) => a(hazir[1][i], q.t, q.f)));   // nokta adlarını OpenMarket'in kendi aracı yazar
-      for (const c of hazir ? ana.slice(1, 3) : ana.slice(0, 3)) {              // Path tam 4 nokta ister
+      for (const c of hazir ? ana.slice(1, 3) : ana.slice(0, kanal ? 5 : 3)) {              // Path tam 4 nokta ister
         if (c.p.length === 4) ekle('Path', c.p.map((q) => a('point', q.t, q.f)));
-        else for (let i = Math.max(1, c.p.length - 8); i < c.p.length; i++) ekle('TrendLine', [a('start', c.p[i - 1].t, c.p[i - 1].f), a('end', c.p[i].t, c.p[i].f)]);
+        else for (let i = Math.max(1, c.p.length - 8); i < c.p.length; i++) ekle('TrendLine', [a('start', c.p[i - 1].t, c.p[i - 1].f), a('end', c.p[i].t, c.p[i].f)], ...(kanal ? kanalYazi(ana, c) : []));
       }
       for (const q of K.kutu.slice(0, 3)) ekle('Rectangle', [a('from', q.t, q.lo), a('to', Math.max(q.t2, q.t + 2 * ms), q.hi)]);
       for (const q of hazir ? [] : K.nokta.filter((x) => x.ad).slice(0, 8)) ekle('Text', [a('point', q.t, q.f)], q.ad);
@@ -65,7 +67,7 @@ export function cizMetni(v, kat, borsa) {
   const [b, s] = pazar(v.coin, borsa), tf = String(v.tf).toLowerCase();
   return `Bu kurulumu OpenMarket grafiğime çizer misin? OpenMarket bağlantımı kullan, cevabı Türkçe ver.
 
-${v.coin} ${v.tf}${planVar(v) ? ` ${v.yon === 'long' ? 'Long' : 'Short'}` : ''}. Grafik: ${b}:${s}, ${tf}.${v.engel ? `\n${engelMetni(v.engel)}. Bu yüzden takibe alınmıyor, çizim yalnız bilgi için.` : ''}
+${v.coin} ${v.tf}${planVar(v) ? ` ${v.yon === 'long' ? 'Long' : 'Short'}` : ''}. Grafik: ${b}:${s}, ${tf}.${v.engel ? `\n${engelMetni(v.engel)}. Bu yüzden takibe alınmıyor, çizim yalnız bilgi için.` : ''}${kat.some((K) => K.grup === 'kanal') ? '\nTuruncu kanal çizgileri yalnız çizim, giriş sebebi değil.' : ''}
 
 1. chart_list ile çalışma alanlarıma bak. Kalıcı bir tane varsa onu seç, birkaç taneyse hangisi olduğunu bana sor. Yeni geçici grafik açma.
 2. Sembolü ve dilimi yukarıdakine getir. Eski çizimlerimi silme; aynısı zaten varsa ikinci kez ekleme.

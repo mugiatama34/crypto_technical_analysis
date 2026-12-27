@@ -6,6 +6,10 @@
 //            kutu: [{ t, t2, lo, hi, ad }], bas: en eski zaman, uclar: ölçeğe girecek fiyatlar, metin: [satır], sayim: [{ ad, hal, metin }] }
 import { legClass } from '../../ew/innerCount.js';
 import { altSayim } from '../../scan/altdilim.js';
+import { tersKanal } from '../../scan/kanal.js';
+import { atr as atrDizi } from '../../data/indicators.js';
+import { fillAtr } from '../../core/zigzag.js';
+import { TIMEFRAMES } from '../../data/okx.js';
 import { sayi, yuzde, cevir, notOku } from './bicim.js?v=1';
 
 export const RENK = { elliott: '#ffd166', fib: '#5cc8ff', harmonic: '#ff8fd0', pattern: '#ffa05c', smc: '#8fb4ff', divergence: '#7fe7d2', candle: '#ffc48a', wyckoff: '#ff9f9f', indicator: '#cfc9dc' };
@@ -103,6 +107,49 @@ export function katmanOf(sinyal, { mum, atr, hane = 4, plan = [], alt = null, tf
   K.bas = zaman.length ? Math.min(...zaman) : null;
   K.uclar = [...K.cizgi.flatMap((c) => c.p.map((q) => q.f)), ...K.nokta.map((q) => q.f), ...K.kutu.flatMap((q) => [q.lo, q.hi])].filter(Number.isFinite);
   return K;
+}
+/**
+ * Kanal çizimi: büyük kanal (işlem yönüne ters eğimli, src/scan/kanal.js) ve düzeltmenin kendi küçük kanalı (itki ucu–B çizgisi ile A'dan geçen
+ * paraleli; fiyat hâlâ içindeyse). Yalnız gösterim: puana, karta, takibe ve bota girmez (ölçümü docs/arastirma/on-kayit-kanal-yolda.md, geçmedi).
+ * mum: mumlar (sonuncusu açık olabilir); pts: kurulumun dört noktası [{ time, price }] ya da null. Kanal yoksa null.
+ */
+export function kanalKatmani({ mum, yon, tf, hane = 4, pts = null, simdi = Date.now() }) {
+  const son = mum.length - 1; if (son < 40) return null;
+  const kapali = mum[son].time + (TIMEFRAMES[tf]?.ms || 0) > simdi ? son - 1 : son, d = yon === 'short' ? -1 : 1, F = (p) => sayi(p, hane);
+  const atr = fillAtr(atrDizi(mum.map((c) => c.high), mum.map((c) => c.low), mum.map((c) => c.close), 14));
+  const K = { id: 'kanal', ad: '', grup: 'kanal', renk: RENK.pattern, cizgi: [], nokta: [], seviye: [], kutu: [], metin: [], sayim: [], sinir: [] };
+  const cz = (i, p, e, tur) => K.cizgi.push({ tur, p: [{ t: mum[i].time, f: p }, { t: mum[son].time, f: p + e * (son - i) }] });
+  const b = tersKanal({ mum, atr, d, son: kapali });
+  if (b) {
+    const g = d * b.gen, on = b.simdi + b.egim * (son - kapali), [ust, alt] = d === 1 ? [on, on - g] : [on - g, on];
+    cz(b.a.i, b.a.price, b.egim, 'ana'); cz(b.a.i, b.a.price - g, b.egim, 'ana'); cz(b.a.i, b.a.price - g / 2, b.egim, 'kesik');
+    K.sinir.push(['büyük', ust, alt]);
+    K.metin.push(`Büyük kanal ${d === 1 ? 'alçalıyor' : 'yükseliyor'}: üst çizgisi şu an ${F(ust)}, alt çizgisi ${F(alt)}. Fiyat ${d === 1 ? 'üst' : 'alt'} çizgisinden ${b.on.length} kez döndü.`);
+  }
+  if (pts?.length === 4) {
+    const [, P, A, B] = pts.map((p) => ({ i: mum.findIndex((c) => c.time === p.time), price: p.price }));
+    if (P.i >= 0 && A.i > P.i && B.i > A.i) {
+      const e = (B.price - P.price) / (B.i - P.i), on = P.price + e * (son - P.i), ar = A.price + e * (son - A.i), pay = 0.5 * atr[son], c = mum[son].close;
+      if (c <= Math.max(on, ar) + pay && c >= Math.min(on, ar) - pay) {
+        cz(P.i, P.price, e, 'ic'); cz(P.i, A.price - e * (A.i - P.i), e, 'ic');
+        K.sinir.push(['küçük', Math.max(on, ar), Math.min(on, ar)]);
+        K.metin.push(`Küçük kanal düzeltmenin kendisi: üst çizgisi şu an ${F(Math.max(on, ar))}, alt çizgisi ${F(Math.min(on, ar))}.`);
+      }
+    }
+  }
+  if (!K.cizgi.length) return null;
+  K.ad = K.metin.length > 1 ? 'Kanallar' : 'Kanal';
+  K.metin.push('Yalnız çizim, giriş sebebi değil: ölçümde kanal çizgisi sonucu değiştirmedi.');
+  K.bas = Math.min(...K.cizgi.map((c) => c.p[0].t)); K.uclar = K.cizgi.flatMap((c) => c.p.map((q) => q.f));
+  return K;
+}
+/** Canlı fiyat kanalın neresinde: tek cümle. Ekran fiyatla birlikte yeniler. */
+export function kanalYeri(K, fiyat) {
+  if (!K?.sinir?.length || !Number.isFinite(fiyat)) return '';
+  const tek = K.sinir.length === 1, dis = K.sinir.filter(([, u, a]) => fiyat > u || fiyat < a);
+  if (!dis.length) return `Fiyat şu an ${tek ? 'kanalın' : 'iki kanalın da'} içinde.`;
+  if (dis.length === 2 && (fiyat > dis[0][1]) === (fiyat > dis[1][1])) return `Fiyat şu an iki kanalın da ${fiyat > dis[0][1] ? 'üstünde' : 'altında'}.`;
+  return `Fiyat şu an ${dis.map(([ad, u]) => `${ad} kanalın ${fiyat > u ? 'üst çizgisinin üstünde' : 'alt çizgisinin altında'}`).join(', ')}.`;
 }
 /** Takip kaydıyla saklanacak çizimler: kurulumu oluşturan ana kalıplar, en çok 4. Zaman ve fiyatla saklandığı için sonradan da çizilir. */
 export const saklanacak = (katlar) => katlar.filter((K) => ['elliott', 'fib', 'harmonic', 'pattern'].includes(K.grup)).slice(0, 4);
