@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798415651139,
+ "updatedAt": 1798416555234,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9093,6 +9093,35 @@
     "paperStatus": "early"
    },
    "paperDone": true
+  },
+  "VVV|4H|long|33|1798416052126": {
+   "id": "VVV|4H|long|33|1798416052126",
+   "coin": "VVV",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798416052126,
+   "createdAt": 1798416555234,
+   "paper": {
+    "status": "waiting",
+    "entry": 32.095,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "VVVUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0010",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "skipped",
+   "reason": "Bybit fiyatı 32.06 girişin (32.095) ötesinde: limit anında dolardı"
   }
  },
  "insts": {
@@ -9773,7 +9802,7 @@
    }
   },
   "VVV": {
-   "at": 1798104188820,
+   "at": 1798416555234,
    "inst": {
     "coin": "VVV",
     "symbol": "VVVUSDT",
@@ -12215,6 +12244,13 @@
    "ev": "kapanış",
    "R": 0.121,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1798416555234,
+   "id": "VVV|4H|long|33|1798416052126",
+   "symbol": "VVVUSDT",
+   "ev": "atlandı",
+   "why": "Bybit fiyatı 32.06 girişin (32.095) ötesinde: limit anında dolardı"
   }
  ],
  "lastError": null
