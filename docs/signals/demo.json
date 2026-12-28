@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798501355822,
+ "updatedAt": 1798502260387,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9309,14 +9309,41 @@
      "qty": 172610.9,
      "price": 0.1311,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798485978370
+     "status": "Filled",
+     "cumExecQty": 172610.9,
+     "avgPrice": 0.1311,
+     "updatedAt": 1798501816147
+    },
+    "T1": {
+     "link": "bd-e1377b54c6e25d88-T1",
+     "at": 1798502260387,
+     "qty": 86305.4,
+     "price": 0.1295,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-e1377b54c6e25d88-T2",
+     "at": 1798502260387,
+     "qty": 43152.7,
+     "price": 0.1229,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-e1377b54c6e25d88-T3",
+     "at": 1798502260387,
+     "qty": 43152.8,
+     "price": 0.1174,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1798502260387,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "CRVUSDT",
    "mult": 1,
    "inst": {
@@ -9324,7 +9351,7 @@
     "qtyStep": "0.1",
     "minQty": 0.1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.1311,
@@ -9340,7 +9367,31 @@
    "riskUsd": 949.36,
    "riskTarget": 949.36,
    "leverage": 15,
-   "lastAtCreate": 0.1277
+   "lastAtCreate": 0.1277,
+   "fill": {
+    "price": 0.1311,
+    "qty": 172610.9,
+    "at": 1798501816147,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.1295,
+     "qty": 86305.4
+    },
+    {
+     "tag": "T2",
+     "price": 0.1229,
+     "qty": 43152.7
+    },
+    {
+     "tag": "T3",
+     "price": 0.1174,
+     "qty": 43152.8
+    }
+   ],
+   "legFails": {}
   },
   "ARX|4H|long|19|1798497064678": {
    "id": "ARX|4H|long|19|1798497064678",
@@ -12618,6 +12669,15 @@
    "symbol": "ARXUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > max_qty:11662000000000"
+  },
+  {
+   "at": 1798502260387,
+   "id": "CRV|4H|short|40|1798472732394",
+   "symbol": "CRVUSDT",
+   "ev": "dolum",
+   "price": 0.1311,
+   "qty": 172610.9,
+   "paper": "waiting"
   }
  ],
  "lastError": null
