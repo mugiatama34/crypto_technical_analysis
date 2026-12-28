@@ -117,3 +117,5 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
 - **Yoldaki ters kanal çizgisi (27.12, `docs/arastirma/on-kayit-kanal-yolda.md`; `kanal-yolda.json`, 36 ay, 49 coin, 1H + 4H, kesişime kör limit):** girişle TP1 arasında ters yönlü kanalın çizgisi olanlar
   +0,005R PF 1,01 n 401 hedge'li −0,065 · 0,000R PF 1,00 n 290 hedge'li +0,014; olmayanlar −0,070R PF 0,91 n 445 hedge'li −0,088 · −0,011R PF 0,98 n 368 hedge'li −0,109. Fark (yok − var) −0,046R, %95 −0,209 … +0,126 → **geçmedi**: çizgi
   hedefi zorlaştırmıyor (TP1'e varma %32 ↔ %30). Kanal kırılımından sonra giriş ölçülmedi. Başka eşik denenmez.
+- **Stop kanal çizgisinin ya da itki başının arkasına (28.12, `docs/arastirma/on-kayit-kanal-stop.md`, `kanal-stop.json`, betik `backtest/lab/kanal-stop.mjs`):** ikisi de geçmedi. Aynı giriş,
+  aynı dolar riski, eşli fark: kanal −0,042R (%97,5 −0,171 … +0,091, n 276), itki başı +0,020R (−0,041 … +0,088, n 899). Hedef 1'e varma %30 → %40 / %37 çıkıyor ama kazanç küçüldüğü için R değişmiyor. Başka tampon denenmez.

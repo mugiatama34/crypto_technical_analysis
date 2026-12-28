@@ -672,3 +672,9 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - **Ne:** kart ayrıntısı, açık takip kaydı ve Tara sonucunda "Nasıl çizildi?" bölümünde düğme. Büyük kanal (`src/scan/kanal.js`, ölçülen tanım) kalın ve ortası kesikli; düzeltmenin küçük kanalı ince, yalnız fiyat içindeyse (0,5 ATR payla). Kapalı başlar. Kod: `cizim.js` `kanalKatmani`, `kanalYeri`.
 - **Yalnız çizim:** ölçümü geçmedi (27.12 (4)); ekranda, paylaşım kartında ve OpenMarket metninde yazar. Puana, karta, takip kaydına, bildirime ve bota girmez.
 - Tarama kodu değişmedi. Test: `tests/kanal.test.js`.
+
+## 28.12.2026 (2) — Ölçüm: stop kanalın ya da itki başının arkasına (geçmedi) + Fi takibinde sahte "erken kâr" bulundu
+- **Ölçüm:** `backtest/lab/kanal-stop.mjs`, ön kayıt `docs/arastirma/on-kayit-kanal-stop.md`. Kanal −0,042R, itki başı +0,020R; ikisi de geçmedi. Stop kuralı değişmedi.
+- **Bulunan hata (henüz DÜZELTİLMEDİ):** Fi takibi (`src/watch/watch.js` → `trackPlan`) alt zaman dilimi mumu vermiyor. Dolum mumunun dolumdan ÖNCEKİ tepesi erken hedefi geçmişse kayıt sahte
+  "erken" → "be" oluyor. 1 dakikalık Bybit mumlarıyla bakılan 14 "erken" kayıttan 4'ü (ATOM 4H, SAHARA 1H, TAO 1H, HYPE 1H) yanlış; BTC 4H'de olay gerçekleşmeden yazılmış. ATOM ve SAHARA gerçekte stop.
+- Botun kendi yolu `opts.lower` ile sırayı biliyor; etkilenen yalnız Fi. Düzeltme kullanıcı onayı bekliyor.

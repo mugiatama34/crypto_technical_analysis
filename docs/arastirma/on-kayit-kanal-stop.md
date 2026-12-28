@@ -28,3 +28,13 @@ Stop olanların kaçı hedef 1'e dönerdi; hedef 1'e varma oranı; medyan stop u
 
 ## Bilinen sınırlar
 Aynı işlemler başka soruları da gördü. Makinenin kanalı, göz kararı çizilen kanal değil. Kullanıcının erken kâr düzeni (3 kademe) değil, yarım + başa baş ölçülür.
+
+## Sonuç (28.12.2026; `docs/backtest/kanal-stop.json`; ön kayıt commit'i `497d1037d`, koşudan sonra yalnız "Nereden çıktı" cümlesi kişisel bilgi çıksın diye düzeltildi, tanım aynı)
+| Test | Eğitim eski → yeni R (n) | Doğrulama eski → yeni R (n) | Eşli fark, %97,5 | Hedge'li fark eğ / doğr | Hedef 1'e varan |
+|---|---|---|---|---|---|
+| **T1 kanal arkası** | −0,185 → −0,179 (166) | +0,019 → −0,096 (110) | −0,042 (−0,171 … +0,091) | +0,037 / −0,053 | %30 → %40 |
+| **T2 itki başı arkası** | −0,141 → −0,085 (489) | −0,105 → −0,127 (410) | +0,020 (−0,041 … +0,088) | +0,060 / −0,003 | %30 → %37 |
+
+- **İkisi de geçmedi.** Kanal arkasında stop olan 192 işlemin 27'si, itki başında 631'in 63'ü hedef 1'e dönüyor; ama stop uzadığı için (medyan %1,75 → %3,43; %2,16 → %3,04)
+  aynı dolar riskiyle kazanç küçülüyor ve fark kapanıyor.
+- Yeniden koşu eski işlemleri birebir verdi (sapma 0). Ortalamalar dökümden ayrı kodla yeniden hesaplandı, aynı çıktı. Başka tampon ya da eşik denenmez.
