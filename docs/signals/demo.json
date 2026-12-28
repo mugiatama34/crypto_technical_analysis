@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798422883661,
+ "updatedAt": 1798423787500,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9151,6 +9151,51 @@
    },
    "phase": "skipped",
    "reason": "Bybit sözleşme durumu Closed"
+  },
+  "ALLO|4H|long|26|1798423666926": {
+   "id": "ALLO|4H|long|26|1798423666926",
+   "coin": "ALLO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798423666926,
+   "createdAt": 1798423787500,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.17281,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALLOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00010",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "lv": {
+    "d": 1,
+    "entry": 0.1728,
+    "stop": 0.1681,
+    "tp1": 0.1797,
+    "tp2": 0.1839,
+    "early": 0.1748,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 201991,
+   "riskUsd": 949.3577,
+   "riskTarget": 949.36,
+   "leverage": 20,
+   "lastAtCreate": 0.1751,
+   "reason": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:20199100000000 > max_qty:20000000000000"
   }
  },
  "insts": {
@@ -9842,6 +9887,20 @@
     "minQty": 0.01,
     "minNotional": 5,
     "maxLev": 20
+   }
+  },
+  "ALLO": {
+   "at": 1798423787500,
+   "inst": {
+    "coin": "ALLO",
+    "symbol": "ALLOUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.00010",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 25
    }
   }
  },
@@ -12287,7 +12346,29 @@
    "symbol": "PUMPUSDT",
    "ev": "atlandı",
    "why": "Bybit sözleşme durumu Closed"
+  },
+  {
+   "at": 1798423787500,
+   "id": "ALLO|4H|long|26|1798423666926",
+   "symbol": "ALLOUSDT",
+   "ev": "emir",
+   "qty": 201991,
+   "entry": 0.1728,
+   "stop": 0.1681,
+   "lev": 20
+  },
+  {
+   "at": 1798423787500,
+   "id": "ALLO|4H|long|26|1798423666926",
+   "symbol": "ALLOUSDT",
+   "ev": "atlandı",
+   "why": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:20199100000000 > max_qty:20000000000000"
   }
  ],
- "lastError": null
+ "lastError": {
+  "key": "emir E reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:20199100000000 > ma",
+  "at": 1798423787500,
+  "notifiedAt": 1798423787500,
+  "n": 1
+ }
 }
