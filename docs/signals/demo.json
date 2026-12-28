@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798496832644,
+ "updatedAt": 1798497736999,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9341,6 +9341,51 @@
    "riskTarget": 949.36,
    "leverage": 15,
    "lastAtCreate": 0.1277
+  },
+  "ARX|4H|long|19|1798497064678": {
+   "id": "ARX|4H|long|19|1798497064678",
+   "coin": "ARX",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798497064678,
+   "createdAt": 1798497736999,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.1972,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ARXUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "lv": {
+    "d": 1,
+    "entry": 0.1972,
+    "stop": 0.19,
+    "tp1": 0.2078,
+    "tp2": 0.2276,
+    "early": 0.1995,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 131855,
+   "riskUsd": 949.356,
+   "riskTarget": 949.36,
+   "leverage": 18,
+   "lastAtCreate": 0.1999,
+   "reason": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > max_qty:11662000000000"
   }
  },
  "insts": {
@@ -10046,6 +10091,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 25
+   }
+  },
+  "ARX": {
+   "at": 1798497736999,
+   "inst": {
+    "coin": "ARX",
+    "symbol": "ARXUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 20
    }
   }
  },
@@ -12542,7 +12601,29 @@
    "entry": 0.1311,
    "stop": 0.1366,
    "lev": 15
+  },
+  {
+   "at": 1798497736999,
+   "id": "ARX|4H|long|19|1798497064678",
+   "symbol": "ARXUSDT",
+   "ev": "emir",
+   "qty": 131855,
+   "entry": 0.1972,
+   "stop": 0.19,
+   "lev": 18
+  },
+  {
+   "at": 1798497736999,
+   "id": "ARX|4H|long|19|1798497064678",
+   "symbol": "ARXUSDT",
+   "ev": "atlandı",
+   "why": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > max_qty:11662000000000"
   }
  ],
- "lastError": null
+ "lastError": {
+  "key": "emir E reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > ma",
+  "at": 1798497736999,
+  "notifiedAt": 1798497736999,
+  "n": 1
+ }
 }
