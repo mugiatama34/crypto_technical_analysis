@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798455431275,
+ "updatedAt": 1798485976029,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9256,6 +9256,87 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1798440963896
+  },
+  "PUMP|4H|long|26|1798462854911": {
+   "id": "PUMP|4H|long|26|1798462854911",
+   "coin": "PUMP",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798462854911,
+   "createdAt": 1798485976029,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.003106,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "PUMPUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "10",
+    "minQty": 10
+   },
+   "phase": "skipped",
+   "reason": "Bybit sözleşme durumu Closed"
+  },
+  "CRV|4H|short|40|1798472732394": {
+   "id": "CRV|4H|short|40|1798472732394",
+   "coin": "CRV",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1798472732394,
+   "createdAt": 1798485976029,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.131056,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-e1377b54c6e25d88-E",
+     "at": 1798485976029,
+     "qty": 172610.9,
+     "price": 0.1311,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "CRVUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.1311,
+    "stop": 0.1366,
+    "tp1": 0.1229,
+    "tp2": 0.1174,
+    "early": 0.1295,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 172610.9,
+   "riskUsd": 949.36,
+   "riskTarget": 949.36,
+   "leverage": 15,
+   "lastAtCreate": 0.1277
   }
  },
  "insts": {
@@ -9582,7 +9663,7 @@
    }
   },
   "CRV": {
-   "at": 1795406075262,
+   "at": 1798485976029,
    "inst": {
     "coin": "CRV",
     "symbol": "CRVUSDT",
@@ -12440,6 +12521,23 @@
    "symbol": "VVVUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1798485976029,
+   "id": "PUMP|4H|long|26|1798462854911",
+   "symbol": "PUMPUSDT",
+   "ev": "atlandı",
+   "why": "Bybit sözleşme durumu Closed"
+  },
+  {
+   "at": 1798485976029,
+   "id": "CRV|4H|short|40|1798472732394",
+   "symbol": "CRVUSDT",
+   "ev": "emir",
+   "qty": 172610.9,
+   "entry": 0.1311,
+   "stop": 0.1366,
+   "lev": 15
   }
  ],
  "lastError": null
