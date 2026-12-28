@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798497736999,
+ "updatedAt": 1798498642981,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -12620,10 +12620,5 @@
    "why": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > max_qty:11662000000000"
   }
  ],
- "lastError": {
-  "key": "emir E reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > ma",
-  "at": 1798497736999,
-  "notifiedAt": 1798497736999,
-  "n": 1
- }
+ "lastError": null
 }
