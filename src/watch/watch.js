@@ -106,10 +106,11 @@ export function makeManualWatch(f, now = Date.now()) {
 
 /** Eklendiği mumun kalanı (ilkMum) varsa mum dizisine konur. */
 export const ilkMumlu = (item, candles) => (item.ilkMum?.time > item.sentAt ? [...candles.filter((c) => c.time <= item.sentAt), item.ilkMum, ...candles.filter((c) => c.time > item.ilkMum.time)] : candles);
-/** 28.12 öncesi hata: dolumdan önceki tepe "erken hedef" yazılabiliyordu. Sırasına bakılmamış (sira yok), dolumla aynı mumda erken yazılmış açık kayıt baştan hesaplanır. */
+/** 28.12 öncesi hata: dolumdan önceki tepe "erken hedef" yazılabiliyordu. Sırasına bakılmamış (sira yok), dolumla aynı mumda ya da dolumdan önce erken yazılmış açık kayıt baştan hesaplanır. */
+export const erkenYanlis = (w) => w.earlyAt != null && w.filledAt != null && (w.earlyAt < w.filledAt || (!w.sira && w.earlyAt === w.filledAt));
 export function sahteErken(w) {
-  if (w.sira || w.status !== 'early' || w.earlyAt == null || w.earlyAt !== w.filledAt) return w;
-  const { filledAt, earlyAt, midAt, tp1At, closedAt, closedBar, fillRes, ...k } = w;
+  if (w.status !== 'early' || !erkenYanlis(w)) return w;
+  const { filledAt, earlyAt, midAt, tp1At, closedAt, closedBar, fillRes, dolumTam, sira, ...k } = w;
   return { ...k, status: 'waiting', activeAt: null };
 }
 /** Güncelle: alt = dolum mumunun dakikalık mumları (dolum.js; null: gerekli ama alınamadı, undefined: çağıran bilmiyor).

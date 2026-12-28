@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, renameSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TIMEFRAMES } from '../src/data/okx.js';
 import { getCandles } from '../src/data/bybit.js';
-import { updateWatch, isOpen } from '../src/watch/watch.js?v=12';
+import { updateWatch, isOpen, erkenYanlis } from '../src/watch/watch.js?v=12';
 import { dolumMumlari, groupKey } from '../src/watch/refresh.js?v=1';
 import { milestonesOf } from '../bot/watch/notify.js';
 
@@ -14,8 +14,8 @@ const belge = oku('takip.json', { items: [], deleted: [] }), defter = oku('defte
 const al = async (id, tf, n) => { const r = await getCandles(id, TIMEFRAMES[tf], n); return r.live ? [...r.candles, r.live] : r.candles; };
 let n = 0;
 for (const [i, w] of belge.items.entries()) {
-  if (w.sira || w.earlyAt == null || w.earlyAt !== w.filledAt) continue;
-  const { filledAt, earlyAt, midAt, tp1At, closedAt, closedBar, fillRes, dolumTam, ...k } = w, bos = { ...k, status: 'waiting', activeAt: null };
+  if (!erkenYanlis(w)) continue;
+  const { filledAt, earlyAt, midAt, tp1At, closedAt, closedBar, fillRes, dolumTam, sira, ...k } = w, bos = { ...k, status: 'waiting', activeAt: null };
   try {
     const cs = await al(w.instId, w.tf, Math.min(1400, Math.ceil((now - w.sentAt) / TIMEFRAMES[w.tf].ms) + 5)), alt = await dolumMumlari([bos], groupKey(w), cs, now, al);
     if (alt.get(w.id) === null) throw new Error('dakikalık mum yok');

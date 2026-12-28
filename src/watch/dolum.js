@@ -30,7 +30,8 @@ export function dolumGerek(w, candles, now) {
  */
 export function dolumAc(w, candles, now, alt) {
   const m = dolumMumu(w, candles); if (!m) return { mumlar: candles, tam: null };
-  const once = candles.slice(0, m.j), sonra = candles.slice(m.j + 1), c = candles[m.j], bekler = w.status === 'waiting';
+  // Dolmuş kayıtta dolumdan önceki mumlar hiç verilmez: aradan mum çıkınca trackPlan bir öncekini "dolumu içeriyor" sanıp hedefini sayıyordu (28.12)
+  const bekler = w.status === 'waiting', once = bekler ? candles.slice(0, m.j) : [], sonra = candles.slice(m.j + 1), c = candles[m.j];
   if (!bekler && w.dolumTam === m.bas) return { mumlar: [...once, ...sonra], tam: null };
   const uc = (x) => (w.d === 1 ? { ...x, high: Math.max(w.entry, x.close) } : { ...x, low: Math.min(w.entry, x.close) }); // dolduğu mumda yalnız kapanış kesin sonradır
   if (alt === undefined || (alt === null && !dolumGerek(w, candles, now))) return { mumlar: [...once, uc(c), ...sonra], tam: null };

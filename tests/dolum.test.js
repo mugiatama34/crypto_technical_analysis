@@ -52,3 +52,27 @@ test('sunucu turu: dakikalar istenir, sahte bildirim gitmez', async () => {
   const yok = await dolumMumlari([w0], key, cs, now, async () => { throw new Error('ağ'); });
   assert.equal(applyWatchCandles([w0], key, cs, now, yok).list[0].status, 'waiting');
 });
+test('çok turda: dolum mumundan önceki mumların tepesi de sayılmaz', () => {
+  const onceki = [2, 1].map((k) => ({ time: T - k * 4 * H, open: 103, high: 104, low: 101.5, close: 103, volume: 1 })), l = alt(uz([120, 103], [120, 99.5])), b = top(l);
+  const s = (n) => Array.from({ length: n }, (_, i) => ({ time: T + (4 + 4 * i) * H, open: 99.5, high: 100.5, low: 98, close: 99.5, volume: 1 }));
+  let w = w0; const ev = [];
+  for (const [cs, now, a] of [[[...onceki, b], T + 4 * H + 6000, l], [[...onceki, b], T + 4 * H + 60e3, null], [[...onceki, b, ...s(1)], T + 5 * H, null], [[...onceki, b, ...s(3)], T + 13 * H, null]]) { const r = updateWatch(w, cs, now, a); w = r.item; ev.push(...r.events); }
+  assert.deepEqual(ev, ['active']); assert.equal(w.status, 'active');
+  // dakikalar alınamayan turda da önceki mumlar sayılmaz
+  const p = l.slice(0, 130), r = updateWatch(w0, [...onceki, top(p)], T + 130 * M, p); assert.equal(updateWatch(r.item, [...onceki, b], T + 3 * H, null).item.status, 'active');
+  // 28.12'de böyle yazılmış kayıt kendiliğinden düzelir
+  const y = updateWatch({ ...w, status: 'early', earlyAt: T - 4 * H }, [...onceki, b], T + 5 * H, l).item; assert.equal(y.status, 'active'); assert.equal(y.earlyAt, undefined);
+});
+test('rastgele yollar: 15 dakikalık turlar, tek başına dakikalık mumlarla aynı sonucu verir', () => {
+  let t = 7; const rnd = () => ((t = (t * 16807) % 2147483647) / 2147483647); let dolan = 0, erken = 0;
+  for (let q = 0; q < 300; q++) {
+    let p = 102.5 + rnd() * 2; const yol = Array.from({ length: 960 }, () => (p += (rnd() - 0.505) * 0.35)), l = alt(yol, T);
+    const w1 = { ...w0, sentAt: T - 1, addedAt: T - 1 }; let w = w1;
+    // beklenen: dakikalarla bağımsız sayım
+    let f = -1, b = 'waiting'; for (let i = 0; i < 960; i++) { const c = l[i]; if (f < 0) { if (c.low <= 100) { f = i; b = c.low <= 97 ? 'stopped' : Math.max(100, c.close) >= 101.2 ? 'early' : 'active'; } else if (c.high >= 107) { b = 'missed'; break; } if (b === 'stopped') break; continue; }
+      if (b === 'active') { if (c.low <= 97) { b = 'stopped'; break; } if (c.high >= 101.2) b = 'early'; } else if (b === 'early') break; }
+    for (let n = 15; n <= 960; n += 15) { const kes = l.slice(0, n), cs = []; for (let k = 0; k < n; k += 240) cs.push(top(kes.slice(k, k + 240), T + k * M)); w = updateWatch(w, cs, T + n * M, kes).item; }
+    const son = w.earlyAt != null ? 'early' : w.status; assert.equal(son, b, `yol ${q}`); if (f >= 0) dolan++; if (b === 'early') erken++;
+  }
+  assert.ok(dolan > 60 && erken > 15, `${dolan} ${erken}`);
+});
