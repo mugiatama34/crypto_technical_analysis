@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798417459510,
+ "updatedAt": 1798418363220,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9122,6 +9122,35 @@
    },
    "phase": "skipped",
    "reason": "Bybit fiyatı 32.06 girişin (32.095) ötesinde: limit anında dolardı"
+  },
+  "PUMP|4H|long|31|1798417841760": {
+   "id": "PUMP|4H|long|31|1798417841760",
+   "coin": "PUMP",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798417841760,
+   "createdAt": 1798418363220,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0033024,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "PUMPUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "10",
+    "minQty": 10
+   },
+   "phase": "skipped",
+   "reason": "Bybit sözleşme durumu Closed"
   }
  },
  "insts": {
@@ -9532,7 +9561,7 @@
    }
   },
   "PUMP": {
-   "at": 1795413322836,
+   "at": 1798418363220,
    "inst": {
     "coin": "PUMP",
     "symbol": "PUMPUSDT",
@@ -12251,6 +12280,13 @@
    "symbol": "VVVUSDT",
    "ev": "atlandı",
    "why": "Bybit fiyatı 32.06 girişin (32.095) ötesinde: limit anında dolardı"
+  },
+  {
+   "at": 1798418363220,
+   "id": "PUMP|4H|long|31|1798417841760",
+   "symbol": "PUMPUSDT",
+   "ev": "atlandı",
+   "why": "Bybit sözleşme durumu Closed"
   }
  ],
  "lastError": null
