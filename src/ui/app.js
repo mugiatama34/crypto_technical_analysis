@@ -9,7 +9,7 @@ import { buildPlan } from '../../bot/plan.js';
 import { GEVSEK } from '../scan/gevsek.js';
 import { scenarioSignal } from '../scan/scenario.js';
 import { makeWatch, makeManualWatch, WATCH_TAGS, updateWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText, watchEventText } from '../watch/watch.js?v=12'; // sürüm: yeni dışa aktarım eklenince artır (eski önbellekle sayfa açılmaz)
-import { watchGroups, applyWatchCandles, watchEventLine } from '../watch/refresh.js?v=1';
+import { watchGroups, applyWatchCandles, watchEventLine, dolumMumlari } from '../watch/refresh.js?v=1';
 import { mountCloudForm } from '../sync/cloud-ui.js';
 import { DETECTORS, GROUPS } from '../scan/registry.js';
 import { PRESETS, PRESET_MAP } from '../scan/presets.js';
@@ -525,8 +525,9 @@ async function refreshWatch() {
       try { const r = await provider.candles(instId, tf, need); data = { candles: r.candles, live: r.live, at: now }; state.cache.set(key, data); } catch { continue; }
     }
     const cs = data.live ? [...data.candles, data.live] : data.candles;
+    const alt = await dolumMumlari(state.watch, key, cs, now, altGetir);
     const prev = new Map(state.watch.map((w) => [w.id, w]));
-    const res = applyWatchCandles(state.watch, key, cs, now);
+    const res = applyWatchCandles(state.watch, key, cs, now, alt);
     state.watch = res.list;
     for (const { id, ev, item } of res.events) msgs.push(watchEventLine(prev.get(id), ev, item));
   }
@@ -593,7 +594,9 @@ async function renderWatchDetail(w) {
   const cs = data.candles, all = data.live ? [...cs, data.live] : cs;
   // Grafikteki mumlarla kaydı da güncelle (kart ile grafik aynı veriyi göstersin)
   if (isOpen(w)) {
-    const { item, events } = updateWatch(w, all, Date.now());
+    const t = Date.now(), alt = await dolumMumlari([w], `${w.instId}|${w.tf}`, all, t, altGetir);
+    if (state.selected !== `watch|${w.id}`) return;
+    const { item, events } = updateWatch(w, all, t, alt.get(w.id) ?? null);
     if (events.length || item.lastPrice !== w.lastPrice) {
       state.watch = state.watch.map((x) => (x.id === w.id ? item : x)); state.watch = saveWatch(state.watch); renderWatch();
       if (events.length) notifyWatch(`★ ${w.coin} ${w.tf} ${w.direction.toUpperCase()}: ${events.map((ev) => watchEventText(ev, item)).join(' · ')}`);
@@ -617,6 +620,7 @@ async function renderWatchDetail(w) {
   drawRow($('#chart'), cs, data.live, withStruct([sig], { candles: cs, live: data.live, tf: w.tf, coin: w.coin }), all[all.length - 1]?.close);
 }
 
+const altGetir = async (id, tf, n) => { const r = await (FIXTURE ? fixtureProvider : okxProvider).candles(id, tf, n); return r.live ? [...r.candles, r.live] : r.candles; };
 function bindWatch() {
   $('#watchList').addEventListener('click', (e) => {
     const sw = e.target.closest('[data-share-w]')?.dataset.shareW;

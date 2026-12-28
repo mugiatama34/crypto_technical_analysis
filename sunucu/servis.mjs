@@ -7,11 +7,11 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, appendFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
-import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, takipBildirimi, ozetle, bildirilenler, taranacaklar, hocaSatiri, bildirilecekler, tekBildirim } from './cekirdek.mjs';
+import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, ilkEkle, takipBildirimi, ozetle, bildirilenler, taranacaklar, hocaSatiri, bildirilecekler, tekBildirim } from './cekirdek.mjs';
 import { TIMEFRAMES } from '../src/data/okx.js';
 import { getCandles, getTopCoins, getSozlesmeler, sembolBul } from '../src/data/bybit.js';
 import { barsFor } from '../src/scan/scanner.js';
-import { watchGroups } from '../src/watch/refresh.js?v=1';
+import { watchGroups, dolumMumlari } from '../src/watch/refresh.js?v=1';
 import { isOpen } from '../src/watch/watch.js?v=12';
 import { fibAlerts, clustersOf, FIB_ALERT_DEFAULTS } from '../bot/fibalert.js';
 import { hepsiAlt, kurulumSirala, ayir, FI_KURAL } from '../src/scan/setups.js';
@@ -55,8 +55,11 @@ async function takipKos() {
     if (!g) continue;
     try { const ms = TIMEFRAMES[g.tf].ms, r = await getCandles(w.instId, TIMEFRAMES[g.tf], Math.min(600, Math.ceil((t - g.bas) / ms) + 2)); alt.set(w.id, r.live ? [...r.candles, r.live] : r.candles); } catch { /* sonraki turda */ }
   }
+  // Girişin dolduğu mumda hedefe de değilmişse sıra dakikalık mumlardan okunur
+  const dolum = new Map(), su = Date.now(), kayitlar = belge.items.map((w) => ilkEkle(w, alt, su));
+  for (const [key, cs] of mumlar) for (const [id, l] of await dolumMumlari(kayitlar, key, cs, su, async (id2, tf, n) => { const r = await getCandles(id2, TIMEFRAMES[tf], n); return r.live ? [...r.candles, r.live] : r.candles; })) dolum.set(id, l);
   // Buradan sonrası eşzamanlı: telefondan gelen belge araya giremez.
-  const r = takipAdimi(belge, defter, mumlar, Date.now(), alt);
+  const r = takipAdimi(belge, defter, mumlar, Date.now(), alt, dolum);
   if (!r.degisti) return 0;
   belge = r.belge; defter = r.defter;
   yaz('defter.json', defter); yaz('takip.json', belge);               // önce defter: aynı olay iki kez gitmesin

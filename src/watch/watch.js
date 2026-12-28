@@ -7,6 +7,7 @@ import { buildPlan, trackPlan, CLOSED, PLAN_DEFAULTS, earlyPriceOf, midOk } from
 import { finalR, planOpenR, earlyR } from '../ui/signals-lib.js';
 import { loadCloud, syncDoc } from '../sync/cloud.js';
 import { sunucuVar, sunucuyaYaz } from '../sync/server.js';
+import { dolumAc } from './dolum.js';
 
 const KEY = 'cta-watch-v1', DEL_KEY = 'cta-watch-del-v1';
 /** Özel depodaki takip belgesi (sayfa eşitlemesi + takip bildirimi botu bot/watch/; yalnız Node tarafı içe aktarır). */
@@ -103,14 +104,28 @@ export function makeManualWatch(f, now = Date.now()) {
   };
 }
 
-/** Güncelle: candles (kapanmış + canlı) ile durum; değişen olaylar döner. Kapalı kayıtlar değişmez. */
-export function updateWatch(item, candles, now = Date.now()) {
+/** Eklendiği mumun kalanı (ilkMum) varsa mum dizisine konur. */
+export const ilkMumlu = (item, candles) => (item.ilkMum?.time > item.sentAt ? [...candles.filter((c) => c.time <= item.sentAt), item.ilkMum, ...candles.filter((c) => c.time > item.ilkMum.time)] : candles);
+/** 28.12 öncesi hata: dolumdan önceki tepe "erken hedef" yazılabiliyordu. Sırasına bakılmamış (sira yok), dolumla aynı mumda erken yazılmış açık kayıt baştan hesaplanır. */
+export function sahteErken(w) {
+  if (w.sira || w.status !== 'early' || w.earlyAt == null || w.earlyAt !== w.filledAt) return w;
+  const { filledAt, earlyAt, midAt, tp1At, closedAt, closedBar, fillRes, ...k } = w;
+  return { ...k, status: 'waiting', activeAt: null };
+}
+/** Güncelle: alt = dolum mumunun dakikalık mumları (dolum.js; null: gerekli ama alınamadı, undefined: çağıran bilmiyor).
+ * candles (kapanmış + canlı) ile durum; değişen olaylar döner. Kapalı kayıtlar değişmez. */
+export function updateWatch(item, candles, now = Date.now(), alt) {
   if (CLOSED.has(item.status) || !candles?.length) return { item, events: [] };
+  item = sahteErken(item);
   // trackPlan, kaydın eklendiği mumu atlar (öncesini de içerir). Fi sunucusu o mumun eklendikten SONRAKİ kalanını dakikalık
   // mumlardan kurup kayda yazar (ilkMum); varsa atlanan mumun yerine geçer → 4H kayıtta ilk saatler kör kalmaz.
-  if (item.ilkMum?.time > item.sentAt) candles = [...candles.filter((c) => c.time <= item.sentAt), item.ilkMum, ...candles.filter((c) => c.time > item.ilkMum.time)];
+  candles = ilkMumlu(item, candles);
+  // Dolum mumunda sıra: girişten ÖNCEKİ tepe / dip hedef sayılmaz (dolum.js)
+  const son = candles[candles.length - 1].close, s = dolumAc(item, candles, now, alt); candles = s.mumlar;
   const r = trackPlan(item, candles, now, { expireHours: item.expireHours ?? beklemeSaati(item.tf) });
-  const next = { ...item, ...r.patch, status: r.status, lastPrice: candles[candles.length - 1].close, updatedAt: now };
+  const next = { ...item, ...r.patch, status: r.status, lastPrice: son, updatedAt: now };
+  if (next.filledAt != null) next.sira = 1; // dolum mumunda sıraya bakılarak yazıldı (eski kayıtta yok)
+  if (s.tam != null && next.filledAt != null) next.dolumTam = s.tam;
   for (const ev of r.events) {
     if (ev === 'active') next.activeAt = r.patch.filledAt ?? now;
     else if (ev === 'tp1') next.tp1At = now;

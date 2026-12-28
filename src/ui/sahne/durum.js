@@ -18,7 +18,7 @@ import { hocaSay, hocaCanli, cDegil } from '../../scan/hoca.js';
 import { donusOku, donusCanli } from '../../scan/donus.js';
 import { altCek } from '../../scan/altdilim.js';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
-import { watchGroups, applyWatchCandles, watchEventLine } from '../../watch/refresh.js?v=1';
+import { watchGroups, applyWatchCandles, watchEventLine, dolumMumlari } from '../../watch/refresh.js?v=1';
 import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
 import { kaynakSec, sunucuVar } from '../../sync/server.js';
 import { fixtureProvider } from '../../data/fixture.js';
@@ -264,8 +264,9 @@ export async function takipEsitle() {
 }
 export const esitHata = () => /eşitlenemedi/i.test(D.esit);
 
-function mumlaGuncelle(key, cs) {
-  const once = new Map(taban().map((w) => [w.id, w])), r = applyWatchCandles(taban(), key, cs, Date.now());
+async function mumlaGuncelle(key, cs) {
+  const now = Date.now(), alt = await dolumMumlari(taban(), key, cs, now, async (id, tf, n) => { const r = await saglayici.candles(id, tf, n); return r.live ? [...r.candles, r.live] : r.candles; });
+  const once = new Map(taban().map((w) => [w.id, w])), r = applyWatchCandles(taban(), key, cs, now, alt);
   takipDegistir(() => r.list);
   return r.events.map(({ id, ev, item }) => cevir(watchEventLine(once.get(id), ev, item)));
 }
@@ -278,7 +279,7 @@ async function takipKos(taze) {
   const olay = []; let hata = 0;
   await kaynakHazir;
   for (const { key, instId, tf, since, need } of watchGroups(taban().filter(isOpen), Date.now())) {
-    try { const v = await mumlar(instId, tf, { sayi: need, bas: since, ...(taze ? { yas: 15e3 } : {}) }); olay.push(...mumlaGuncelle(key, hepsi(v))); } catch { hata++; }
+    try { const v = await mumlar(instId, tf, { sayi: need, bas: since, ...(taze ? { yas: 15e3 } : {}) }); olay.push(...await mumlaGuncelle(key, hepsi(v))); } catch { hata++; }
   }
   if (olay.length) {
     olayBildir(olay);
@@ -350,7 +351,7 @@ export const iceAktar = (metin) => { const once = D.watch.length; takipDegistir(
 export async function ayrintiMumu(v) {
   if (v.tip === 't' && v.acik) await takipYenile(); // geçmiş tarihli kayıt için yeterli uzunlukta mum
   const m = await mumlar(v.instId, v.tf, { yas: 60e3, sayi: v.tip === 't' ? Math.max(barsFor(v.tf), D.cache.get(`${v.instId}|${v.tf}`)?.candles.length || 0) : undefined });
-  if (v.tip === 't' && v.acik) { const o = mumlaGuncelle(`${v.instId}|${v.tf}`, hepsi(m)); if (o.length) olayBildir(o); }
+  if (v.tip === 't' && v.acik) { const o = await mumlaGuncelle(`${v.instId}|${v.tf}`, hepsi(m)); if (o.length) olayBildir(o); }
   return m;
 }
 export const mumDizi = kisaMum;

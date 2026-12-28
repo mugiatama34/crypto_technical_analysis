@@ -50,7 +50,7 @@ const material = (a, b) => JSON.stringify({ ...a, lastPrice: 0, updatedAt: 0 }) 
  * - Defterde olmayan (yeni) kayıt: yalnız bu koşuda botun kendi gördüğü geçişler bildirilir (eklenmeden önceki geçmiş değil).
  * - Silinen (deleted) kayıt yazılmaz, defterden düşer.
  */
-export function stepDoc(doc, candles, now, { run = '', staleMs = STALE_MS } = {}) {
+export function stepDoc(doc, candles, now, { run = '', staleMs = STALE_MS, alt } = {}) {
   const del = new Set(doc?.deleted || []);
   const orig = (doc?.items || []).filter((it) => it && it.id && !del.has(it.id));
   const groups = watchGroups(orig, now);
@@ -59,7 +59,7 @@ export function stepDoc(doc, candles, now, { run = '', staleMs = STALE_MS } = {}
   for (const g of groups) {
     const cs = candles.get(g.key);
     if (!cs?.length) { missing++; continue; }
-    const r = applyWatchCandles(list, g.key, cs, now);
+    const r = applyWatchCandles(list, g.key, cs, now, alt);
     list = r.list;
     for (const e of r.events) { if (!fresh.has(e.id)) fresh.set(e.id, new Set()); fresh.get(e.id).add(evKey(e.ev)); }
   }

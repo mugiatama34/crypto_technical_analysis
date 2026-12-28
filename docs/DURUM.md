@@ -675,6 +675,13 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 
 ## 28.12.2026 (2) — Ölçüm: stop kanalın ya da itki başının arkasına (geçmedi) + Fi takibinde sahte "erken kâr" bulundu
 - **Ölçüm:** `backtest/lab/kanal-stop.mjs`, ön kayıt `docs/arastirma/on-kayit-kanal-stop.md`. Kanal −0,042R, itki başı +0,020R; ikisi de geçmedi. Stop kuralı değişmedi.
-- **Bulunan hata (henüz DÜZELTİLMEDİ):** Fi takibi (`src/watch/watch.js` → `trackPlan`) alt zaman dilimi mumu vermiyor. Dolum mumunun dolumdan ÖNCEKİ tepesi erken hedefi geçmişse kayıt sahte
+- **Bulunan hata:** Fi takibi (`src/watch/watch.js` → `trackPlan`) alt zaman dilimi mumu vermiyor. Dolum mumunun dolumdan ÖNCEKİ tepesi erken hedefi geçmişse kayıt sahte
   "erken" → "be" oluyor. 1 dakikalık Bybit mumlarıyla bakılan 14 "erken" kayıttan 4'ü (ATOM 4H, SAHARA 1H, TAO 1H, HYPE 1H) yanlış; BTC 4H'de olay gerçekleşmeden yazılmış. ATOM ve SAHARA gerçekte stop.
-- Botun kendi yolu `opts.lower` ile sırayı biliyor; etkilenen yalnız Fi. Düzeltme kullanıcı onayı bekliyor.
+- Botun kendi yolu `opts.lower` ile sırayı biliyor; etkilenen yalnız Fi. Düzeltildi, aşağıda (3).
+
+## 28.12.2026 (3) — Fi takibi: sahte "erken hedef" düzeltildi (kullanıcı: "Evet, düzelt ve ikimize de yükle")
+- `src/watch/dolum.js`: girişin dolduğu mumda hedefe de değilmişse mum, dakikalık mumlara açılır (eskiyse 5m / 15m); hedef ve stop yalnız dolumdan sonra sayılır. Dakikalık mum alınamazsa o tur karar
+  verilmez. Sunucu, yeni arayüz ve klasik ekran aynı yolu kullanır (`dolumMumlari`). Kayıtta `sira: 1` (sıraya bakıldı), `dolumTam` (o mum kesinleşti).
+- Açık eski sahte kayıt kendiliğinden baştan hesaplanır (`sahteErken`); kapananlar için tek seferlik `sunucu/onar-erken.mjs` (yedekli; servis dururken `--yaz`).
+- Bot değişmedi (`trackPlan` aynı). Telegram takip yolu dakikalık mum istemez: dolum mumunda hedefi yalnız kapanışla sayar (temkinli).
+- Kontrol: 8 şüpheli kayıt ayrı bir betiğin 1 dakikalık okumasıyla aynı sonucu verdi. Test: `tests/dolum.test.js`.

@@ -48,15 +48,17 @@ export function ilkMumYap(w, alt, now) {
   return { time: w.sentAt + 1, open: l[0].open, high: Math.max(...l.map((c) => c.high)), low: Math.min(...l.map((c) => c.low)), close: l.at(-1).close, volume: 0, ...(now > g.son + 5000 ? { tam: true } : {}) };
 }
 
-/** Botun takip adımı (bot/watch/notify.js) + sunucunun ayrı defteri → { belge, defter, notlar, degisti }. */
-export function takipAdimi(belge, defter, mumlar, now, altMumlar = new Map()) {
+export function ilkEkle(w, altMumlar, now) {
+  const m = altMumlar.has(w.id) && ilkMumYap(w, altMumlar.get(w.id), now);
+  return !m || JSON.stringify(m) === JSON.stringify(w.ilkMum) ? w : { ...w, ilkMum: m, updatedAt: (w.updatedAt || 0) + 1 };
+}
+/** dolum: grup başına dolumMumlari sonuçlarının birleşimi. Botun takip adımı (bot/watch/notify.js) + sunucunun ayrı defteri → { belge, defter, notlar, degisti }. */
+export function takipAdimi(belge, defter, mumlar, now, altMumlar = new Map(), dolum = new Map()) {
   let ek = false;
   belge = { ...belge, items: belge.items.map((w) => {
-    const m = altMumlar.has(w.id) && ilkMumYap(w, altMumlar.get(w.id), now);
-    if (!m || JSON.stringify(m) === JSON.stringify(w.ilkMum)) return w;
-    ek = true; return { ...w, ilkMum: m, updatedAt: (w.updatedAt || 0) + 1 };
+    const y = ilkEkle(w, altMumlar, now); if (y !== w) ek = true; return y;
   }) };
-  const r = stepDoc({ ...belge, meta: { watchNotify: { sent: defter } } }, mumlar, now);
+  const r = stepDoc({ ...belge, meta: { watchNotify: { sent: defter } } }, mumlar, now, { alt: dolum });
   const ayni = JSON.stringify(r.doc.meta.watchNotify.sent) === JSON.stringify(defter);
   return { belge: { items: r.doc.items, deleted: r.doc.deleted }, defter: r.doc.meta.watchNotify.sent, notlar: r.notes, degisti: r.changed || !ayni || ek };
 }

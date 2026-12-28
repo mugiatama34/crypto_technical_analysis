@@ -29,7 +29,7 @@ Stop olanların kaçı hedef 1'e dönerdi; hedef 1'e varma oranı; medyan stop u
 ## Bilinen sınırlar
 Aynı işlemler başka soruları da gördü. Makinenin kanalı, göz kararı çizilen kanal değil. Kullanıcının erken kâr düzeni (3 kademe) değil, yarım + başa baş ölçülür.
 
-## Sonuç (28.12.2026; `docs/backtest/kanal-stop.json`; ön kayıt commit'i `497d1037d`, koşudan sonra yalnız "Nereden çıktı" cümlesi kişisel bilgi çıksın diye düzeltildi, tanım aynı)
+## Sonuç (28.12.2026; `docs/backtest/kanal-stop.json`; ön kayıt commit'i `0cb12fb11`, koşudan sonra yalnız "Nereden çıktı" cümlesi kişisel bilgi çıksın diye düzeltildi, tanım aynı)
 | Test | Eğitim eski → yeni R (n) | Doğrulama eski → yeni R (n) | Eşli fark, %97,5 | Hedge'li fark eğ / doğr | Hedef 1'e varan |
 |---|---|---|---|---|---|
 | **T1 kanal arkası** | −0,185 → −0,179 (166) | +0,019 → −0,096 (110) | −0,042 (−0,171 … +0,091) | +0,037 / −0,053 | %30 → %40 |
