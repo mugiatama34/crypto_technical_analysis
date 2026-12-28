@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798437345840,
+ "updatedAt": 1798438249982,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9196,6 +9196,58 @@
    "leverage": 20,
    "lastAtCreate": 0.1751,
    "reason": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:20199100000000 > max_qty:20000000000000"
+  },
+  "VVV|4H|long|31|1798437664219": {
+   "id": "VVV|4H|long|31|1798437664219",
+   "coin": "VVV",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798437664219,
+   "createdAt": 1798438249982,
+   "paper": {
+    "status": "waiting",
+    "entry": 31.7843,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-aed1c080bb0c9a5f-E",
+     "at": 1798438249982,
+     "qty": 598.96,
+     "price": 31.784,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "VVVUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0010",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 31.784,
+    "stop": 30.199,
+    "tp1": 33.412,
+    "tp2": 35.128,
+    "early": 32.165,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 598.96,
+   "riskUsd": 949.3516,
+   "riskTarget": 949.36,
+   "leverage": 13,
+   "lastAtCreate": 33.249
   }
  },
  "insts": {
@@ -12363,6 +12415,16 @@
    "symbol": "ALLOUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:20199100000000 > max_qty:20000000000000"
+  },
+  {
+   "at": 1798438249982,
+   "id": "VVV|4H|long|31|1798437664219",
+   "symbol": "VVVUSDT",
+   "ev": "emir",
+   "qty": 598.96,
+   "entry": 31.784,
+   "stop": 30.199,
+   "lev": 13
   }
  ],
  "lastError": null
