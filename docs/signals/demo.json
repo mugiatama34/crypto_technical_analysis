@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798505878817,
+ "updatedAt": 1798506783436,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9320,10 +9320,10 @@
      "qty": 86305.4,
      "price": 0.1295,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798502261879
+     "status": "Filled",
+     "cumExecQty": 86305.4,
+     "avgPrice": 0.1295,
+     "updatedAt": 1798505932364
     },
     "T2": {
      "link": "bd-e1377b54c6e25d88-T2",
@@ -9348,7 +9348,13 @@
      "updatedAt": 1798502262250
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.1311,
+     "at": 1798506783436,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -9408,7 +9414,8 @@
     "exchangeAt": 1798501816147,
     "paperAt": 1798488000000,
     "minutes": -230
-   }
+   },
+   "stopLevel": 0.1311
   },
   "ARX|4H|long|19|1798497064678": {
    "id": "ARX|4H|long|19|1798497064678",
@@ -12695,6 +12702,14 @@
    "price": 0.1311,
    "qty": 172610.9,
    "paper": "waiting"
+  },
+  {
+   "at": 1798506783436,
+   "id": "CRV|4H|short|40|1798472732394",
+   "symbol": "CRVUSDT",
+   "ev": "stop",
+   "price": 0.1311,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
