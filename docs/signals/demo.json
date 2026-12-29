@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798517638400,
+ "updatedAt": 1798518543155,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9483,7 +9483,7 @@
    "sentAt": 1798507841887,
    "createdAt": 1798508592320,
    "paper": {
-    "status": "active",
+    "status": "early",
     "entry": 0.02406,
     "filledAt": 1798515000000,
     "confirmedAt": null,
@@ -9519,10 +9519,10 @@
      "qty": 282925,
      "price": 0.02282,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798515830279
+     "updatedAt": 1798517711736
     },
     "T3": {
      "link": "bd-cf6810f5ca4ba575-T3",
@@ -9530,10 +9530,10 @@
      "qty": 282926,
      "price": 0.02198,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798515830463
+     "updatedAt": 1798517711736
     }
    },
    "stops": [
@@ -9557,7 +9557,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "open",
+   "phase": "closed",
    "lv": {
     "d": -1,
     "entry": 0.02406,
@@ -9603,7 +9603,18 @@
     "paperAt": 1798515000000,
     "minutes": -13
    },
-   "stopLevel": 0.02406
+   "stopLevel": 0.02406,
+   "closed": {
+    "at": 1798518543155,
+    "pnl": 138.5065,
+    "pnlSrc": "closed-pnl",
+    "R": 0.146,
+    "exitBy": "taşınmış stop",
+    "legs": [
+     "T1"
+    ],
+    "paperStatus": "early"
+   }
   }
  },
  "insts": {
@@ -10341,16 +10352,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794944414684,
-   "id": "XRP|4H|short|38|1794883531251",
-   "symbol": "XRPUSDT",
-   "ev": "emir",
-   "qty": 27.1,
-   "entry": 0.9812,
-   "stop": 1.0181,
-   "lev": 17
-  },
   {
    "at": 1794944414684,
    "id": "XRP|4H|short|40|1794931250433",
@@ -12892,6 +12893,14 @@
    "ev": "stop",
    "price": 0.02406,
    "why": "erken hedef doldu → stop girişe"
+  },
+  {
+   "at": 1798518543155,
+   "id": "XPL|4H|short|39|1798507841887",
+   "symbol": "XPLUSDT",
+   "ev": "kapanış",
+   "R": 0.146,
+   "exitBy": "taşınmış stop"
   }
  ],
  "lastError": null
