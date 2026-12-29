@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798507688035,
+ "updatedAt": 1798508592320,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9472,6 +9472,58 @@
    "leverage": 18,
    "lastAtCreate": 0.1999,
    "reason": "giriş emri reddedildi: 10001 The number of contracts exceeds maximum limit allowed: too large, order_qty:13185500000000 > max_qty:11662000000000"
+  },
+  "XPL|4H|short|39|1798507841887": {
+   "id": "XPL|4H|short|39|1798507841887",
+   "coin": "XPL",
+   "tf": "4H",
+   "direction": "short",
+   "d": -1,
+   "sentAt": 1798507841887,
+   "createdAt": 1798508592320,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.02406,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-cf6810f5ca4ba575-E",
+     "at": 1798508592320,
+     "qty": 1131702,
+     "price": 0.02406,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "XPLUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": -1,
+    "entry": 0.02406,
+    "stop": 0.0249,
+    "tp1": 0.02282,
+    "tp2": 0.02198,
+    "early": 0.02378,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 1131702,
+   "riskUsd": 950.6297,
+   "riskTarget": 950.63,
+   "leverage": 19,
+   "lastAtCreate": 0.02354
   }
  },
  "insts": {
@@ -10191,6 +10243,20 @@
     "minQty": 1,
     "minNotional": 5,
     "maxLev": 20
+   }
+  },
+  "XPL": {
+   "at": 1798508592320,
+   "inst": {
+    "coin": "XPL",
+    "symbol": "XPLUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.00001",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 75
    }
   }
  },
@@ -12729,6 +12795,16 @@
    "ev": "kapanış",
    "R": 0.134,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1798508592320,
+   "id": "XPL|4H|short|39|1798507841887",
+   "symbol": "XPLUSDT",
+   "ev": "emir",
+   "qty": 1131702,
+   "entry": 0.02406,
+   "stop": 0.0249,
+   "lev": 19
   }
  ],
  "lastError": null
