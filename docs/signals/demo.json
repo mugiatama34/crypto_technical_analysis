@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798549295956,
+ "updatedAt": 1798550200788,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9717,6 +9717,51 @@
    "leverage": 14,
    "lastAtCreate": 0.1989,
    "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9.5 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  "CC|4H|long|26|1798549254535": {
+   "id": "CC|4H|long|26|1798549254535",
+   "coin": "CC",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798549254535,
+   "createdAt": 1798550200788,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.0935274,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "CCUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "lv": {
+    "d": 1,
+    "entry": 0.09353,
+    "stop": 0.09068,
+    "tp1": 0.09778,
+    "tp2": 0.10713,
+    "early": 0.09464,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 334042,
+   "riskUsd": 952.0197,
+   "riskTarget": 952.02,
+   "leverage": 20,
+   "lastAtCreate": 0.09422,
+   "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 16.67 or below to increase the limit. Or manually increase the risk limit tier."
   }
  },
  "insts": {
@@ -10451,29 +10496,23 @@
     "minNotional": 5,
     "maxLev": 75
    }
+  },
+  "CC": {
+   "at": 1798550200788,
+   "inst": {
+    "coin": "CC",
+    "symbol": "CCUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.00001",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 25
+   }
   }
  },
  "events": [
-  {
-   "at": 1794944437354,
-   "id": "DASH|4H|short|31|1794933928433",
-   "symbol": "DASHUSDT",
-   "ev": "emir",
-   "qty": 0.69,
-   "entry": 38.25,
-   "stop": 39.68,
-   "lev": 17
-  },
-  {
-   "at": 1794944437354,
-   "id": "BNB|4H|short|55|1794937535397",
-   "symbol": "BNBUSDT",
-   "ev": "emir",
-   "qty": 0.03,
-   "entry": 593.28,
-   "stop": 618.71,
-   "lev": 15
-  },
   {
    "at": 1794945206625,
    "id": "TAO|4H|short|32|1794859247420",
@@ -13003,7 +13042,29 @@
    "symbol": "ARXUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9.5 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  {
+   "at": 1798550200788,
+   "id": "CC|4H|long|26|1798549254535",
+   "symbol": "CCUSDT",
+   "ev": "emir",
+   "qty": 334042,
+   "entry": 0.09353,
+   "stop": 0.09068,
+   "lev": 20
+  },
+  {
+   "at": 1798550200788,
+   "id": "CC|4H|long|26|1798549254535",
+   "symbol": "CCUSDT",
+   "ev": "atlandı",
+   "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 16.67 or below to increase the limit. Or manually increase the risk limit tier."
   }
  ],
- "lastError": null
+ "lastError": {
+  "key": "emir E reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Onl",
+  "at": 1798550200788,
+  "notifiedAt": 1798550200788,
+  "n": 1
+ }
 }
