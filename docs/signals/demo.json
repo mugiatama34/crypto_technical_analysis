@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798531202635,
+ "updatedAt": 1798532107100,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9671,6 +9671,51 @@
    "riskTarget": 952.02,
    "leverage": 14,
    "lastAtCreate": 0.10921
+  },
+  "ARX|4H|long|17|1798531248675": {
+   "id": "ARX|4H|long|17|1798531248675",
+   "coin": "ARX",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798531248675,
+   "createdAt": 1798532107100,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.193434,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "ARXUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "skipped",
+   "lv": {
+    "d": 1,
+    "entry": 0.1934,
+    "stop": 0.1846,
+    "tp1": 0.2065,
+    "tp2": 0.2276,
+    "early": 0.1957,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 108184,
+   "riskUsd": 952.0192,
+   "riskTarget": 952.02,
+   "leverage": 14,
+   "lastAtCreate": 0.1989,
+   "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9.5 or below to increase the limit. Or manually increase the risk limit tier."
   }
  },
  "insts": {
@@ -10408,26 +10453,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794944414684,
-   "id": "BCH|4H|short|39|1794932129280",
-   "symbol": "BCHUSDT",
-   "ev": "emir",
-   "qty": 0.25,
-   "entry": 210.42,
-   "stop": 214.31,
-   "lev": 20
-  },
-  {
-   "at": 1794944437354,
-   "id": "LINK|4H|short|38|1794932129280",
-   "symbol": "LINKUSDT",
-   "ev": "emir",
-   "qty": 2.8,
-   "entry": 9.276,
-   "stop": 9.63,
-   "lev": 17
-  },
   {
    "at": 1794944437354,
    "id": "DASH|4H|short|31|1794933928433",
@@ -12960,7 +12985,29 @@
    "entry": 0.10589,
    "stop": 0.101,
    "lev": 14
+  },
+  {
+   "at": 1798532107100,
+   "id": "ARX|4H|long|17|1798531248675",
+   "symbol": "ARXUSDT",
+   "ev": "emir",
+   "qty": 108184,
+   "entry": 0.1934,
+   "stop": 0.1846,
+   "lev": 14
+  },
+  {
+   "at": 1798532107100,
+   "id": "ARX|4H|long|17|1798531248675",
+   "symbol": "ARXUSDT",
+   "ev": "atlandı",
+   "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 9.5 or below to increase the limit. Or manually increase the risk limit tier."
   }
  ],
- "lastError": null
+ "lastError": {
+  "key": "emir E reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Onl",
+  "at": 1798532107100,
+  "notifiedAt": 1798532107100,
+  "n": 1
+ }
 }
