@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798516733999,
+ "updatedAt": 1798517638400,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9295,12 +9295,12 @@
    "sentAt": 1798472732394,
    "createdAt": 1798485976029,
    "paper": {
-    "status": "early",
+    "status": "be",
     "entry": 0.131056,
     "filledAt": 1798488000000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1798516864296,
+    "R": 0.1437015716374266
    },
    "orders": {
     "E": {
@@ -9426,7 +9426,8 @@
      "T1"
     ],
     "paperStatus": "early"
-   }
+   },
+   "paperDone": true
   },
   "ARX|4H|long|19|1798497064678": {
    "id": "ARX|4H|long|19|1798497064678",
@@ -9507,10 +9508,10 @@
      "qty": 565851,
      "price": 0.02378,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798515830096
+     "status": "Filled",
+     "cumExecQty": 565851,
+     "avgPrice": 0.02378,
+     "updatedAt": 1798517197986
     },
     "T2": {
      "link": "bd-cf6810f5ca4ba575-T2",
@@ -9535,7 +9536,13 @@
      "updatedAt": 1798515830463
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 0.02406,
+     "at": 1798517638400,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -9595,7 +9602,8 @@
     "exchangeAt": 1798515788120,
     "paperAt": 1798515000000,
     "minutes": -13
-   }
+   },
+   "stopLevel": 0.02406
   }
  },
  "insts": {
@@ -10333,16 +10341,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794944414684,
-   "id": "TAO|4H|short|32|1794859247420",
-   "symbol": "TAOUSDT",
-   "ev": "emir",
-   "qty": 0.134,
-   "entry": 198.99,
-   "stop": 206.42,
-   "lev": 17
-  },
   {
    "at": 1794944414684,
    "id": "XRP|4H|short|38|1794883531251",
@@ -12886,6 +12884,14 @@
    "price": 0.02406,
    "qty": 1131702,
    "paper": "waiting"
+  },
+  {
+   "at": 1798517638400,
+   "id": "XPL|4H|short|39|1798507841887",
+   "symbol": "XPLUSDT",
+   "ev": "stop",
+   "price": 0.02406,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
