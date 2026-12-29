@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798514924646,
+ "updatedAt": 1798515828968,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9496,14 +9496,41 @@
      "qty": 1131702,
      "price": 0.02406,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798508593856
+     "status": "Filled",
+     "cumExecQty": 1131702,
+     "avgPrice": 0.02406,
+     "updatedAt": 1798515788120
+    },
+    "T1": {
+     "link": "bd-cf6810f5ca4ba575-T1",
+     "at": 1798515828968,
+     "qty": 565851,
+     "price": 0.02378,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-cf6810f5ca4ba575-T2",
+     "at": 1798515828968,
+     "qty": 282925,
+     "price": 0.02282,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-cf6810f5ca4ba575-T3",
+     "at": 1798515828968,
+     "qty": 282926,
+     "price": 0.02198,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1798515828968,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "XPLUSDT",
    "mult": 1,
    "inst": {
@@ -9511,7 +9538,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": -1,
     "entry": 0.02406,
@@ -9527,7 +9554,31 @@
    "riskUsd": 950.6297,
    "riskTarget": 950.63,
    "leverage": 19,
-   "lastAtCreate": 0.02354
+   "lastAtCreate": 0.02354,
+   "fill": {
+    "price": 0.02406,
+    "qty": 1131702,
+    "at": 1798515788120,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 0.02378,
+     "qty": 565851
+    },
+    {
+     "tag": "T2",
+     "price": 0.02282,
+     "qty": 282925
+    },
+    {
+     "tag": "T3",
+     "price": 0.02198,
+     "qty": 282926
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -12809,6 +12860,15 @@
    "entry": 0.02406,
    "stop": 0.0249,
    "lev": 19
+  },
+  {
+   "at": 1798515828968,
+   "id": "XPL|4H|short|39|1798507841887",
+   "symbol": "XPLUSDT",
+   "ev": "dolum",
+   "price": 0.02406,
+   "qty": 1131702,
+   "paper": "waiting"
   }
  ],
  "lastError": null
