@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798527584377,
+ "updatedAt": 1798528488562,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9615,6 +9615,58 @@
     ],
     "paperStatus": "early"
    }
+  },
+  "ALGO|4H|long|31|1798527649349": {
+   "id": "ALGO|4H|long|31|1798527649349",
+   "coin": "ALGO",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798527649349,
+   "createdAt": 1798528488562,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.10589,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-5bbee84232b42a01-E",
+     "at": 1798528488562,
+     "qty": 194687.1,
+     "price": 0.10589,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ALGOUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "0.1",
+    "minQty": 0.1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.10589,
+    "stop": 0.101,
+    "tp1": 0.11228,
+    "tp2": 0.11716,
+    "early": 0.10716,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 194687.1,
+   "riskUsd": 952.0199,
+   "riskTarget": 952.02,
+   "leverage": 14,
+   "lastAtCreate": 0.10921
   }
  },
  "insts": {
@@ -10253,7 +10305,7 @@
    }
   },
   "ALGO": {
-   "at": 1798133145947,
+   "at": 1798528488562,
    "inst": {
     "coin": "ALGO",
     "symbol": "ALGOUSDT",
@@ -10352,13 +10404,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794944414684,
-   "id": "XRP|4H|short|40|1794931250433",
-   "symbol": "XRPUSDT",
-   "ev": "atlandı",
-   "why": "aynı sembolde açık demo işi var"
-  },
   {
    "at": 1794944414684,
    "id": "BCH|4H|short|39|1794932129280",
@@ -12901,6 +12946,16 @@
    "ev": "kapanış",
    "R": 0.146,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1798528488562,
+   "id": "ALGO|4H|long|31|1798527649349",
+   "symbol": "ALGOUSDT",
+   "ev": "emir",
+   "qty": 194687.1,
+   "entry": 0.10589,
+   "stop": 0.101,
+   "lev": 14
   }
  ],
  "lastError": null
