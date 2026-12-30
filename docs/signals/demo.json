@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798657823281,
+ "updatedAt": 1798658728715,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9990,6 +9990,58 @@
    },
    "phase": "skipped",
    "reason": "Bybit sözleşme durumu Closed"
+  },
+  "MMT|4H|long|25|1798658131429": {
+   "id": "MMT|4H|long|25|1798658131429",
+   "coin": "MMT",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798658131429,
+   "createdAt": 1798658728715,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.140163,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-1610e37e0b0b036b-E",
+     "at": 1798658728715,
+     "qty": 170003,
+     "price": 0.1402,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "MMTUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00010",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.1402,
+    "stop": 0.1346,
+    "tp1": 0.1484,
+    "tp2": 0.1539,
+    "early": 0.1418,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 170003,
+   "riskUsd": 952.0168,
+   "riskTarget": 952.02,
+   "leverage": 16,
+   "lastAtCreate": 0.1469
   }
  },
  "insts": {
@@ -10766,18 +10818,23 @@
     "minNotional": 5,
     "maxLev": 25
    }
+  },
+  "MMT": {
+   "at": 1798658728715,
+   "inst": {
+    "coin": "MMT",
+    "symbol": "MMTUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.00010",
+    "qtyStep": "1",
+    "minQty": 1,
+    "minNotional": 5,
+    "maxLev": 25
+   }
   }
  },
  "events": [
-  {
-   "at": 1794951364395,
-   "id": "DASH|4H|short|31|1794933928433",
-   "symbol": "DASHUSDT",
-   "ev": "dolum",
-   "price": 38.25,
-   "qty": 699.3,
-   "paper": "active"
-  },
   {
    "at": 1794951364395,
    "id": "BNB|4H|short|55|1794937535397",
@@ -13325,6 +13382,16 @@
    "symbol": "PUMPUSDT",
    "ev": "atlandı",
    "why": "Bybit sözleşme durumu Closed"
+  },
+  {
+   "at": 1798658728715,
+   "id": "MMT|4H|long|25|1798658131429",
+   "symbol": "MMTUSDT",
+   "ev": "emir",
+   "qty": 170003,
+   "entry": 0.1402,
+   "stop": 0.1346,
+   "lev": 16
   }
  ],
  "lastError": null
