@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798608979590,
+ "updatedAt": 1798609883848,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9925,10 +9925,10 @@
      "qty": 1613590,
      "price": 0.01431,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798596319189,
+     "updatedAt": 1798608980579,
      "cancelAt": 1798608979590
     }
    },
@@ -9941,7 +9941,7 @@
     "qtyStep": "10",
     "minQty": 10
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 0.01431,
@@ -9958,7 +9958,9 @@
    "riskTarget": 952.02,
    "leverage": 16,
    "lastAtCreate": 0.01501,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1798609883848
   }
  },
  "insts": {
@@ -10738,16 +10740,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794949555753,
-   "id": "TIA|4H|short|30|1794949248303",
-   "symbol": "TIAUSDT",
-   "ev": "emir",
-   "qty": 103092.7,
-   "entry": 0.358,
-   "stop": 0.3677,
-   "lev": 20
-  },
   {
    "at": 1794951364395,
    "id": "BCH|4H|short|39|1794932129280",
@@ -13299,6 +13291,13 @@
    "entry": 0.01431,
    "stop": 0.01372,
    "lev": 16
+  },
+  {
+   "at": 1798609883848,
+   "id": "SPK|4H|long|34|1798596055657",
+   "symbol": "SPKUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
