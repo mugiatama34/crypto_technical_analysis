@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798595412832,
+ "updatedAt": 1798596318071,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -9901,6 +9901,58 @@
    "leverage": 16,
    "lastAtCreate": 0.1747,
    "reason": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 8 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  "SPK|4H|long|34|1798596055657": {
+   "id": "SPK|4H|long|34|1798596055657",
+   "coin": "SPK",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798596055657,
+   "createdAt": 1798596318071,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.01431,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-7e7cd4caf9980862-E",
+     "at": 1798596318071,
+     "qty": 1613590,
+     "price": 0.01431,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "SPKUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.000010",
+    "qtyStep": "10",
+    "minQty": 10
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.01431,
+    "stop": 0.01372,
+    "tp1": 0.01544,
+    "tp2": 0.01576,
+    "early": 0.01448,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 1613590,
+   "riskUsd": 952.0181,
+   "riskTarget": 952.02,
+   "leverage": 16,
+   "lastAtCreate": 0.01501
   }
  },
  "insts": {
@@ -10663,16 +10715,23 @@
     "minNotional": 5,
     "maxLev": 20
    }
+  },
+  "SPK": {
+   "at": 1798596318071,
+   "inst": {
+    "coin": "SPK",
+    "symbol": "SPKUSDT",
+    "mult": 1,
+    "status": "Trading",
+    "tick": "0.000010",
+    "qtyStep": "10",
+    "minQty": 10,
+    "minNotional": 5,
+    "maxLev": 25
+   }
   }
  },
  "events": [
-  {
-   "at": 1794946842453,
-   "id": "TAO|4H|short|32|1794859247420",
-   "symbol": "TAOUSDT",
-   "ev": "iptal",
-   "why": "kâğıt expired"
-  },
   {
    "at": 1794949555753,
    "id": "TIA|4H|short|30|1794949248303",
@@ -13224,12 +13283,17 @@
    "symbol": "ALLOUSDT",
    "ev": "atlandı",
    "why": "giriş emri reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Only reduce-only or close-on-trigger orders are allowed. Please adjust your leverage to 8 or below to increase the limit. Or manually increase the risk limit tier."
+  },
+  {
+   "at": 1798596318071,
+   "id": "SPK|4H|long|34|1798596055657",
+   "symbol": "SPKUSDT",
+   "ev": "emir",
+   "qty": 1613590,
+   "entry": 0.01431,
+   "stop": 0.01372,
+   "lev": 16
   }
  ],
- "lastError": {
-  "key": "emir E reddedildi: 110090 The combined value of positions and orders has reached the limit of the current risk tier. Onl",
-  "at": 1798595412832,
-  "notifiedAt": 1798595412832,
-  "n": 1
- }
+ "lastError": null
 }
