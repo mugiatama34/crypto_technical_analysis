@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798663252456,
+ "updatedAt": 1798664156897,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10014,10 +10014,10 @@
      "qty": 170003,
      "price": 0.1402,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798658730246,
+     "updatedAt": 1798663253448,
      "cancelAt": 1798663252456
     }
    },
@@ -10030,7 +10030,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 0.1402,
@@ -10047,7 +10047,9 @@
    "riskTarget": 952.02,
    "leverage": 16,
    "lastAtCreate": 0.1469,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1798664156897
   }
  },
  "insts": {
@@ -10841,15 +10843,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794951364395,
-   "id": "BNB|4H|short|55|1794937535397",
-   "symbol": "BNBUSDT",
-   "ev": "dolum",
-   "price": 593.28,
-   "qty": 39.32,
-   "paper": "active"
-  },
   {
    "at": 1794951364395,
    "id": "TIA|4H|short|30|1794949248303",
@@ -13398,6 +13391,13 @@
    "entry": 0.1402,
    "stop": 0.1346,
    "lev": 16
+  },
+  {
+   "at": 1798664156897,
+   "id": "MMT|4H|long|25|1798658131429",
+   "symbol": "MMTUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
