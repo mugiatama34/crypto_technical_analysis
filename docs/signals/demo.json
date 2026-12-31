@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798758209645,
+ "updatedAt": 1798759113678,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10454,6 +10454,58 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1798746457458
+  },
+  "ENA|4H|long|26|1798758932664": {
+   "id": "ENA|4H|long|26|1798758932664",
+   "coin": "ENA",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798758932664,
+   "createdAt": 1798759113678,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.11779,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-c949e5821be513ac-E",
+     "at": 1798759113678,
+     "qty": 264365,
+     "price": 0.11779,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "ENAUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.11779,
+    "stop": 0.11418,
+    "tp1": 0.12319,
+    "tp2": 0.12935,
+    "early": 0.1192,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 264365,
+   "riskUsd": 954.3577,
+   "riskTarget": 954.36,
+   "leverage": 20,
+   "lastAtCreate": 0.12271
   }
  },
  "insts": {
@@ -11247,16 +11299,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794976757651,
-   "id": "ETH|4H|short|42|1794976239017",
-   "symbol": "ETHUSDT",
-   "ev": "emir",
-   "qty": 10.78,
-   "entry": 1898.59,
-   "stop": 1992.82,
-   "lev": 13
-  },
   {
    "at": 1794977667646,
    "id": "DASH|4H|short|31|1794933928433",
@@ -13803,6 +13845,16 @@
    "symbol": "ENAUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1798759113678,
+   "id": "ENA|4H|long|26|1798758932664",
+   "symbol": "ENAUSDT",
+   "ev": "emir",
+   "qty": 264365,
+   "entry": 0.11779,
+   "stop": 0.11418,
+   "lev": 20
   }
  ],
  "lastError": null
