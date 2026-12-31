@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798675909206,
+ "updatedAt": 1798676812768,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10050,6 +10050,58 @@
    "cancelWhy": "kâğıt missed",
    "reason": "kâğıt missed",
    "closedAt": 1798664156897
+  },
+  "VVV|4H|long|27|1798676148548": {
+   "id": "VVV|4H|long|27|1798676148548",
+   "coin": "VVV",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798676148548,
+   "createdAt": 1798676812768,
+   "paper": {
+    "status": "waiting",
+    "entry": 35.551,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-9f0f09c3746ee839-E",
+     "at": 1798676812768,
+     "qty": 588.02,
+     "price": 35.551,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "VVVUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.0010",
+    "qtyStep": "0.01",
+    "minQty": 0.01
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 35.551,
+    "stop": 33.932,
+    "tp1": 37.979,
+    "tp2": 39.947,
+    "early": 35.977,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 588.02,
+   "riskUsd": 952.0044,
+   "riskTarget": 952.02,
+   "leverage": 14,
+   "lastAtCreate": 36.5
   }
  },
  "insts": {
@@ -10730,7 +10782,7 @@
    }
   },
   "VVV": {
-   "at": 1798416555234,
+   "at": 1798676812768,
    "inst": {
     "coin": "VVV",
     "symbol": "VVVUSDT",
@@ -10843,15 +10895,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794951364395,
-   "id": "TIA|4H|short|30|1794949248303",
-   "symbol": "TIAUSDT",
-   "ev": "dolum",
-   "price": 0.358,
-   "qty": 103092.7,
-   "paper": "waiting"
-  },
   {
    "at": 1794953177567,
    "id": "TIA|4H|short|30|1794949248303",
@@ -13398,6 +13441,16 @@
    "symbol": "MMTUSDT",
    "ev": "iptal",
    "why": "kâğıt missed"
+  },
+  {
+   "at": 1798676812768,
+   "id": "VVV|4H|long|27|1798676148548",
+   "symbol": "VVVUSDT",
+   "ev": "emir",
+   "qty": 588.02,
+   "entry": 35.551,
+   "stop": 33.932,
+   "lev": 14
   }
  ],
  "lastError": null
