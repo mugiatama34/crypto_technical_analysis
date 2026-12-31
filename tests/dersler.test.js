@@ -79,8 +79,8 @@ test('sayım: 2. ve 4. dalga farklı boydayken kurallı 5\'li "3 parça" sayılm
 test('RSI paneli: biten işlemde kapanıştan sonrası çizilmez; taramanın uyumsuzluğu cümleye girer', async () => {
   const { rsiGorunumu } = await import('../src/ui/sahne/rsi.js'), m = yol(100, [[40, 130], [30, 110], [30, 125], [60, 150]]).map((c) => [c.time, c.open, c.high, c.low, c.close]), v = { mum: m, tf: '1H', yon: 'long', atr: 2 };
   const k = rsiGorunumu({ ...v, kapandi: 100 * S }); assert.equal(k.dizi.length, 113); assert.equal(rsiGorunumu(v).dizi.length, 160);
-  const candles = m.map((c) => ({ time: c[0] })), sg = (kind, direction = 'long') => ({ type: 'divergence', direction, meta: { inds: ['RSI'], kind, a: { i: 70, price: 110 }, b: { i: 100, price: 109 } } });
-  assert.match(rsiGorunumu(v, null, { candles, signals: [sg('regular')] }).metin, /^RSI uyumsuz/); assert.match(rsiGorunumu(v, null, { candles, signals: [sg('hidden')] }).metin, /^Gizli RSI/); assert.equal(rsiGorunumu(v, null, { candles, signals: [sg('regular', 'short')] }).uyumsuz, false);
+  const candles = m.map((c) => ({ time: c[0] })), sg = (kind, direction = 'long', i = 150) => ({ type: 'divergence', direction, meta: { inds: ['RSI'], kind, a: { i: i - 30, price: 110 }, b: { i, price: 109 } } });
+  assert.match(rsiGorunumu(v, null, { candles, signals: [sg('regular')] }).metin, /^RSI uyumsuz/); assert.match(rsiGorunumu(v, null, { candles, signals: [sg('hidden')] }).metin, /^Gizli RSI/); assert.equal(rsiGorunumu(v, null, { candles, signals: [sg('regular', 'short')] }).uyumsuz, false); assert.equal(rsiGorunumu(v, null, { candles, signals: [sg('regular', 'long', 100)] }).uyumsuz, false);   // 59 mum önceki uyumsuzluk çizilmez
 });
 test('X / E: stopu görmüş kurulum listelenmez; şart maddeleri sayıma girmez', async () => {
   const { hocaSay } = await import('../src/scan/hoca.js'); assert.deepEqual(hocaSay({ madde: [{ ok: true, sart: true }, { ok: true }, { ok: null }] }), [1, 0, 1]);
@@ -204,4 +204,11 @@ test('flat: C sınırı A net olmasa da kurulur, sığ Bde yalnız A 5liyken; ek
 test('flat: kayıt satırı eski okumayı da korur', async () => {
   const { hocaSatiri } = await import('../sunucu/cekirdek.mjs'), { hocaKontrol } = await import('../src/scan/hoca.js'), h = hocaKontrol(FLAT(KISA)), r = hocaSatiri({ key: 'A', hoca: h }, 1);
   assert.equal(r.tanim, 4); assert.equal(r.yapi, 'flat'); assert.equal(r.flat, 1); assert.equal(r.madde.yapi, false); assert.equal(r.n, h.n - 1);
+});
+test('RSI çizgisi yalnız bugün işe yarıyorsa çizilir: yeni kırılmış ya da RSI çizgiye yakın', async () => {
+  const { cizilmez } = await import('../src/ui/sahne/rsi.js'), R = new Array(101).fill(50), c = (o) => ({ R: Object.assign([...R], o.R), cizgi: { a: { i: 60, v: 70 }, b: { i: 85, v: 60 }, kirik: null, son: { i: 100, v: 54 }, ...o } });
+  assert.equal(cizilmez(c({}), 1, 100), ''); assert.equal(cizilmez(null, 1, 100), ''); assert.equal(cizilmez({ R, cizgi: null }, 1, 100), '');
+  assert.match(cizilmez(c({ son: { i: 100, v: 61 } }), 1, 100), /uzak/); assert.equal(cizilmez(c({ son: { i: 100, v: 60 } }), 1, 100), '');
+  assert.match(cizilmez(c({ b: { i: 79, v: 60 } }), 1, 100), /^Eski RSI/); assert.match(cizilmez(c({ a: { i: 39, v: 70 } }), 1, 100), /^Eski RSI/);
+  assert.equal(cizilmez(c({ kirik: 80 }), 1, 100), ''); assert.match(cizilmez(c({ kirik: 79 }), 1, 100), /^Eski RSI/); assert.match(cizilmez(c({ kirik: 90, R: { 90: 54 } }), 1, 100), /geri döndü/); assert.equal(cizilmez(c({ kirik: 90, R: { 90: 54 } }), -1, 100), '');
 });

@@ -17,6 +17,11 @@ Aynı sayfa kişisel sunucudan **Fi** adıyla ana ekran uygulaması olarak da a�
 kaydın eklendiği mumun kalanı `ilkMum` ile dakikalık veriden kurulur), (2) yeni Fib kesişimleri (`bot/fibalert.js` kuralı, ilk 50 coin, vars. 1H + 4H,
 15 dakikada bir tarama; fiyat bölgeye girince canlı). Saf mantık `sunucu/cekirdek.mjs`, bildirim şifrelemesi `sunucu/push.mjs`, sayfa tarafı
 `src/ui/fi.js` + `src/sync/server.js` + `sw.js`; test `tests/sunucu.test.js`. GitHub Pages'te `api/` olmadığından bu bölüm görünmez.
+**Süre kuralı** (`src/scan/sure.js`, `sunucu/sure.mjs`, `src/ui/sahne/sure.js`): hocanın "düzeltme en az itki kadar sürmeli" kuralı kartta, ayrıntıda ve takip satırında sayaçtır
+(dolma anı = P1 + itki süresi; tanım `hoca.js` ile aynı; X ve üçgende yok). Takip kaydı `sure` alanını taşır; bekleyen giriş süre dolmadan bitecekse yalnız o kayıtta
+`expireHours` uzar. Süre takipteyken dolunca kayıt başına bir bildirim gider (defter taşı `sure`; kapalı kayıtta, itki ucu aşıldıysa ya da 12 saatten eskiyse gitmez).
+Yalnız gösterim ve hatırlatma: puana, bota, süzgece girmez. Test `tests/sure.test.js`.
+**İç içe sayımlar** (`src/scan/icice.js`, gösterim `src/ui/sahne/icice.js`): aynı coin ve yönde büyük kurulumu tamamlayan küçük dilim kurulumu kartta rozet (`4H › 15m`), ayrıntıda bölüm ve kapalı başlayan çizim katmanıdır. İki bağ: `teyit` (küçüğün başı büyüğün son dönüşünden sonra ve girişine en çok 1 büyük-ATR uzakta) ve `bolge` (girişler arası en çok 0,5 büyük-ATR). Açık olmayan dilimler (1D, 15m) yalnız kartı olan coinlerde, yalnız bağ için taranır; listeye, bildirime ve hoca kaydına girmez. 15m mumu dalga içi sayımdan alınır, 1D saatte bir çekilir. Ölçülmedi: puana, sıraya, süzgece ve bota girmez. Test: `tests/icice.test.js`.
 Sunucu komutları: `phi durum | dene | gunluk | guncelle | adres` (sayfalar 5 dakikada bir kendiliğinden tazelenir; servis kodu `phi guncelle` ile).
 
 ## Devam etmek için (yeni sohbet)

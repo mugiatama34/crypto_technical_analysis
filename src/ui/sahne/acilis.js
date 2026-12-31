@@ -3,17 +3,19 @@ import { D, gorunumK, gorunumW, takiptekiler, takipte, kurulumuTakibeAl, kurulum
 import { sayi, R, yuzde, uzaklik, stopUzak, renk, kurulumHali, eskiMi, zaman, grupla, donusSirasi, adBoy, adKisa, hataMetni, uyarilar, engelMetni } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
 import { bugunSatir, bugunYenile } from './bugun.js?v=1';
+import { sureBlok } from './sure.js?v=1';
 import { uzakStopSatir, uzakStopIds } from './uzakstop.js?v=1';
+import { icRozet } from './icice.js?v=1';
 import { esc } from '../format.js';
 import { hocaSay, gelisAdi } from '../../scan/hoca.js';
 import { donusAdi } from '../../scan/donus.js';
 import { $, $$, S, fi, yon, haber } from './ortak.js?v=1';
 
-const PAY = 70, AR = 34;                                                       // küçük kartın görünen payı
+const PAY = 70, AR = 34, SR_KISA = 490;                                                       // küçük kartın görünen payı
 let odakId = null, odakSira = 0, odakTip = '', altta = false;                         // geri dönünce aynı kart; listeden düştüyse en yakın sıra
 const yerMetni = (k) => ({ bolgede: '<span class="hap">Bölgede</span>', stop: 'stop geçildi', bozuk: 'üçgen bozuldu', hedef: 'hedef 1 geçildi', gecti: `giriş geçildi<br>stopa <b>${yuzde(stopUzak(k))}</b>` }[k.yer] || `girişe <b>${yuzde(uzaklik(k))}</b>`);
 const sag = (k) => (k.tip === 't' && k.R != null ? `<b class="${renk(k.R)}">${R(k.R)}</b>` : yerMetni(k));
-const anMetni = (k) => (k.tip === 't' ? esc(k.durum.replace(/ \(.*\)/, '')) : `${eskiMi(k.fiyatAt, Date.now(), 120e3) ? 'son fiyat ' : ''}${zaman(k.fiyatAt)}`);
+const anMetni = (k) => (k.tip === 't' ? esc(k.durum.replace(/ \(.*\)/, '')) : `${icRozet(k)}${eskiMi(k.fiyatAt, Date.now(), 120e3) ? 'son fiyat ' : ''}${zaman(k.fiyatAt)}`);
 export const nedenAlinamaz = (k) => (k.engel && k.yer !== 'bozuk' ? engelMetni(k.engel) : k.yer === 'stop' ? 'Fiyat stop seviyesini geçti' : k.yer === 'bozuk' ? 'Fiyat C\'yi geçti, üçgen bozuldu' : k.yer === 'hedef' ? 'Fiyat hedef 1\'i geçti' : '');
 /** Takibe al / Takipte / Takibe alınamaz. Nedeni nedenHtml yazar. */
 export function takipDugmesi(k) {
@@ -24,7 +26,7 @@ export const nedenHtml = (k) => { const n = takipte(k) ? '' : nedenAlinamaz(k); 
 export async function takibeAlDokun(b, isle) {
   if (b.disabled) return { error: 'sürüyor' }; b.disabled = true; b.textContent = 'Ekleniyor';
   let r; try { r = await isle(); } catch (e) { r = { error: hataMetni(e.message) }; }
-  if (r.error) { b.disabled = false; b.textContent = 'Takibe al'; haber(`Takibe alınamadı. ${r.error}`); } else haber(r.w ? `${r.w.coin} takibe alındı` : 'Zaten takipte');
+  if (r.error) { b.disabled = false; b.textContent = 'Takibe al'; haber(`Takibe alınamadı. ${r.error}`); } else haber(r.w ? `${r.w.coin} takibe alındı${D.bildirim && D.bildirim !== 'acik' ? '. Bildirim kapalı: Diğer, Bildirimler' : r.w.sure && D.bildirim ? ', süre dolunca haber gelecek' : ''}` : 'Zaten takipte');
   return r;
 }
 /** Kartta tek satır: kaç ders maddesi uyuyor, uymuyor, belli değil; geliş hızı. */
@@ -36,12 +38,12 @@ const uyariL = (k) => (k.tip === 'k' ? uyarilar(k, coindeki(k)).map((x) => x.kis
 const altSatir = (k) => { if (k.tip !== 'k') return ''; const n = nedenHtml(k), u = n ? [] : uyariL(k); return n || (u.length ? `<p class="neden dik">${u.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''); };
 /** Alt satırların kaç satır tutacağı (14 px yazıda harf ≈ 7,2 px). */
 const satirSay = (l, W) => { let n = 1, x = 0; for (const m of l) { const g = m.length * 7.2; if (x && x + 14 + g > W - 28) { n++; x = g; } else x += (x ? 14 : 0) + g; } return n; };
-const BOY = (B, k, W) => { const n = altSatir(k); return Math.max(n ? 84 : 120, B - (k.hoca ? 24 : 0) - (donusVar(k) ? 24 : 0) - 62 - 46 - 18 - 58 - 50 - 16 - (n ? 10 + 19 * (nedenHtml(k) ? 1 : satirSay(uyariL(k), W)) : 0)); };
+const BOY = (B, k, W) => { const n = altSatir(k); return Math.max(n ? 84 : 120, B - (k.hoca ? 24 : 0) - (donusVar(k) ? 24 : 0) - (k.sure ? (B < SR_KISA ? 34 : 58) : 0) - 62 - 46 - 18 - 58 - 50 - 16 - (n ? 10 + 19 * (nedenHtml(k) ? 1 : satirSay(uyariL(k), W)) : 0)); };
 const kucuk = (k, W, B) => grafik(k, { w: W, h: BOY(B, k, W), n: 46, kisa: 1 });
 function kart(k, i, W, B) {
   const t = k.tip === 't';
   return `<article class="kart ${k.yer === 'bolgede' ? 'iceride' : ''}" data-id="${esc(k.id)}" style="height:${B}px" aria-label="${esc(k.coin)} ${k.tf}"><button type="button" class="kbas" data-i="${i}"><span class="ad"><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf}</small>${yon(k.yon)}</span><span class="uz">${sag(k)}</span></button>
-  <div class="kic"><div class="fiy"><span data-f>${sayi(k.fiyat, k.hane)}</span><small data-an>${anMetni(k)}</small></div>${k.hoca ? `<p class="hk" data-hk>${hocaOzet(k)}</p>` : ''}<div data-dn>${donusSatir(k)}</div><div class="gk">${kucuk(k, W, B)}</div>
+  <div class="kic"><div class="fiy"><span data-f>${sayi(k.fiyat, k.hane)}</span><small data-an>${anMetni(k)}</small></div>${k.hoca ? `<p class="hk" data-hk>${hocaOzet(k)}</p>` : ''}<div data-dn>${donusSatir(k)}</div><div data-sr>${sureBlok(k)}</div><div class="gk">${kucuk(k, W, B)}</div>
   <dl class="uc"><div><dt>Giriş</dt><dd>${sayi(k.giris, k.hane)}</dd></div><div><dt>Stop</dt><dd class="eksi">${sayi(k.stop, k.hane)}</dd></div><div><dt>Hedef · ${R(k.rr1)}</dt><dd class="arti">${sayi(k.h1, k.hane)}</dd></div></dl>
   <div class="${t ? 'tekli' : 'ikili'}"><a class="dugme" href="#ayrinti/${k.tip}/${encodeURIComponent(k.id)}">Ayrıntı</a>${t ? '' : `<div class="alt">${takipDugmesi(k)}</div>`}</div><div class="nd">${altSatir(k)}</div></div></article>`;
 }
@@ -99,7 +101,8 @@ export function acilis(git) {
     const gz = getComputedStyle($('#gez')); W = yig.clientWidth - 26;
     const alan = yig.clientHeight - (parseFloat(gz.height) + parseFloat(gz.bottom)) - 6;
     const gerek = us ? (N === 1 ? 108 : 58) : 0;
-    B = Math.round(Math.max(410, Math.min(620, alan - Math.max((N > 2 ? 2 : 1) * PAY + 2 + (F > 0 && F < N ? AR : 0), gerek)))); ekY = us ? Math.ceil(Math.max(0, B + gerek - alan)) : 0; A = Math.round(Math.min(460, B * 0.8)); // A: bir karttan ötekine kaydırma yolu
+    B = Math.round(Math.max(L.some((k) => k.sure) ? 444 : 410, Math.min(620, alan - Math.max((N > 2 ? 2 : 1) * PAY + 2 + (F > 0 && F < N ? AR : 0), gerek)))); ekY = us ? Math.ceil(Math.max(0, B + gerek - alan)) : 0; A = Math.round(Math.min(460, B * 0.8)); // A: bir karttan ötekine kaydırma yolu
+    yig.classList.toggle('kisa', B < SR_KISA);                                 // kısa ekranda süre sayacı tek satır
     akis.style.height = `${tut.clientHeight + (N - 1) * A + ekY}px`; yig.style.clipPath = ekY ? 'inset(-18px 0 -400px)' : '';
     $('.duraklar').innerHTML = L.map((_, i) => `<i class="durak" style="top:${i * A}px"></i>`).join('') + (ekY ? `<i class="durak" style="top:${(N - 1) * A + ekY}px"></i>` : '');
     yig.innerHTML = L.map((k, i) => kart(k, i, W, B)).join('') + (F > 0 && F < N ? `<p class="ara-bas" aria-hidden="true">${UZAK}</p>` : '') + (N === 1 ? `<a class="altnot" style="top:${B + 8 + (us ? 50 : 0)}px" href="#${tip === 'k' ? 'takip' : 'tara'}"><span>${tip === 'k' && F ? 'Başka yaklaşan yok' : ''}</span>${tip === 'k' ? (takiptekiler().length ? `<b>Takipte ${takiptekiler().length} açık işlem ${S.ileri}</b>` : '') : `<b>Kendin tara ${S.ileri}</b>`}</a>` : '') + (us ? `<div class="usy" data-us>${us}</div>` : '');
@@ -138,7 +141,7 @@ export function acilis(git) {
     const y = ham(); if (degisti(y) || (tip === 't' && listeHali() === 'liste')) { git(); return; }
     const m = new Map(y.map((k) => [k.id, k])); L = dizi.map((id) => m.get(id)); const uh = uzakStopSatir(), uv = !!uh !== !!us, uy = uh !== us; us = uh; if (bugunYenile() || uv) yenidenKur(); else if (uy) $('.usy').innerHTML = uh; basYaz(Math.max(0, odak));
     kartlar.forEach((c, i) => {
-      const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k); const hk = $('[data-hk]', c.e); if (hk) hk.innerHTML = hocaOzet(k); $('[data-dn]', c.e).innerHTML = donusSatir(k);
+      const k = L[i]; $('.uz', c.e).innerHTML = sag(k); c.e.classList.toggle('iceride', k.yer === 'bolgede'); $('[data-f]', c.e).textContent = sayi(k.fiyat, k.hane); $('[data-an]', c.e).innerHTML = anMetni(k); const hk = $('[data-hk]', c.e); if (hk) hk.innerHTML = hocaOzet(k); $('[data-dn]', c.e).innerHTML = donusSatir(k); $('[data-sr]', c.e).innerHTML = sureBlok(k);
       const g = $('.gk', c.e); const bh = String(BOY(B, k, W)); if (Math.abs(i - odak) <= 1 || g.dataset.h !== bh || !g.querySelector('svg')) { g.innerHTML = kucuk(k, W, B); g.dataset.h = bh; }
       const a = $('.alt', c.e); if (a && !a.querySelector('[data-al]:disabled')) { const h = takipDugmesi(k); if (a.dataset.h !== h) { a.innerHTML = h; a.dataset.h = h; } $('.nd', c.e).innerHTML = altSatir(k); }
     });

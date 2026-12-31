@@ -6,7 +6,7 @@
 //            kutu: [{ t, t2, lo, hi, ad }], bas: en eski zaman, uclar: ölçeğe girecek fiyatlar, metin: [satır], sayim: [{ ad, hal, metin }] }
 import { legClass } from '../../ew/innerCount.js';
 import { altSayim } from '../../scan/altdilim.js';
-import { tersKanal } from '../../scan/kanal.js';
+import { tersKanal, gidisGelis, KANAL, EN_AZ_GIDIS } from '../../scan/kanal.js';
 import { atr as atrDizi } from '../../data/indicators.js';
 import { fillAtr } from '../../core/zigzag.js';
 import { TIMEFRAMES } from '../../data/okx.js';
@@ -110,7 +110,7 @@ export function katmanOf(sinyal, { mum, atr, hane = 4, plan = [], alt = null, tf
 }
 /**
  * Kanal çizimi: büyük kanal (işlem yönüne ters eğimli, src/scan/kanal.js) ve düzeltmenin kendi küçük kanalı (itki ucu–B çizgisi ile A'dan geçen
- * paraleli; fiyat hâlâ içindeyse). Yalnız gösterim: puana, karta, takibe ve bota girmez (ölçümü docs/arastirma/on-kayit-kanal-yolda.md, geçmedi).
+ * paraleli). İkisi de ancak belirginse çizilir: fiyat iki çizgi arasında yeterince (EN_AZ_GIDIS) sırayla dönmüş, en az KANAL.enAzMum mum sürmüş ve canlı fiyat hâlâ içinde. Yalnız gösterim: puana, karta, takibe ve bota girmez (ölçümü docs/arastirma/on-kayit-kanal-yolda.md, geçmedi).
  * mum: mumlar (sonuncusu açık olabilir); pts: kurulumun dört noktası [{ time, price }] ya da null. Kanal yoksa null.
  */
 export function kanalKatmani({ mum, yon, tf, hane = 4, pts = null, simdi = Date.now() }) {
@@ -119,18 +119,25 @@ export function kanalKatmani({ mum, yon, tf, hane = 4, pts = null, simdi = Date.
   const atr = fillAtr(atrDizi(mum.map((c) => c.high), mum.map((c) => c.low), mum.map((c) => c.close), 14));
   const K = { id: 'kanal', ad: '', grup: 'kanal', renk: RENK.pattern, cizgi: [], nokta: [], seviye: [], kutu: [], metin: [], sayim: [], sinir: [] };
   const cz = (i, p, e, tur) => K.cizgi.push({ tur, p: [{ t: mum[i].time, f: p }, { t: mum[son].time, f: p + e * (son - i) }] });
-  const b = tersKanal({ mum, atr, d, son: kapali });
+  // Belirgin kanal: çizgilerin ikisinden de sırayla dönülmüş, son kapanış ve düzeltmenin %90'ı içeride. Üç noktadan her zaman bir "kanal" geçer; o çizilmez.
+  const D = mum.slice(0, kapali + 1), A_ = atr.slice(0, kapali + 1), belirgin = (enAz, bas, ust, alt, oran = 0) => {
+    const ic = (i) => D[i].close <= ust(i) + 0.5 * A_[i] && D[i].close >= alt(i) - 0.5 * A_[i];
+    if (!ic(kapali) || kapali - bas < KANAL.enAzMum || !(mum[son].close <= ust(son) && mum[son].close >= alt(son)) || gidisGelis({ mum: D, atr: A_, bas, ust, alt }) < enAz) return false;
+    let n = 0; for (let i = bas; i <= kapali; i++) n += ic(i); return n >= oran * (kapali - bas + 1);
+  };
+  let b = tersKanal({ mum, atr, d, son: kapali });
+  if (b) { const on = (i) => b.simdi + b.egim * (i - kapali), ar = (i) => on(i) - d * b.gen; if (!belirgin(EN_AZ_GIDIS.buyuk, b.a.i, d === 1 ? on : ar, d === 1 ? ar : on)) b = null; }
   if (b) {
     const g = d * b.gen, on = b.simdi + b.egim * (son - kapali), [ust, alt] = d === 1 ? [on, on - g] : [on - g, on];
     cz(b.a.i, b.a.price, b.egim, 'ana'); cz(b.a.i, b.a.price - g, b.egim, 'ana'); cz(b.a.i, b.a.price - g / 2, b.egim, 'kesik');
     K.sinir.push(['büyük', ust, alt]);
-    K.metin.push(`Büyük kanal ${d === 1 ? 'alçalıyor' : 'yükseliyor'}: üst çizgisi şu an ${F(ust)}, alt çizgisi ${F(alt)}. Fiyat ${d === 1 ? 'üst' : 'alt'} çizgisinden ${b.on.length} kez döndü.`);
+    K.metin.push(`Büyük kanal ${Math.abs(b.egim) * (kapali - b.a.i) < 0.25 * b.gen ? 'neredeyse yatay' : d === 1 ? 'alçalıyor' : 'yükseliyor'}: üst çizgisi şu an ${F(ust)}, alt çizgisi ${F(alt)}. Fiyat ${d === 1 ? 'üst' : 'alt'} çizgisinden ${b.on.length} kez döndü.`);
   }
   if (pts?.length === 4) {
     const [, P, A, B] = pts.map((p) => ({ i: mum.findIndex((c) => c.time === p.time), price: p.price }));
     if (P.i >= 0 && A.i > P.i && B.i > A.i) {
-      const e = (B.price - P.price) / (B.i - P.i), on = P.price + e * (son - P.i), ar = A.price + e * (son - A.i), pay = 0.5 * atr[son], c = mum[son].close;
-      if (c <= Math.max(on, ar) + pay && c >= Math.min(on, ar) - pay) {
+      const e = (B.price - P.price) / (B.i - P.i), L = (i) => P.price + e * (i - P.i), M = (i) => A.price + e * (i - A.i), on = L(son), ar = M(son);
+      if (belirgin(EN_AZ_GIDIS.kucuk, P.i, (i) => Math.max(L(i), M(i)), (i) => Math.min(L(i), M(i)), 0.9)) {
         cz(P.i, P.price, e, 'ic'); cz(P.i, A.price - e * (A.i - P.i), e, 'ic');
         K.sinir.push(['küçük', Math.max(on, ar), Math.min(on, ar)]);
         K.metin.push(`Küçük kanal düzeltmenin kendisi: üst çizgisi şu an ${F(Math.max(on, ar))}, alt çizgisi ${F(Math.min(on, ar))}.`);

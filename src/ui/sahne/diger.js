@@ -1,5 +1,5 @@
 // Diğer: öteki sayfalara bağlantılar, telefon bildirimi ekranı, ekran görüntüsü yorumu.
-import { D, ayarla, sunucuVar, ayarDegisti } from './durum.js?v=1';
+import { D, yay, ayarla, sunucuVar, ayarDegisti } from './durum.js?v=1';
 import { analyzeScreenshot } from '../screenshot.js';
 import { bulutAc } from './takip.js?v=1';
 import { loadCloud } from '../../sync/cloud.js';
@@ -12,6 +12,13 @@ const yukle = import('../fi.js?v=2').then((m) => { F = m; return m; });
 yukle.catch((e) => console.warn('Fi bildirimi:', e.message));
 /** Telefonun bildirim servisi yanıt vermezse ekran beklemez. */
 const izinDurumu = (m) => Promise.race([m.durum().catch(() => 'okunamadi'), new Promise((r) => setTimeout(() => r('okunamadi'), 5000))]);
+/** D.bildirim: bu telefona takip haberi gelir mi? 'acik' | 'kapali' | null (bilinmiyor). Süre sayacı ve takip ekranı söz vermeden önce buna bakar. */
+export async function bildirimBak() {
+  if (!await sunucuVar()) return; const m = await yukle, [d, a] = await Promise.all([izinDurumu(m), m.ayarOku().catch(() => null)]);
+  const y = d === 'okunamadi' || !a ? null : d === 'acik' && a.takip ? 'acik' : 'kapali'; if (y !== D.bildirim) { D.bildirim = y; yay('bildirim'); }
+}
+const bakSessiz = () => bildirimBak().catch(() => {});
+bakSessiz(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') bakSessiz(); });
 const DURUM = { okunamadi: 'Durum okunamadı',  acik: 'Açık', kapali: 'Kapalı', engelli: 'İzin kapalı', anaEkran: 'Ana ekrana eklemek gerekiyor', yok: 'Bu tarayıcı desteklemiyor' };
 
 export function diger() {
@@ -36,9 +43,9 @@ export function bildirim() {
     const m = await yukle, [d, a] = await Promise.all([izinDurumu(m), m.ayarOku().catch(() => null)]); if (birakildi) return;
     const ust = d === 'acik' || d === 'kapali' ? anahtar('Bu telefona bildirim', DURUM[d], 'data-izin', d === 'acik')
       : d === 'anaEkran' ? '<div class="metin adim"><b>Bildirim için Fi\'yi ana ekrana ekle</b><ol><li>Safari\'de Paylaş düğmesine dokun</li><li>Ana Ekrana Ekle\'yi seç</li><li>Fi\'yi ana ekrandaki simgesinden aç, buraya dön</li></ol></div>' : `<p class="metin">${NEDEN[d]}</p>`;
-    ic.innerHTML = `${ust}${a ? `<div class="${d === 'acik' ? '' : 'soluk'}"><p class="grup">Sunucu neyi izlesin?</p>${d === 'acik' ? '' : '<p class="metin alt0">Bu telefona bildirim gelmez. Ayarlar yine değiştirilebilir ve bildirimi açık öbür cihazlarında geçerli olur.</p>'}${anahtar('Takip listem', 'Takibe aldığın işlemde giriş, erken hedef, hedef ve stop görülünce haber verir', 'data-ayar="takip"', a.takip)}${anahtar('Yeni kurulumlar', 'Fiyat bir Fib bölgesine yaklaşınca haber verir; Kurulum ekranını da besler', 'data-ayar="tarama"', a.tarama)}
+    ic.innerHTML = `${ust}${a ? `<div class="${d === 'acik' ? '' : 'soluk'}"><p class="grup">Sunucu neyi izlesin?</p>${d === 'acik' ? '' : '<p class="metin alt0">Bu telefona bildirim gelmez. Ayarlar yine değiştirilebilir ve bildirimi açık öbür cihazlarında geçerli olur.</p>'}${anahtar('Takip listem', 'Takibe aldığın işlemde giriş, erken hedef, hedef ve stop görülünce, düzeltme süresi dolunca haber verir', 'data-ayar="takip"', a.takip)}${anahtar('Yeni kurulumlar', 'Fiyat bir Fib bölgesine yaklaşınca haber verir; Kurulum ekranını da besler', 'data-ayar="tarama"', a.tarama)}
       ${a.tarama ? `<div class="dilim"><p class="kucuk">Zaman dilimleri, yalnız yeni kurulumlar için. Takip listeni etkilemez.</p><div class="cips">${['15m', '1H', '4H'].map((t) => `<button type="button" data-tf="${t}" aria-pressed="${a.tfs.includes(t)}">${t}</button>`).join('')}</div>${a.tfs.includes('15m') ? '<p class="kucuk">15m açıkken günde yaklaşık 40 bildirim gelir.</p>' : ''}</div>` : ''}</div>` : '<p class="metin">Ayarlar okunamadı.</p>'}${d === 'acik' ? satir('Deneme bildirimi gönder', '', 'data-dene') : ''}`;
-    ic.dataset.a = JSON.stringify(a);
+    ic.dataset.a = JSON.stringify(a); bakSessiz();
   };
   const yaz = async (y) => { const a = { ...JSON.parse(ic.dataset.a || '{}'), ...y }; hata(''); try { await F.ayarYaz({ takip: a.takip, tarama: a.tarama, tfs: a.tfs }); ayarDegisti(); } catch (e) { hata(`Kaydedilemedi. ${hataMetni(e.message, 'Fi sunucusuna')}`); } await ciz(); };
   kok.firstChild.addEventListener('change', async (e) => {

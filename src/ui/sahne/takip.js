@@ -2,6 +2,7 @@
 import { D, gorunumW, isOpen, takipYenile, takipEsitle, kapananlariSil, elleEkle, elleOku, coinFiyati, gorunumK, iceAktar, esitHata } from './durum.js?v=1';
 import { sayi, haneOf, R, yuzde, konum, stopUzak, renk, doluluk, zaman, adBoy, adKisa, kurulumHali } from './bicim.js?v=1';
 import { esc } from '../format.js';
+import { sureBlok } from './sure.js?v=1';
 import { nedenAlinamaz } from './acilis.js?v=1';
 import { WATCH_TAGS, num } from '../../watch/watch.js?v=12';
 import { mountCloudForm } from '../../sync/cloud-ui.js';
@@ -14,8 +15,8 @@ const bekleyen = (k) => [k.yer === 'bolgede' ? 'Bölgede' : k.yer === 'gecti' ? 
 const cizgi = (x, ad, sol, ek = '') => `<i class="cen${ek}" style="left:${Math.min(x, 97).toFixed(1)}%">${ad ? `<em class="${sol ? 'sol' : ''}">${ad}</em>` : ''}</i>`;
 function dol(k) {
   const o = doluluk(k), y = (p) => doluluk(k, p) * 100, g = y(k.giris), h = y(k.h1), kay = o != null && !k.bekliyor, solG = g > 16, solH = h > 76, [b, alt] = k.bekliyor ? bekleyen(k) : [k.R == null ? '–' : R(k.R), kisa(k)];
-  return `<a class="dol" data-id="${esc(k.id)}" href="${adres(k)}" style="--uc:${(k.R ?? 0) < 0 ? '#ff5c70' : '#3ddc97'}">${kay ? `<i class="su" style="width:${(o * 100).toFixed(1)}%"></i>` : ''}${cizgi(g, 'giriş', solG)}${cizgi(h, solH && h - g < 22 ? '' : k.h2 === k.h1 ? 'hedef' : 'hedef 1', solH)}${k.erken ? cizgi(y(k.erken), '', 0, ' er') : ''}
-  <span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${etiket(k)}</small></span><span class="s"><b class="${k.bekliyor ? 'bk' : renk(k.R)}">${b}</b><small>${alt}</small></span></a>`;
+  return `<a class="dol${k.sure ? ' sreli' : ''}" data-id="${esc(k.id)}" href="${adres(k)}" style="--uc:${(k.R ?? 0) < 0 ? '#ff5c70' : '#3ddc97'}">${kay ? `<i class="su" style="width:${(o * 100).toFixed(1)}%"></i>` : ''}${cizgi(g, 'giriş', solG)}${cizgi(h, solH && h - g < 22 ? '' : k.h2 === k.h1 ? 'hedef' : 'hedef 1', solH)}${k.erken ? cizgi(y(k.erken), '', 0, ' er') : ''}
+  <span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${etiket(k)}</small></span><span class="s"><b class="${k.bekliyor ? 'bk' : renk(k.R)}">${b}</b><small>${alt}</small></span>${sureBlok(k)}</a>`;
 }
 const kapanan = (k) => `<a class="kapali" href="${adres(k)}"><span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${etiket(k)}</small></span><span class="s"><b class="${renk(k.R)}">${k.R == null ? '–' : R(k.R)}</b><small>${kisa(k)}</small></span></a>`;
 let kapAcik = false;
@@ -28,12 +29,13 @@ export function takip(git) {
   const al = D.kur.liste.some((x) => !nedenAlinamaz(gorunumK(x))), bil = ['liste', 'bos'].includes(kurulumHali(D.kur));
   const bosAcik = al ? ['Bir kurulumda "Takibe al"a dokun ya da kendi işlemini ekle.', 'kurulum', 'Kurulumlara git'] : [`${bil ? 'Şu an takibe alınabilecek kurulum yok. ' : ''}Kendin tarayabilir ya da işlemini elle ekleyebilirsin.`, 'tara', 'Kendin tara'];
   kok.innerHTML = `<main class="sayfa">${bas}${!D.watch.length ? '<div class="bos ic"><h2>Takip listen boş</h2><p class="kucuk">' + bosAcik[0] + '</p><a class="dugme bir" href="#' + bosAcik[1] + '">' + bosAcik[2] + '</a><button type="button" class="dugme" data-ekle>Elle işlem ekle</button></div>'
-    : `${A.length ? `<p class="aciklama" role="status">${not()}</p><div class="dolan">${A.map(gorunumW).map(dol).join('')}</div>` : '<p class="metin">Açık işlem yok.</p>'}${K.length ? `<details data-kap ${kapAcik ? 'open' : ''}><summary class="sat">Kapananlar<span>${K.length} ${S.ileri}</span></summary>${K.map(gorunumW).map(kapanan).join('')}</details>` : ''}`}</main>`;
+    : `${A.length ? `<p class="aciklama" role="status">${not()}</p><p class="kucuk bilk" ${D.bildirim === 'kapali' ? '' : 'hidden'}>Bildirim kapalı, takipten haber gelmez. <a class="ba" href="#bildirim">Bildirimi aç</a></p><div class="dolan">${A.map(gorunumW).map(dol).join('')}</div>` : '<p class="metin">Açık işlem yok.</p>'}${K.length ? `<details data-kap ${kapAcik ? 'open' : ''}><summary class="sat">Kapananlar<span>${K.length} ${S.ileri}</span></summary>${K.map(gorunumW).map(kapanan).join('')}</details>` : ''}`}</main>`;
   kok.firstChild.addEventListener('click', (e) => { if (e.target.closest('[data-ekle]')) ekleAc(); else if (e.target.closest('[data-liste]')) listeAc(); });
   $('[data-kap]')?.addEventListener('toggle', (e) => { kapAcik = e.target.open; });
   return {
     ids: () => A.map((w) => w.instId),
     guncelle: (tur) => {
+      if (tur === 'bildirim') { const e = $('.bilk'); if (e) e.hidden = D.bildirim !== 'kapali'; return; }
       if (tur === 'kurulum' && !D.watch.length) { git(); return; }
       if (!['takip', 'fiyat', 'hane', 'bulut'].includes(tur)) return;
       if (imza() !== ilk) { const y = scrollY; git(); scrollTo(0, y); return; }
@@ -87,7 +89,7 @@ export function ekleAc() {
 export function listeAc() {
   const ks = D.watch.filter((w) => !isOpen(w)).length;
   yaprakAc('Takip listesi', `${satir('Bugün ne oldu', 'Bugünkü olaylar ve toplam R', 'data-bugun')}${satir('Şimdi güncelle', '', 'data-is="yenile"')}${satir('Kapananları sil', ks ? `${ks} kayıt` : 'Kapanan kayıt yok', `data-is="sil" ${ks ? '' : 'disabled'}`)}${satir('Dışa aktar', 'JSON dosyası', `data-is="disa" ${D.watch.length ? '' : 'disabled'}`)}<label class="sat"><span>İçe aktar<small>Aynı kayıtlar atlanır</small></span><span>${S.ileri}</span><input type="file" accept="application/json,.json" class="gizli"></label>${satir('Bulut kaydı', '', 'data-is="bulut"')}
-    <p class="metin">Seviyeler takibe alındığı anda dondurulur. Bekleyen giriş 4H'de 72, öteki dilimlerde 24 saat geçerlidir. Sayfa açıkken 5 dakikada bir yenilenir.${D.esit ? `<br>${esc(D.esit)}` : ''}</p>`, {
+    <p class="metin">Seviyeler takibe alındığı anda dondurulur. Bekleyen giriş 4H'de 72, öteki dilimlerde 24 saat geçerlidir; düzeltme süresi daha geç doluyorsa o kayıtta uzar. Sayfa açıkken 5 dakikada bir yenilenir.${D.esit ? `<br>${esc(D.esit)}` : ''}</p>`, {
     kur: (k) => {
       k.addEventListener('click', async (e) => {
         const is = e.target.closest('[data-is]')?.dataset.is;

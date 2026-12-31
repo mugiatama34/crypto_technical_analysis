@@ -685,3 +685,11 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - Açık eski sahte kayıt kendiliğinden baştan hesaplanır (`sahteErken`); kapananlar için tek seferlik `sunucu/onar-erken.mjs` (yedekli; servis dururken `--yaz`).
 - Bot değişmedi (`trackPlan` aynı). Telegram takip yolu dakikalık mum istemez: dolum mumunda hedefi yalnız kapanışla sayar (temkinli).
 - Kontrol: 8 şüpheli kayıt ayrı bir betiğin 1 dakikalık okumasıyla aynı sonucu verdi. Test: `tests/dolum.test.js`.
+
+## 31.12.2026 — Fi: süre sayacı ve bildirimi, iç içe sayımlar, kanal ve RSI çizgisi sadeleşti (kullanıcı istedi)
+- **Süre kuralı görünür:** kart, ayrıntı ve takip satırında "Düzeltme 1,4 / 3,5 gün · 2,1 gün kaldı". Takipteyken dolunca kayıt başına bir bildirim; bekleyen girişin süresi yetmiyorsa yalnız o kayıtta uzar.
+  Saklı noktası olan eski açık kayıtlar da tamamlanır. X ve üçgende kural yok. Bildirim kapalıysa ekran söyler (`D.bildirim`). Kod: `src/scan/sure.js`, `sunucu/sure.mjs`, `src/ui/sahne/sure.js`.
+- **İç içe sayımlar:** `src/scan/icice.js`. Son 10 günde (58 coin, 3 saatlik adım) 9 eşleşme: 5 teyit, 4 aynı bölge. Aynı itkinin iki dilimde görünmesi bağ sayılmaz. İşe yaradığı ölçülmedi.
+- **Kanal** yalnız belirginse: iki çizgi arasında sırayla en az 4 (büyükte 5) dönüş, en az 20 mum, canlı fiyat içeride. Aynı 10 günde 315 kurulumun %73'ünden %21'ine indi. Ölçülen `tersKanal` tanımı değişmedi.
+- **RSI çizgisi** yalnız son 20 mumda kırılmış ve geri dönmemişse ya da RSI'a en çok 10 puan uzaksa. Kurulumlarda %38 → %15. Hoca maddesinin hesabı değişmedi.
+- Hepsi yalnız gösterim ve hatırlatma: puana, süzgece ve bota girmez. Test: `tests/sure.test.js`, `tests/icice.test.js`, `tests/kanal.test.js`, `tests/dersler.test.js`.

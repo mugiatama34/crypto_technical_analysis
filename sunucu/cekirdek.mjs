@@ -6,6 +6,8 @@ import { hocaSay, gelisAdi } from '../src/scan/hoca.js';
 import { uyarilar } from '../src/ui/sahne/bicim.js';
 import { kurulumSirala } from '../src/scan/setups.js';
 import { TIMEFRAMES } from '../src/data/okx.js';
+import { sureAdimi } from './sure.mjs';
+import { icZincir } from '../src/scan/icice.js';
 
 export const AYAR0 = Object.freeze({ takip: true, tarama: true, tfs: ['1H', '4H'], coinler: [] });
 /** coinler: kişinin kendi listesi; hacim sırasına bakılmadan taranır (en çok 40). */
@@ -58,9 +60,9 @@ export function takipAdimi(belge, defter, mumlar, now, altMumlar = new Map(), do
   belge = { ...belge, items: belge.items.map((w) => {
     const y = ilkEkle(w, altMumlar, now); if (y !== w) ek = true; return y;
   }) };
-  const r = stepDoc({ ...belge, meta: { watchNotify: { sent: defter } } }, mumlar, now, { alt: dolum });
-  const ayni = JSON.stringify(r.doc.meta.watchNotify.sent) === JSON.stringify(defter);
-  return { belge: { items: r.doc.items, deleted: r.doc.deleted }, defter: r.doc.meta.watchNotify.sent, notlar: r.notes, degisti: r.changed || !ayni || ek };
+  const r = stepDoc({ ...belge, meta: { watchNotify: { sent: defter } } }, mumlar, now, { alt: dolum }), s = sureAdimi(r.doc.items, r.doc.meta.watchNotify.sent, mumlar, now);   // s: düzeltme süresi dolanlar
+  const ayni = JSON.stringify(s.defter) === JSON.stringify(defter);
+  return { belge: { items: r.doc.items, deleted: r.doc.deleted }, defter: s.defter, notlar: [...r.notes, ...s.notlar], degisti: r.changed || !ayni || ek };
 }
 
 export const fiyat = (p) => {
@@ -76,7 +78,7 @@ export function kurulumBildirimi(a, k = null, ayni = []) {
   const hoca = k?.hoca, u = k ? uyarilar(k, ayni) : [], s = a.sig, gecti = a.stage !== 'zone' && (s.direction === 'long' ? a.price < s.entry : a.price > s.entry), uzak = (Math.abs(a.price - s.entry) / s.entry) * 100;
   return {
     baslik: `${a.coin} ${a.tf} ${yon(s.direction)}: ${a.stage === 'zone' ? 'fiyat bölgede' : gecti ? 'giriş geçildi' : 'bölgeye yaklaşıyor'}`,
-    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}${hoca ? `\nHoca: ${hocaSay(hoca).map((n, i) => n && `${n} ${['uyuyor', 'uymuyor', 'belirsiz'][i]}`).filter(Boolean).join(', ')}; ${gelisAdi(hoca).toLocaleLowerCase('tr-TR')}` : ''}${u.length ? `\nDikkat: ${u.map((x) => x.bil).join(', ')}` : ''}\nFib kesişimi, bakılacak yer; sinyal değil.`,
+    govde: `Bölge ${fiyat(s.entry)}${a.stage === 'zone' ? '' : ` (%${uzak.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} uzakta)`} · Stop ${fiyat(s.stop)} · Hedef ${fiyat(s.target)}${hoca ? `\nHoca: ${hocaSay(hoca).map((n, i) => n && `${n} ${['uyuyor', 'uymuyor', 'belirsiz'][i]}`).filter(Boolean).join(', ')}; ${gelisAdi(hoca).toLocaleLowerCase('tr-TR')}` : ''}${u.length ? `\nDikkat: ${u.map((x) => x.bil).join(', ')}` : ''}${k?.ic?.length ? `\nİç içe: ${icZincir(k)}, aynı yönde` : ''}\nFib kesişimi, bakılacak yer; sinyal değil.`,
     etiket: `kurulum-${a.key}`, adres: `index.html#ayrinti/k/${encodeURIComponent(a.key)}`,
   };
 }

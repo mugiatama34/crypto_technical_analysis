@@ -35,3 +35,15 @@ export function tersKanal({ mum, atr, d, son = mum.length - 1 }, o = KANAL) {
 }
 /** Ön çizgi giriş ile hedef arasında mı (ikisi de hariç). */
 export const yolda = (k, d, giris, hedef) => !!k && d * (k.simdi - giris) > 0 && d * (hedef - k.simdi) > 0;
+/** Çizilecek kanalda fiyat iki çizgi arasında en az bu kadar kez sırayla dönmüş olmalı. Küçüğün üç noktası kanalı kurar, dördüncüsü doğrular; büyükte ön çizgi zaten üç dönüş ister. Yalnız gösterim eşiği. */
+export const EN_AZ_GIDIS = { buyuk: 5, kucuk: 4 };
+/** Dönüşler sırayla kaç kez karşı çizgiye geçmiş: üst, alt, üst, alt → 4. Aynı çizgideki art arda dönüşler bir sayılır; çizgiyi fitille aşan dönüş de değmiştir (tersKanal'ın arka çizgisi gibi). ust / alt: mum → çizginin fiyatı. */
+export function gidisGelis({ mum, atr, bas = 0, ust, alt }, o = KANAL) {
+  const { pivots, tentative } = zigzag(mum, atr, o.k); let n = 0, once = null;
+  for (const p of tentative ? [...pivots, tentative] : pivots) {
+    if (p.i < bas) continue;
+    const y = p.type === 'H' && p.price >= ust(p.i) - o.tolAtr * atr[p.i] ? 'u' : p.type === 'L' && p.price <= alt(p.i) + o.tolAtr * atr[p.i] ? 'a' : null;
+    if (y && y !== once) { n++; once = y; }
+  }
+  return n;
+}

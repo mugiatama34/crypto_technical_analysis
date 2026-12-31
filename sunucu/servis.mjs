@@ -15,6 +15,7 @@ import { watchGroups, dolumMumlari } from '../src/watch/refresh.js?v=1';
 import { isOpen } from '../src/watch/watch.js?v=12';
 import { fibAlerts, clustersOf, FIB_ALERT_DEFAULTS } from '../bot/fibalert.js';
 import { hepsiAlt, kurulumSirala, ayir, FI_KURAL } from '../src/scan/setups.js';
+import { icIceBagla, gizliTarayici } from '../src/scan/icice.js';
 
 const env = process.env, DEPO = env.FI_DEPO || '/var/lib/fi', ILK = +(env.FI_ILK || 50), ILETISIM = env.FI_ILETISIM || 'https://example.com';
 mkdirSync(DEPO, { recursive: true });
@@ -76,7 +77,7 @@ async function gecis() {
 }
 
 // ---------- yeni kurulumlar (Fib kesişimi 0,618×1,272; bot/fibalert.js ile aynı kural) ----------
-let bolgeler = [], kurulumlar = [], uzakStop = [], coinler = [], taramaSuruyor = false;
+let bolgeler = [], kurulumlar = [], uzakStop = [], gizli = [], coinler = [], taramaSuruyor = false;
 const satir = async (c, tf) => { const r = await getCandles(c.instId, TIMEFRAMES[tf], barsFor(tf)); return { coin: c.coin, instId: c.instId, tf, candles: r.candles, live: r.live }; };
 // Hoca kontrolünün ileriye dönük kaydı: kurulum bölgede ilk görüldüğünde işaretleri saklanır. Yalnız ölçüm için; bildirimi ve listeyi etkilemez.
 let kayitli = null;
@@ -89,7 +90,10 @@ function hocaKaydet(l, now) {
   } catch (e) { log(`hoca kaydı: ${e.message}`); }
 }
 // Dalgaların içi alt dilimde sayılır (4H → 1H, 15m · 1H → 15m, 5m); yalnız kurulumu olan satır için çekilir.
-const altli = (s, sure = 5000) => hepsiAlt(s, async (d, n) => { const r = await getCandles(s.instId, TIMEFRAMES[d], n); return r.live ? [...r.candles, r.live] : r.candles; }, FI_KURAL, sure);
+const altli = (s, sure = 5000) => hepsiAlt(s, async (d, n) => { const r = await icice.altMum(s.instId, d, n); return r.live ? [...r.candles, r.live] : r.candles; }, FI_KURAL, sure);
+// İç içe sayımlar: açık olmayan dilimler (1D, 15m) yalnız kartı olan coinlerde, yalnız bağ için bakılır. `gizli` listeye, bildirime ve hoca kaydına girmez.
+const icice = gizliTarayici((instId, tf, n) => getCandles(instId, TIMEFRAMES[tf], n));
+const bagli = () => icIceBagla(kurulumlar, gizli, kurulumSirala(kurulumlar));
 const arada = new Map();                                                 // tarama sürerken bolgeyeBak'ın yenilediği satırlar
 async function tara() {
   if (taramaSuruyor || !ayar.tarama) return;
@@ -107,16 +111,17 @@ async function tara() {
     const m = await getSozlesmeler().catch(() => null);          // fiyat hanesi Bybit'in fiyat adımından
     const yeni = [], son = Date.now() + 25e3; arada.clear();         // alt dilimler toplam en çok 25 sn bekletir
     for (let i = 0; i < satirlar.length; i += 6) yeni.push(...(await Promise.all(satirlar.slice(i, i + 6).map((s) => altli(s, Math.min(5000, son - Date.now()))))).flat());
+    const gz = await icice.ara(ayir(yeni).kartlar, ayar.tfs), ekIstek = icice.ek;
     for (const [a, l] of arada) { const [c, tf] = a.split('|'); yeni.splice(0, yeni.length, ...yeni.filter((k) => k.coin !== c || k.tf !== tf), ...l); }
     // Stopu uzak olanlar ayrı listede: bildirime ve hoca kaydına girmez
-    ({ kartlar: kurulumlar, uzakStop } = ayir(yeni.map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null }))));
+    ({ kartlar: kurulumlar, uzakStop } = ayir(yeni.map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null })))); gizli = gz;
     const alarmlar = tekBildirim(bildirilecekler(adaylar, kurulumlar, tarama).filter((a) => a.stage === 'zone' || !tarama.fibAlerts[a.key]?.stages?.includes('zone')), kurulumlar, tarama);
     hocaKaydet(kurulumlar, now);
     yaz('tarama.json', tarama);
     Object.assign(canli, { taramaBitti: now, taramaSn: Math.round((now - t0) / 1000), coin: coinler.length, hata: hata || null });
-    log(`tarama: ${satirlar.length} satır, ${hata} hata, ${canli.taramaSn} sn, bölge ${bolgeler.length}, ${ilk ? `ilk tur, ${alarmlar.length} kurulum sessizce işaretlendi` : `${alarmlar.length} bildirim`}`);
+    log(`tarama: ${satirlar.length} satır, ${hata} hata, ${canli.taramaSn} sn, bölge ${bolgeler.length}, iç içe ${ekIstek} ek istek, ${ilk ? `ilk tur, ${alarmlar.length} kurulum sessizce işaretlendi` : `${alarmlar.length} bildirim`}`);
     abonelikYenile();
-    if (!ilk) for (const b of ozetle(alarmlar, 3, kurulumlar)) await bildir(b);
+    if (!ilk) for (const b of ozetle(alarmlar, 3, bagli())) await bildir(b);
   } catch (e) { canli.hata = e.message; log(`tarama: ${e.message}`); } finally { taramaSuruyor = false; }
 }
 const sonBakis = new Map();
@@ -125,13 +130,14 @@ async function bolgeyeBak(b) {                                          // canl�
   sonBakis.set(b.key, Date.now());
   try {
     const s = await satir(b, b.tf);
-    const hepsi = (await altli(s)).map((x) => ({ ...x, hane: [...kurulumlar, ...uzakStop].find((y) => y.coin === x.coin)?.hane ?? null })), { kartlar: k, uzakStop: u } = ayir(hepsi);
+    const hepsi = (await altli(s)).map((x) => ({ ...x, hane: [...kurulumlar, ...uzakStop].find((y) => y.coin === x.coin)?.hane ?? null })), { kartlar: k, uzakStop: u } = ayir(hepsi), gz = k.length ? await icice.ara(k, ayar.tfs, 2000) : [];
+    if (gz.length) gizli = [...gizli.filter((x) => x.coin !== b.coin), ...gz];
     arada.set(`${b.coin}|${b.tf}`, hepsi); uzakStop = [...uzakStop.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...u]; kurulumlar = [...kurulumlar.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...k]; hocaKaydet(k, Date.now());
     const adaylar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf], fib: FI_KURAL.fib }), alarmlar = tekBildirim(bildirilecekler(adaylar, k, tarama), kurulumlar, tarama);
     if (adaylar.length) yaz('tarama.json', tarama);
     if (!alarmlar.length) return;
     log('canlı: bölge bildirimi');
-    for (const x of ozetle(alarmlar, 3, kurulumlar)) await bildir(x);
+    for (const x of ozetle(alarmlar, 3, bagli())) await bildir(x);
   } catch (e) { log(`canlı: ${e.message}`); }
 }
 
@@ -195,7 +201,7 @@ async function yanitla(q) {
   if (yol === 'GET /api/durum') return { fi: 1, cihaz: aboneler.length, takip: belge.items.filter(isOpen).length, canliFiyatSnOnce: canli.son ? Math.round((Date.now() - canli.son) / 1000) : null, izlenen: aboneInst.size, bolge: bolgeler.length, tarama: { bitti: canli.taramaBitti || null, sn: canli.taramaSn, coin: canli.coin, hata: canli.hata } };
   if (yol === 'GET /api/acik-anahtar') return { anahtar: vapid.acik };
   if (yol === 'GET /api/ayar') return ayar;
-  if (yol === 'GET /api/kurulumlar') return { acik: ayar.tarama, tfs: ayar.tfs, coin: canli.coin, bitti: canli.taramaBitti || null, hata: canli.hata, kurulumlar: ayar.tarama ? kurulumSirala(kurulumlar.filter((k) => ayar.tfs.includes(k.tf))) : [], uzakStop: ayar.tarama ? kurulumSirala(uzakStop.filter((k) => ayar.tfs.includes(k.tf))) : [], bildirilen: bildirilenler(tarama, Date.now()) };
+  if (yol === 'GET /api/kurulumlar') return { acik: ayar.tarama, tfs: ayar.tfs, coin: canli.coin, bitti: canli.taramaBitti || null, hata: canli.hata, kurulumlar: ayar.tarama ? icIceBagla(kurulumSirala(kurulumlar.filter((k) => ayar.tfs.includes(k.tf))), gizli) : [], uzakStop: ayar.tarama ? kurulumSirala(uzakStop.filter((k) => ayar.tfs.includes(k.tf))) : [], bildirilen: bildirilenler(tarama, Date.now()) };
   if (q.method !== 'POST') return null;
   // Başka bir sitenin formu bu uçlara yazamasın: JSON başlığı ön kontrol (CORS) gerektirir.
   if (!String(q.headers['content-type'] || '').startsWith('application/json')) throw Object.assign(new Error('JSON bekleniyor'), { kod: 415 });

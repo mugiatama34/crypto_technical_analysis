@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tersKanal, yolda } from '../src/scan/kanal.js';
+import { tersKanal, yolda, gidisGelis } from '../src/scan/kanal.js';
 import { karar } from '../backtest/lab/kanal-yolda.mjs';
 
 /** Alçalan kanalda gidip gelen seri: üst çizgi 100'den mum başına 0,1 iner, genişlik 10. */
@@ -36,7 +36,7 @@ test('Kanal kararı: az işlem sonuçsuz; aralık sıfırı içeriyorsa geçmez'
 test('Kanal çizimi: büyük kanal ve düzeltmenin kanalı; kayıtla saklanmaz, OpenMarket metnine bütün çizgileriyle girer', async () => {
   const { kanalKatmani, saklanacak } = await import('../src/ui/sahne/cizim.js'), { cizimler } = await import('../src/ui/sahne/omarket.js');
   const c = seri(), H = 3600e3, simdi = 122 * H, P = (i, price) => ({ time: i * H, price });
-  const pts = [P(80, 82), P(100, 90.2), P(108, 86.2), P(112, 89.6)];
+  const pts = [P(0, 90), P(20, 98.2), P(40, 85.8), P(60, 94.2)];   // tepe 20, dip 40, tepe 60; sonraki dönüşler kanalı doğrular
   const K = kanalKatmani({ mum: c, yon: 'long', tf: '1H', hane: 2, pts, simdi });
   assert.equal(K.ad, 'Kanallar'); assert.deepEqual(K.cizgi.map((x) => x.tur), ['ana', 'ana', 'kesik', 'ic', 'ic']); assert.ok(K.cizgi.every((x) => x.p[1].t === 120 * H));
   assert.match(K.metin[0], /^Büyük kanal alçalıyor: üst çizgisi/); assert.deepEqual(saklanacak([K]), []);
@@ -46,8 +46,10 @@ test('Kanal çizimi: büyük kanal ve düzeltmenin kanalı; kayıtla saklanmaz, 
   // Fiyat küçük kanaldan çıktıysa küçük kanal çizilmez
   assert.equal(kanalKatmani({ mum: c, yon: 'short', tf: '1H', pts: [P(80, 60), P(100, 70), P(105, 68), P(112, 69)], simdi }), null);
   // Açık mum kanalı bozmaz, yalnız çizgiler ona uzar
-  const acik = [...c, { ...c.at(-1), time: 121 * H, close: 120, high: 120 }];
+  const acik = [...c, { ...c.at(-1), time: 121 * H, close: c.at(-1).close - 1 }];
   assert.equal(kanalKatmani({ mum: acik, yon: 'long', tf: '1H', pts: null, simdi: 121.5 * H }).cizgi[0].p[1].t, 121 * H);
+  // Canlı fiyat kanaldan çıktıysa kanal çizilmez
+  assert.equal(kanalKatmani({ mum: [...c, { ...c.at(-1), time: 121 * H, close: 120, high: 120 }], yon: 'long', tf: '1H', pts: null, simdi: 121.5 * H }), null);
 });
 test('Kanal kurulumun sebebi gibi görünmez: paylaşım adı asıl kurulum, OpenMarket metni açıklar, fiyatın yeri söylenir', async () => {
   const { kanalKatmani, kanalYeri } = await import('../src/ui/sahne/cizim.js'), { cizimler, cizMetni } = await import('../src/ui/sahne/omarket.js'), { kurulumAdi } = await import('../src/ui/sahne/kart.js');
@@ -58,4 +60,12 @@ test('Kanal kurulumun sebebi gibi görünmez: paylaşım adı asıl kurulum, Ope
   assert.equal(kanalYeri(K, (ust + alt) / 2), 'Fiyat şu an kanalın içinde.'); assert.equal(kanalYeri(K, alt - 1), 'Fiyat şu an büyük kanalın alt çizgisinin altında.');
   assert.equal(kanalYeri({ sinir: [['büyük', 10, 5], ['küçük', 8, 7]] }, 9), 'Fiyat şu an küçük kanalın üst çizgisinin üstünde.');
   assert.equal(kanalYeri({ sinir: [['büyük', 10, 5], ['küçük', 8, 7]] }, 11), 'Fiyat şu an iki kanalın da üstünde.');
+});
+test('Kanal yalnız belirginse çizilir: üç noktadan geçen ama sonradan doğrulanmamış çizgi kanal değildir', async () => {
+  const { kanalKatmani } = await import('../src/ui/sahne/cizim.js'), H = 3600e3, c = seri(), P = (i, price) => ({ time: i * H, price });
+  const ust = (i) => 100.2 - 0.1 * i, alt = (i) => 89.8 - 0.1 * i, say = (o) => gidisGelis({ mum: c, atr: atr(c), ust, alt, ...o });
+  assert.ok(say({}) >= 5); assert.ok(say({ bas: 90 }) < 4); assert.equal(say({ alt: (i) => alt(i) - 5 }), 1);   // alt çizgiye hiç gelinmediyse yalnız üst sayılır
+  // Son itkiden beri tek gidiş geliş: üç nokta var, dördüncü dönüş yok
+  const K = kanalKatmani({ mum: c, yon: 'short', tf: '1H', hane: 2, pts: [P(60, 94.2), P(80, 81.8), P(100, 90.2), P(110, 84)], simdi: 122 * H });
+  assert.equal(K, null);
 });

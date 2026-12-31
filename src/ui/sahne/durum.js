@@ -11,12 +11,15 @@ import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
 import { satirOf, hepsiAlt, kurulumSirala, ayir, ayniYapi, FI_KURAL } from '../../scan/setups.js';
+import { icIceBagla, icCanli, gizliTarayici } from '../../scan/icice.js';
 import { GEVSEK } from '../../scan/gevsek.js';
 import { yapiOku } from '../../scan/yapi.js';
 import { oku } from './okuma.js?v=1';
 import { hocaSay, hocaCanli, cDegil } from '../../scan/hoca.js';
 import { donusOku, donusCanli } from '../../scan/donus.js';
 import { altCek } from '../../scan/altdilim.js';
+import { sureEkle } from '../../scan/sure.js';
+import { kartSuresi, kayitSuresi } from './sure.js?v=1';
 import { makeWatch, makeManualWatch, watchR, isOpen, loadWatch, saveWatch, mergeImport, syncWatchCloud, onWatchCloud, watchEarlyOf, watchEarlyR, watchThree, watchStatusText } from '../../watch/watch.js?v=12';
 import { watchGroups, applyWatchCandles, watchEventLine, dolumMumlari } from '../../watch/refresh.js?v=1';
 import { TIMEFRAMES, setKaynak, getCandles } from '../../data/okx.js';
@@ -132,10 +135,13 @@ async function istemciTara() {
       D.kur.ilerleme = [++n, top]; yay('ilerleme');
     }
   }));
-  const { kartlar, uzakStop } = ayir(l), s = { tfs, coin: coinler.length, bitti: Date.now(), hata: hata >= top ? ilk || 'ulaşılamadı' : hata || null, liste: kurulumSirala(kartlar), uzakStop: kurulumSirala(uzakStop) };
-  D.kur = { kaynak: 'istemci', acik: true, ...s };
-  if (!FIXTURE && hata < top) try { sessionStorage.setItem(SAKLI, JSON.stringify(s)); } catch { /* sığmadı */ }
+  const { kartlar, uzakStop } = ayir(l), s = { tfs, coin: coinler.length, bitti: Date.now(), hata: hata >= top ? ilk || 'ulaşılamadı' : hata || null, liste: icIceBagla(kurulumSirala(kartlar)), uzakStop: kurulumSirala(uzakStop) };
+  const sakla = (x) => { if (!FIXTURE && hata < top) try { sessionStorage.setItem(SAKLI, JSON.stringify(x)); } catch { /* sığmadı */ } };
+  D.kur = { kaynak: 'istemci', acik: true, ...s }; sakla(s);
+  // 1D ve 15m yalnız iç içe bağ için, liste göründükten sonra
+  gizliT.ara(s.liste, tfs, 20000).then((g) => { const liste = icIceBagla(s.liste, g); if (D.kur.bitti !== s.bitti || !g.length) return; D.kur = { ...D.kur, liste }; sakla({ ...s, liste }); yay('kurulum'); }).catch((e) => console.warn('İç içe', e));
 }
+const gizliT = gizliTarayici((instId, tf, n) => saglayici.candles(instId, tf, n));
 
 // ------------------------------------------------------------------ görünümler (ekranın kullandığı ortak biçim)
 const erkenOf = (p) => { const e = p.early != null ? p : watchEarlyOf(p); if (e.early == null) return {}; const x = { ...p, ...e }; return { erken: e.early, erkenR: watchEarlyR(x), pay: e.earlyPortion, uc: watchThree(x) ? e.midPortion : null }; };
@@ -150,6 +156,8 @@ export function gorunumK(k) {
   if (['bolgede', 'gecti', 'stop'].includes(v.yer)) v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
   if (v.yer === 'bozuk' && k.hoca?.madde) { const madde = k.hoca.madde.map((m) => (m.id === 'rsi' ? { id: m.id, ad: m.ad, ok: null, metin: 'Üçgen bozuldu; RSI artık bu giriş için onay sayılmaz.' } : m)); v.hoca = { ...k.hoca, madde, n: madde.filter((m) => !m.sart && m.ok === true).length }; }
   if (sinirGecti(v, v.hoca?.sinir)) v.hoca = cDegil(v.hoca);
+  v.sure = kartSuresi(k, v);
+  if (k.ic) v.ic = icCanli(k, v.fiyat);
   if (k.donus && !['stop', 'bozuk'].includes(v.yer)) v.donus = donusCanli(k.donus, v.fiyat, ['bolgede', 'gecti'].includes(v.yer));
   return v;
 }
@@ -157,8 +165,9 @@ export function gorunumK(k) {
 const bitir = (v) => { if (v.giris != null) { v.rr1 = rKat(v, v.h1); v.rr2 = rKat(v, v.h2); } v.yer = yer(v); return v; };
 export function gorunumW(w) {
   const acik = isOpen(w), c = acik ? canli(w.instId, w.lastPrice, w.updatedAt) : { fiyat: w.lastPrice, fiyatAt: w.updatedAt }, m = D.cache.get(`${w.instId}|${w.tf}`);
-  return bitir({ tip: 't', id: w.id, coin: w.coin, tf: w.tf, instId: w.instId, yon: w.direction, hane: haneBul(w.coin, w.entry), ...c, atr: w.manual ? 0 : w.atr, giris: w.entry, stop: w.stop, h1: w.tp1, h2: w.tp2, ...(w.early != null ? erkenOf(w) : {}),
+  const v = bitir({ tip: 't', id: w.id, coin: w.coin, tf: w.tf, instId: w.instId, yon: w.direction, hane: haneBul(w.coin, w.entry), ...c, atr: w.manual ? 0 : w.atr, giris: w.entry, stop: w.stop, h1: w.tp1, h2: w.tp2, ...(w.early != null ? erkenOf(w) : {}),
     bolge: w.zone, mum: m && kisaMum(m), girdi: w.activeAt, kapandi: acik ? null : w.closedAt, acik, bekliyor: w.status === 'waiting' || w.status === 'confirming', R: watchR({ ...w, lastPrice: c.fiyat }), durum: cevir(watchStatusText(w)).replace(' — tamam', ' görüldü').replace(/^Bekliyor$/, 'Giriş bekliyor'), ham: w });
+  v.sure = kayitSuresi(w, v); return v;
 }
 export function gorunumR(r) {
   const p = planOf(r), v = { tip: 's', id: `${r.coin}|${r.tf}`, coin: r.coin, tf: r.tf, instId: r.instId, yon: r.direction, hane: haneBul(r.coin, r.price), ...canli(r.instId, r.price, D.tara.ozet?.at), atr: r.atr, bolge: r.best?.zone, mum: kisaMum(D.cache.get(`${r.instId}|${r.tf}`) || r), puan: r.score, ham: r };
@@ -303,7 +312,7 @@ function seviyeGecildi() {
 export async function takibeAl(satir, cizim = [], hoca = null, k = null) {
   const var_ = takipte(satir); if (var_) return { var: var_ };
   const w = makeWatch(satir); if (w.error) return { error: neden(w.error) };
-  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
+  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; Object.assign(w, sureEkle(w, k, w.addedAt)); }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
   if (hoca) w.hoca = hoca;                                          // eklendiği andaki hoca kontrolü
   if (cizim.length) w.cizim = cizim;                                // kaydın ayrıntısında çizimler kalsın
   takipDegistir((l) => [w, ...l]);
