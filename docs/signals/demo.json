@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798728373339,
+ "updatedAt": 1798729277489,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10364,6 +10364,35 @@
     ],
     "paperStatus": "early"
    }
+  },
+  "PUMP|4H|long|24|1798728328553": {
+   "id": "PUMP|4H|long|24|1798728328553",
+   "coin": "PUMP",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798728328553,
+   "createdAt": 1798729277489,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.00355,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {},
+   "stops": [],
+   "deviations": [],
+   "symbol": "PUMPUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00001",
+    "qtyStep": "10",
+    "minQty": 10
+   },
+   "phase": "skipped",
+   "reason": "Bybit sözleşme durumu Closed"
   }
  },
  "insts": {
@@ -10774,7 +10803,7 @@
    }
   },
   "PUMP": {
-   "at": 1798637935244,
+   "at": 1798729277489,
    "inst": {
     "coin": "PUMP",
     "symbol": "PUMPUSDT",
@@ -11157,14 +11186,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794967678506,
-   "id": "LINK|4H|short|38|1794932129280",
-   "symbol": "LINKUSDT",
-   "ev": "stop",
-   "price": 9.276,
-   "why": "erken hedef doldu → stop girişe"
-  },
   {
    "at": 1794967678506,
    "id": "SOL|4H|short|38|1794945653139",
@@ -13713,6 +13734,13 @@
    "ev": "kapanış",
    "R": 0.117,
    "exitBy": "taşınmış stop"
+  },
+  {
+   "at": 1798729277489,
+   "id": "PUMP|4H|long|24|1798728328553",
+   "symbol": "PUMPUSDT",
+   "ev": "atlandı",
+   "why": "Bybit sözleşme durumu Closed"
   }
  ],
  "lastError": null
