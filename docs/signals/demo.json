@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798702142116,
+ "updatedAt": 1798703046370,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10204,6 +10204,58 @@
    },
    "phase": "skipped",
    "reason": "Bybit sözleşme durumu Closed"
+  },
+  "MMT|4H|long|23|1798702244581": {
+   "id": "MMT|4H|long|23|1798702244581",
+   "coin": "MMT",
+   "tf": "4H",
+   "direction": "long",
+   "d": 1,
+   "sentAt": 1798702244581,
+   "createdAt": 1798703046370,
+   "paper": {
+    "status": "waiting",
+    "entry": 0.140637,
+    "filledAt": null,
+    "confirmedAt": null,
+    "closedAt": null,
+    "R": null
+   },
+   "orders": {
+    "E": {
+     "link": "bd-b825e9f5f497a414-E",
+     "at": 1798703046370,
+     "qty": 159370,
+     "price": 0.1406,
+     "type": "Limit"
+    }
+   },
+   "stops": [],
+   "deviations": [],
+   "symbol": "MMTUSDT",
+   "mult": 1,
+   "inst": {
+    "tick": "0.00010",
+    "qtyStep": "1",
+    "minQty": 1
+   },
+   "phase": "pending",
+   "lv": {
+    "d": 1,
+    "entry": 0.1406,
+    "stop": 0.1346,
+    "tp1": 0.1496,
+    "tp2": 0.1557,
+    "early": 0.1423,
+    "earlyPortion": 0.5,
+    "midPortion": 0.25,
+    "midStop": "early"
+   },
+   "qty": 159370,
+   "riskUsd": 956.22,
+   "riskTarget": 956.22,
+   "leverage": 15,
+   "lastAtCreate": 0.1463
   }
  },
  "insts": {
@@ -10997,14 +11049,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794956801692,
-   "id": "TIA|4H|short|30|1794949248303",
-   "symbol": "TIAUSDT",
-   "ev": "kapanış",
-   "R": 0.198,
-   "exitBy": "taşınmış stop"
-  },
   {
    "at": 1794957710818,
    "id": "SOL|4H|short|38|1794945653139",
@@ -13551,6 +13595,16 @@
    "symbol": "PUMPUSDT",
    "ev": "atlandı",
    "why": "Bybit sözleşme durumu Closed"
+  },
+  {
+   "at": 1798703046370,
+   "id": "MMT|4H|long|23|1798702244581",
+   "symbol": "MMTUSDT",
+   "ev": "emir",
+   "qty": 159370,
+   "entry": 0.1406,
+   "stop": 0.1346,
+   "lev": 15
   }
  ],
  "lastError": null
