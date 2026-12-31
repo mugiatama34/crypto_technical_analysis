@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798687666768,
+ "updatedAt": 1798688572793,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10084,21 +10084,33 @@
      "at": 1798687666768,
      "qty": 294.01,
      "price": 35.977,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1798687668435
     },
     "T2": {
      "link": "bd-9f0f09c3746ee839-T2",
      "at": 1798687666768,
      "qty": 147,
      "price": 37.979,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1798687668620
     },
     "T3": {
      "link": "bd-9f0f09c3746ee839-T3",
      "at": 1798687666768,
      "qty": 147.01,
      "price": 39.947,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1798687669133
     }
    },
    "stops": [],
