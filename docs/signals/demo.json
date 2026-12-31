@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798735605165,
+ "updatedAt": 1798736511077,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10417,7 +10417,11 @@
      "at": 1798735605165,
      "qty": 264365,
      "price": 0.11779,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1798735606755
     }
    },
    "stops": [],
