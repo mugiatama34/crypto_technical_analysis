@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798745552972,
+ "updatedAt": 1798746457458,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10418,10 +10418,10 @@
      "qty": 264365,
      "price": 0.11779,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798735606755,
+     "updatedAt": 1798745553955,
      "cancelAt": 1798745552972
     }
    },
@@ -10434,7 +10434,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 0.11779,
@@ -10451,7 +10451,9 @@
    "riskTarget": 954.36,
    "leverage": 20,
    "lastAtCreate": 0.12159,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1798746457458
   }
  },
  "insts": {
@@ -11245,14 +11247,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794973120394,
-   "id": "SOL|4H|short|38|1794945653139",
-   "symbol": "SOLUSDT",
-   "ev": "kapanış",
-   "R": 0.173,
-   "exitBy": "taşınmış stop"
-  },
   {
    "at": 1794976757651,
    "id": "ETH|4H|short|42|1794976239017",
@@ -13802,6 +13796,13 @@
    "entry": 0.11779,
    "stop": 0.11418,
    "lev": 20
+  },
+  {
+   "at": 1798746457458,
+   "id": "ENA|4H|long|25|1798734653782",
+   "symbol": "ENAUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
