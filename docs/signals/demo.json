@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798686762483,
+ "updatedAt": 1798687666768,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10060,9 +10060,9 @@
    "sentAt": 1798676148548,
    "createdAt": 1798676812768,
    "paper": {
-    "status": "waiting",
+    "status": "active",
     "entry": 35.551,
-    "filledAt": null,
+    "filledAt": 1798686900000,
     "confirmedAt": null,
     "closedAt": null,
     "R": null
@@ -10074,10 +10074,31 @@
      "qty": 588.02,
      "price": 35.551,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798676813993
+     "status": "Filled",
+     "cumExecQty": 588.02,
+     "avgPrice": 35.551,
+     "updatedAt": 1798686883853
+    },
+    "T1": {
+     "link": "bd-9f0f09c3746ee839-T1",
+     "at": 1798687666768,
+     "qty": 294.01,
+     "price": 35.977,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-9f0f09c3746ee839-T2",
+     "at": 1798687666768,
+     "qty": 147,
+     "price": 37.979,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-9f0f09c3746ee839-T3",
+     "at": 1798687666768,
+     "qty": 147.01,
+     "price": 39.947,
+     "type": "Limit"
     }
    },
    "stops": [],
@@ -10089,7 +10110,7 @@
     "qtyStep": "0.01",
     "minQty": 0.01
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 35.551,
@@ -10105,7 +10126,36 @@
    "riskUsd": 952.0044,
    "riskTarget": 952.02,
    "leverage": 14,
-   "lastAtCreate": 36.5
+   "lastAtCreate": 36.5,
+   "fill": {
+    "price": 35.551,
+    "qty": 588.02,
+    "at": 1798686883853,
+    "paperStatus": "active"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 35.977,
+     "qty": 294.01
+    },
+    {
+     "tag": "T2",
+     "price": 37.979,
+     "qty": 147
+    },
+    {
+     "tag": "T3",
+     "price": 39.947,
+     "qty": 147.01
+    }
+   ],
+   "legFails": {},
+   "fillLag": {
+    "exchangeAt": 1798686883853,
+    "paperAt": 1798686900000,
+    "minutes": 0
+   }
   }
  },
  "insts": {
@@ -10899,14 +10949,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794953177567,
-   "id": "TIA|4H|short|30|1794949248303",
-   "symbol": "TIAUSDT",
-   "ev": "stop",
-   "price": 0.358,
-   "why": "erken hedef doldu → stop girişe"
-  },
   {
    "at": 1794956801692,
    "id": "XRP|4H|short|38|1794883531251",
@@ -13455,6 +13497,15 @@
    "entry": 35.551,
    "stop": 33.932,
    "lev": 14
+  },
+  {
+   "at": 1798687666768,
+   "id": "VVV|4H|long|27|1798676148548",
+   "symbol": "VVVUSDT",
+   "ev": "dolum",
+   "price": 35.551,
+   "qty": 588.02,
+   "paper": "active"
   }
  ],
  "lastError": null
