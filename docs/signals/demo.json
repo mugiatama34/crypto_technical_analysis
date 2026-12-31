@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798710285032,
+ "updatedAt": 1798711190537,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10239,10 +10239,10 @@
      "qty": 79685,
      "price": 0.1423,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798708475991
+     "status": "Filled",
+     "cumExecQty": 79685,
+     "avgPrice": 0.1423,
+     "updatedAt": 1798710317098
     },
     "T2": {
      "link": "bd-b825e9f5f497a414-T2",
@@ -10265,10 +10265,25 @@
      "cumExecQty": 0,
      "avgPrice": null,
      "updatedAt": 1798708476685
+    },
+    "X1": {
+     "link": "bd-b825e9f5f497a414-X1",
+     "at": 1798711190537,
+     "qty": 79685,
+     "price": null,
+     "type": "Market"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "stop_tasinamadi_piyasa",
+     "at": 1798711190537,
+     "target": 0.1406,
+     "last": 0.1406,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "symbol": "MMTUSDT",
    "mult": 1,
    "inst": {
