@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798792576133,
+ "updatedAt": 1798793480817,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10478,10 +10478,10 @@
      "qty": 264365,
      "price": 0.11779,
      "type": "Limit",
-     "status": "New",
+     "status": "Cancelled",
      "cumExecQty": 0,
      "avgPrice": null,
-     "updatedAt": 1798759114748,
+     "updatedAt": 1798792577314,
      "cancelAt": 1798792576133
     }
    },
@@ -10494,7 +10494,7 @@
     "qtyStep": "1",
     "minQty": 1
    },
-   "phase": "pending",
+   "phase": "cancelled",
    "lv": {
     "d": 1,
     "entry": 0.11779,
@@ -10511,7 +10511,9 @@
    "riskTarget": 954.36,
    "leverage": 20,
    "lastAtCreate": 0.12271,
-   "cancelWhy": "kâğıt missed"
+   "cancelWhy": "kâğıt missed",
+   "reason": "kâğıt missed",
+   "closedAt": 1798793480817
   },
   "MEME|4H|long|29|1798776060064": {
    "id": "MEME|4H|long|29|1798776060064",
@@ -11348,14 +11350,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794979489822,
-   "id": "XRP|4H|short|38|1794883531251",
-   "symbol": "XRPUSDT",
-   "ev": "kapanış",
-   "R": 0.144,
-   "exitBy": "taşınmış stop"
-  },
   {
    "at": 1794980399697,
    "id": "LINK|4H|short|38|1794932129280",
@@ -13903,6 +13897,13 @@
    "symbol": "MEMEUSDT",
    "ev": "atlandı",
    "why": "Bybit fiyatı 0.0003826 girişin (0.0003829) ötesinde: limit anında dolardı"
+  },
+  {
+   "at": 1798793480817,
+   "id": "ENA|4H|long|26|1798758932664",
+   "symbol": "ENAUSDT",
+   "ev": "iptal",
+   "why": "kâğıt missed"
   }
  ],
  "lastError": null
