@@ -693,3 +693,7 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 - **Kanal** yalnız belirginse: iki çizgi arasında sırayla en az 4 (büyükte 5) dönüş, en az 20 mum, canlı fiyat içeride. Aynı 10 günde 315 kurulumun %73'ünden %21'ine indi. Ölçülen `tersKanal` tanımı değişmedi.
 - **RSI çizgisi** yalnız son 20 mumda kırılmış ve geri dönmemişse ya da RSI'a en çok 10 puan uzaksa. Kurulumlarda %38 → %15. Hoca maddesinin hesabı değişmedi.
 - Hepsi yalnız gösterim ve hatırlatma: puana, süzgece ve bota girmez. Test: `tests/sure.test.js`, `tests/icice.test.js`, `tests/kanal.test.js`, `tests/dersler.test.js`.
+
+## 01.01.2027 — Ölçüm: stop son tepenin biraz altına (kullanıcı sordu, geçmedi ama zararsız)
+- Aynı dolar riskiyle fark ≈ 0 (2021–2023 +0,010R, 2024–2026 +0,013R; iki aralık da sıfırı içeriyor). Stop olanların %7'si kurtuluyor. Ayrıntı `docs/arastirma/on-kayit-tepe-stop.md`. Test `tests/tepe-stop.test.js`.
+- Fi'nin stopu değişmedi. **Açık (kullanıcı kararı):** Fi'de ikinci stop seçeneği, adet kendiliğinden küçülür.

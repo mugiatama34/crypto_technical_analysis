@@ -25,3 +25,12 @@ Stop olanların kaçı hedefe dönerdi; kaçı yeni stopta da kapanırdı; hedef
 
 ## Bilinen sınırlar
 15m ölçülmez (bu dönem için veri yok). Yalnız bugüne kadar yaşayan coinler. Kullanıcının erken kâr düzeni değil, yarım + başa baş ölçülür.
+
+## Sonuç (01.01.2027; `docs/backtest/tepe-stop.json`; betik `backtest/lab/tepe-stop.mjs`; eski işlemler yeniden koşuda birebir, sapma 0 / 5.264)
+| Dönem | n | Eski → yeni ort. R | Eşli fark, %95 | İlk 2/3 / son 1/3 | Hedge'li fark | Hedef 1'e varan | Medyan stop |
+|---|---|---|---|---|---|---|---|
+| **2021–2023** | 2.462 | −0,034 → −0,024 | +0,010 (−0,019 … +0,040) | +0,035 / −0,011 | +0,026 / −0,001 | %32,5 → %37,0 | %2,28 → %2,84 |
+| 2024–2026 | 993 | −0,088 → −0,076 | +0,013 (−0,026 … +0,051) | +0,031 / −0,010 | +0,045 / −0,016 | %30,7 → %35,1 | %2,26 → %2,81 |
+
+- **Geçmedi.** Stop olan 1.659 işlemin 1.547'si (%93) uzak stopta da stop oluyor, 111'i (%7) hedef 1'e dönüyor. Kurtulanların kazancı, öbür kazançların küçülmesiyle dengeleniyor.
+- Zararı da görülmedi: iki yerleşim ayırt edilemiyor. Uzak stop seçilirse adet küçültülmeli. Short'ta fark −0,002R. 15m ölçülmedi.

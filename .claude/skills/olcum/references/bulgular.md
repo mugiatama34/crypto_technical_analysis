@@ -119,3 +119,5 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
   hedefi zorlaştırmıyor (TP1'e varma %32 ↔ %30). Kanal kırılımından sonra giriş ölçülmedi. Başka eşik denenmez.
 - **Stop kanal çizgisinin ya da itki başının arkasına (28.12, `docs/arastirma/on-kayit-kanal-stop.md`, `kanal-stop.json`, betik `backtest/lab/kanal-stop.mjs`):** ikisi de geçmedi. Aynı giriş,
   aynı dolar riski, eşli fark: kanal −0,042R (%97,5 −0,171 … +0,091, n 276), itki başı +0,020R (−0,041 … +0,088, n 899). Hedef 1'e varma %30 → %40 / %37 çıkıyor ama kazanç küçüldüğü için R değişmiyor. Başka tampon denenmez.
+- **Stop son tepenin / dibin hemen önüne (01.01.2027, `docs/arastirma/on-kayit-tepe-stop.md`, `tepe-stop.json`, betik `backtest/lab/tepe-stop.mjs`):** P0 − 0,1 ATR. Geçmedi: 2021–2023 (n 2.462) +0,010R
+  (−0,019 … +0,040), 2024–2026 (n 993) +0,013R (−0,026 … +0,051). Stop olanların %93'ü yine stop oluyor, %7'si hedefe dönüyor. Zararı da yok: aynı dolar riskiyle iki yerleşim ayırt edilemiyor.
