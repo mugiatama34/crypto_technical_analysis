@@ -67,7 +67,8 @@
   "BASED|1798601515000": 1798602342269,
   "DASH|1798683430000": 1798684243813,
   "MMT|1798692412000": 1798693250701,
-  "OKB|1798715809000": 1798716637324
+  "OKB|1798715809000": 1798716637324,
+  "DOGE|1798797722000": 1798798526314
  },
  "items": [
   {
@@ -205,9 +206,9 @@
    "tp": 3.231,
    "openTime": 1795488810000,
    "seenAt": 1795489253323,
-   "lastPrice": 4.971,
+   "lastPrice": 4.984,
    "status": "open",
-   "unrealizedR": 0.77,
+   "unrealizedR": 0.762,
    "breakeven": true,
    "partialDone": false
   },
@@ -370,9 +371,9 @@
    "tp": 1197.82872,
    "openTime": 1796427991000,
    "seenAt": 1796428851931,
-   "lastPrice": 1611.81,
+   "lastPrice": 1612.23,
    "status": "open",
-   "unrealizedR": -0.486,
+   "unrealizedR": -0.487,
    "breakeven": false,
    "partialDone": false
   },
@@ -464,9 +465,9 @@
    "tp": 0.061154039999999986,
    "openTime": 1796643101000,
    "seenAt": 1796643930802,
-   "lastPrice": 0.09485,
+   "lastPrice": 0.09476,
    "status": "open",
-   "unrealizedR": 0.503,
+   "unrealizedR": 0.506,
    "breakeven": false,
    "partialDone": false
   },
@@ -583,9 +584,9 @@
    "tp": 0.5932999999999999,
    "openTime": 1797740196000,
    "seenAt": 1797741044028,
-   "lastPrice": 0.7488,
+   "lastPrice": 0.7485,
    "status": "open",
-   "unrealizedR": 0.084,
+   "unrealizedR": 0.088,
    "breakeven": false,
    "partialDone": false
   },
@@ -702,13 +703,29 @@
    "tp": 0.018902640000000002,
    "openTime": 1797885132000,
    "seenAt": 1797885932258,
-   "lastPrice": 0.02477,
+   "lastPrice": 0.02486,
    "status": "open",
-   "unrealizedR": -0.321,
+   "unrealizedR": -0.335,
    "breakeven": false,
    "partialDone": false
+  },
+  {
+   "id": "DOGE|1798797722000",
+   "coin": "DOGE",
+   "symbol": "DOGE/USDT:USDT",
+   "direction": "short",
+   "source": "hasanwave",
+   "tf": "4H",
+   "src": "r50-4h",
+   "entry": 0.04651,
+   "stop": 0.05068110000000001,
+   "tp": 0.036270000000000004,
+   "openTime": 1798797722000,
+   "seenAt": 1798798526314,
+   "lastPrice": 0.04651,
+   "status": "open"
   }
  ],
- "updatedAt": 1798797665807,
+ "updatedAt": 1798798526314,
  "src": "r50-4h"
 }
