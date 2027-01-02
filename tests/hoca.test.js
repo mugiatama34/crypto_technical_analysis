@@ -94,3 +94,8 @@ test('Tara: hocanın ABC seviyeleri planın kendisidir (ekran ve not aynı sayı
   }
   assert.ok(n > 5, `plan sayısı ${n}`);
 });
+test('−0,236 ilk bacaktan (P1→A) ölçülür (Ders 1); girişten uzaksa yeri yazılır, ✓ sayılmaz', async () => {
+  const { ilkBacak236, hocaKontrol } = await import('../src/scan/hoca.js'), e = Math.exp; assert.ok(Math.abs(Math.log(ilkBacak236({ price: e(1) }, { price: e(0.5) })) - 0.382) < 1e-9); assert.ok(Math.abs(Math.log(ilkBacak236({ price: e(-1) }, { price: e(-0.5) })) + 0.382) < 1e-9);
+  const yol = [[0, 100], [30, 130], [45, 120], [60, 127], [75, 113]], mum = []; for (let j = 1; j < yol.length; j++) for (let i = yol[j - 1][0]; i < yol[j][0]; i++) { const p = yol[j - 1][1] + ((yol[j][1] - yol[j - 1][1]) * (i - yol[j - 1][0])) / (yol[j][0] - yol[j - 1][0]); mum.push({ time: i * 36e5, open: p, high: p + 0.1, low: p - 0.1, close: p, volume: 1 }); }
+  const m = hocaKontrol({ mum, pts: [[0, 100], [30, 130], [45, 120], [60, 127]].map(([i, price]) => ({ i, price })), giris: 110.5, atr: 1 }).madde.find((x) => x.id === 'destek'); assert.match(m.metin, /İlk bacağın −0,236'sı 118, girişle aynı yerde değil\./);
+});

@@ -51,3 +51,4 @@ Aynı 36 ay akraba soruları gördü; evren bugünün coinleri. Hocanın göz ka
 - "İç −0,236" bağımsız ölçü değil: B, A'nın tamamına yakınını geri alınca 1,272 ile kendiliğinden çakışır. Ders öyle saydığı için maddede kalır.
 - Fi, bölgeye 0,35 ATR yaklaşmayı "geldi" sayar; ölçüm tam değmeyi.
 - **Ekran tanımı değişti (sonuçtan sonra, iki incelemenin ortak bulgusu):** yalnız "iç −0,236" tutuyorsa üçüncü ölçü artık ✓ sayılmaz. Yukarıdaki "üçüncü ölçü" ve ✓ sayısı satırları eski tanımladır; birincil test etkilenmez.
+- **Not (02.01.2027):** −0,236 artık ekranda ilk bacaktan (P1→A) hesaplanır, ders öyle söylüyor; yukarıdaki ölçüm A–B'den hesaplıyordu. Madde bu ölçüyü tek başına ✓ saymadığı için kayıt ve sayım değişmez.

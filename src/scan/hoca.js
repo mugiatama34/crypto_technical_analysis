@@ -31,10 +31,12 @@ export function cDegil(h) {
   return { ...y, madde, n: madde.filter((m) => m.ok === true).length, yapi: null, asti: sinir };
 }
 
+/** Ders 1: düzeltmenin ilk bacağına (P1→A) çekilen Fib'in −0,236'sı. */
+export const ilkBacak236 = (P1, A) => seviye(P1.price, A.price, -0.236);
 /** Bölgede üçüncü ölçü arar → [{ id, ad }]. son: bakılan mum indeksi. */
 export function destekler({ mum, pts: [P0, P1, A, B], giris, atr, son }, o = HOCA) {
   const out = [], yakin = (p, t = o.tolAtr) => Number.isFinite(p) && Math.abs(p - giris) <= t * atr;
-  if (yakin(seviye(A.price, B.price, 1.236))) out.push({ id: 'ic', ad: 'iç dalganın −0,236\'sı' });
+  if (yakin(ilkBacak236(P1, A))) out.push({ id: 'ic', ad: 'ilk bacağın −0,236\'sı' });
   // Kanal: itki ucu ile B'den geçen çizginin A'dan geçen paraleli
   if (B.i > P1.i && yakin(A.price + ((B.price - P1.price) / (B.i - P1.i)) * (son - A.i))) out.push({ id: 'kanal', ad: 'kanal çizgisi' });
   // Yatay: itkiden önceki ve itki içindeki dönüşler (kurulumun kendi noktaları sayılmaz)
@@ -132,8 +134,9 @@ export function hocaKontrol({ mum, pts, giris, atr, k = 2, son = mum.length - 1,
   // Kama ve sığ B: zikzak (C 5'li) da W-X-Y (Y 3'lü) de olabilir; son bacağın parça sayısı hüküm vermez.
   const sig = bozuk === 'kama' && b < o.flatB && (C === 'five_ok' || C === 'three'), cEski = bozuk && b < o.flatB && deg != null && (C === 'five_ok' || C === 'three') ? { eski: C === 'five_ok' } : {};
   madde.push({ id: 'c', ...cEski, ...(deg == null ? { ok: null, bekler: true, metin: 'Fiyat bölgeye gelince bakılır.' } : sig ? { ok: null, metin: `Son bacak ${C === 'three' ? 3 : 5} parça${Cd}: zikzakta 5, W-X-Y'de 3 beklenir; hangisi olduğu belli değil.` } : C === 'five_ok' ? { ok: bek === 5, metin: bek === 5 ? `Son bacak 5 parçayı tamamlamış görünüyor${Cd}.` : `Son bacak 5 parça${Cd}; W-X-Y'de 3 parça beklenirdi.` } : C === 'three' ? { ok: bek === 3, metin: bek === 3 ? `Son bacak 3 parça${Cd}, W-X-Y'ye uyuyor.` : `Son bacak şimdilik 3 parça${Cd}: 5. parça eksik olabilir${F ? ' ya da yapı W-X-Y\'dir' : ''}; hoca burada bekler.` } : C === 'five_bad' ? { ok: false, metin: `Son bacağın içi${Cd} dalga kuralına uymuyor.` } : { ok: null, metin: `Son bacağın içi ${Cn || yokM}.` }) });
-  const ek = destekler({ mum, pts, giris, atr, son }, o);
-  madde.push({ id: 'destek', ok: ek.some((x) => x.id !== 'ic'), metin: ek.length === 1 && ek[0].id === 'ic' ? 'Yalnız iç dalganın −0,236\'sı aynı yerde. B çok derin olduğunda 1,272 ile kendiliğinden çakışır, ayrı ölçü sayılmaz.' : ek.length ? `0,618 ve 1,272 dışında aynı yerde: ${ek.map((x) => x.ad).join(', ')}.` : '0,618 ve 1,272 dışında aynı yere düşen ölçü yok.', ek: ek.map((x) => x.id) });
+  const ek = destekler({ mum, pts, giris, atr, son }, o), s236 = ilkBacak236(P1, A), hn = Math.max(...[P0, P1, A, B].map((p) => (String(+p.price).split('.')[1] || '').length));
+  const yer236 = ek.some((x) => x.id === 'ic') ? '' : ` İlk bacağın −0,236'sı ${s236.toLocaleString('tr-TR', { minimumFractionDigits: hn, maximumFractionDigits: hn })}, girişle aynı yerde değil.`;
+  madde.push({ id: 'destek', ok: ek.some((x) => x.id !== 'ic'), metin: ek.length === 1 && ek[0].id === 'ic' ? 'Yalnız ilk bacağın −0,236\'sı aynı yerde. B çok derin olduğunda 1,272 ile kendiliğinden çakışır, ayrı ölçü sayılmaz.' : ek.length ? `0,618 ve 1,272 dışında aynı yerde: ${ek.map((x) => x.ad).join(', ')}.${yer236}` : `0,618 ve 1,272 dışında aynı yere düşen ölçü yok.${yer236}`, ek: ek.map((x) => x.id) });
   // C'nin 1,618 sınırı: A 5'liyse her B'de, değilse B %70'i bulduysa (altı W-X-Y olabilir, derste Y için sınır yazmaz).
   const sinir = say && (bes || b >= o.flatB) ? flatYerleri(pts, false).sinir : null, h = { madde: madde.map((m) => ({ id: m.id, ad: HOCA_AD[m.id], ...m })), n: madde.filter((m) => m.ok === true).length, of: madde.length, yapi, ...(F ? { flat: F } : {}), ...(sinir ? { sinir } : {}), ...(say ? { alt: true } : {}), ...(ic.length ? { ic } : {}), hal: yavas ? 'yavas' : deg != null ? 'hizli' : 'bekle' };
   return sinir && uc && d * (uc.price - sinir) < 0 ? cDegil(h) : h;

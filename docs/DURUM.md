@@ -708,3 +708,4 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 
 ## 02.01.2027 (2) — Ölçüm: 0,618 × −0,236 kesişimi (kullanıcı sordu, geçmedi)
 - Ders 1'in çakışması 9.322 işlemde iki dönemde de eksi; kart olmaz. Ayrıntı `docs/arastirma/on-kayit-kesisim-236.md`.
+- Hoca kontrolündeki "Üçüncü ölçü" −0,236'yı artık ilk bacaktan (P1→A) hesaplar ve yerini yazar; ✓ sayımı değişmez.
