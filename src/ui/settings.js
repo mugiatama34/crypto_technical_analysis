@@ -17,6 +17,7 @@ export const UI_DEFAULTS = {
   dirFilter: 'all',
   sortBy: 'score',
   apiKey: '',
+  stopYeri: 'fi', // Fib kartlarında stop: 'fi' | 'tepe' (src/scan/tepestop.js)
   showStructure: false, // grafikte HH/HL/LH/LL ve BOS/CHoCH katmanı
   showScenario: true, // grafikte plan senaryosu okları (ana / alternatif)
   showPath: true, // grafikte giriş→TP2 yolundaki engeller (FVG / OB) ve likidite

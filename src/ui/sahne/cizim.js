@@ -2,7 +2,7 @@
 // Noktalar motorun bulduğu tepe ve dipler; burada yeni bir dalga ya da bacak aranmaz. Yalnız iç sayım (bacağın içi kaç parça) bilgi
 // olarak eklenir: aynı ZigZag, yarı eşik (src/ew/innerCount.js). Puanı ve planı değiştirmez.
 //
-// Katman = { id, ad, renk, cizgi: [{ p: [{t, f}], tur: 'ana' | 'ic' | 'kesik' }], nokta: [{ t, f, ust, ad }], seviye: [{ f, t, ad, ana }],
+// Katman = { id, ad, renk, cizgi: [{ p: [{t, f}], tur: 'ana' | 'ic' | 'kesik' }], nokta: [{ t, f, ust, ad }], seviye: [{ f, t, ad, ana, fiyat?: adın yanına sayı, alt?: ad çizginin altında, sol?: ad çizginin başında }],
 //            kutu: [{ t, t2, lo, hi, ad }], bas: en eski zaman, uclar: ölçeğe girecek fiyatlar, metin: [satır], sayim: [{ ad, hal, metin }] }
 import { legClass } from '../../ew/innerCount.js';
 import { altSayim } from '../../scan/altdilim.js';
@@ -52,7 +52,13 @@ export function katmanOf(sinyal, { mum, atr, hane = 4, plan = [], alt = null, tf
   const G = (a, b, r) => (m.log ? Math.exp(Math.log(b) - r * Math.log(b / a)) : b - r * (b - a));   // a→b bacağının b'den r geri çekilmesi
   const merdiven = (a, b, ana, oranlar = ORAN) => { for (const r of [...new Set([...oranlar, ...ana])]) K.seviye.push({ f: G(a.price, b.price, r), t: b.t ?? T(b.i), ad: r === 0 || r === 1 ? '' : oranTxt(r), ana: ana.includes(r) }); };
 
-  if (m.ders) {                                                           // X'ten giriş ve üçgenin E'si: noktalar dersteki adlarıyla
+  if (m.ders === 'd4') {                                                  // 4. dalga: 0-1-2-3 ve 2→3'ün Fib'i
+    const p = m.points, d = s.direction === 'long' ? 1 : -1;
+    cz(p); cz([p[3], { i: son, price: s.entry }], 'kesik'); p.forEach((q, j) => nk(q, String(j), j % 2 ? d > 0 : d < 0)); K.nokta.push({ t: T(son), f: s.entry, ad: '4?', ust: d < 0 });
+    merdiven(p[2], p[3], [0.382], [0.382, 0.5]); K.seviye.forEach((q) => { q.fiyat = true; q.alt = q.ana === d < 0; });   // ad bandın dış yanında
+    K.seviye.push({ f: G(p[2].price, p[3].price, -0.236), t: p[3].t ?? T(p[3].i), ad: '−0,236', ana: false, sol: true });
+    K.metin.push(`1. dalga ${F(p[0].price)} → ${F(p[1].price)}, 3. dalga ${F(p[2].price)} → ${F(p[3].price)}.`, `2'den 3'e çekilen Fib'in 0,382'si ${F(G(p[2].price, p[3].price, 0.382))}, 0,5'i ${F(G(p[2].price, p[3].price, 0.5))}.`, 'Oranlar log ölçekte, hocanın ayarı.');
+  } else if (m.ders) {                                                    // X'ten giriş ve üçgenin E'si: noktalar dersteki adlarıyla
     const p = m.points, d = s.direction === 'long' ? 1 : -1, ad = m.ders === 'x' ? ['0', 'W', 'a', 'b'] : ['', '0', 'A', 'B', 'C', 'D'], hedef = { i: son, price: s.entry };
     cz(p); cz([p.at(-1), hedef], 'kesik'); if (m.ders === 'e') { cz([p[2], p[4]], 'ic'); cz([p[1], p[3], p[5]], 'ic'); }
     p.forEach((q, j) => nk(q, ad[j], j % 2 ? d > 0 : d < 0)); K.nokta.push({ t: T(son), f: s.entry, ad: m.ders === 'x' ? 'X?' : 'E?', ust: d < 0 });
@@ -105,6 +111,7 @@ export function katmanOf(sinyal, { mum, atr, hane = 4, plan = [], alt = null, tf
   if (!K.cizgi.length && !K.nokta.length && !K.kutu.length && !K.seviye.length) return null;
   const zaman = [...K.cizgi.flatMap((c) => c.p.map((q) => q.t)), ...K.nokta.map((q) => q.t), ...K.kutu.map((q) => q.t)];
   K.bas = zaman.length ? Math.min(...zaman) : null;
+  if (m.ders === 'd4') { const [a, , , b] = m.points.map((q) => q.t ?? T(q.i)); K.bas = 2 * a - b; }   // 0'ın solunda 0→3 süresi kadar mum: 0 hareketin başı mı görülsün
   K.uclar = [...K.cizgi.flatMap((c) => c.p.map((q) => q.f)), ...K.nokta.map((q) => q.f), ...K.kutu.flatMap((q) => [q.lo, q.hi])].filter(Number.isFinite);
   return K;
 }

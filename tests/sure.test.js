@@ -7,6 +7,7 @@ import { updateWatch } from '../src/watch/watch.js';
 import { mergeDocs } from '../src/sync/cloud.js';
 import { takipAdimi, belgeBirlestir, takipBildirimi } from '../sunucu/cekirdek.mjs';
 import { kartSuresi, kayitSuresi, sureBlok } from '../src/ui/sahne/sure.js';
+import { sureMetni } from '../sunucu/sure.mjs';
 
 const H = 3600e3, T0 = 1_700_000_000_000 - (1_700_000_000_000 % (4 * H)), P1 = T0 - 10 * H;
 // İtki 32 saat (90 → 110), ucu eklemeden 10 saat önce: dolma anı T0 + 22 saat
@@ -53,7 +54,7 @@ test('süre: bekleyen giriş süre dolmadan bitecekse yalnız o kayıtta uzar', 
 test('süre bildirimi: tam dolma anında bir kez, yeniden başlatmada yinelenmez', () => {
   const cs = duz(22), a = adim(kayit(), {}, cs, DOLMA - 1); assert.equal(a.notlar.length, 0);
   const b = adim(a.belge.items[0], a.defter, cs, DOLMA); assert.equal(sure(b).length, 1); assert.ok(b.degisti);
-  const m = takipBildirimi(b.notlar[0], b.belge.items[0]); assert.equal(m.baslik, 'BTC 1H Long'); assert.match(m.govde, /^Düzeltme süresi doldu: 32 saat süren itki kadar sürdü\. Girişe %3,1 var\.\n/); assert.equal(m.etiket, 'takip-BTC|1H|1-sure');
+  const m = takipBildirimi(b.notlar[0], b.belge.items[0]); assert.equal(m.baslik, 'BTC 1H Long'); assert.match(m.govde, /^Düzeltme süresi doldu: 32 saat süren itki kadar sürdü\. Girişe %3,1 var\.\n/); assert.equal(m.etiket, 'takip-BTC|1H|1-sure'); assert.match(sureMetni({ ...b.belge.items[0], tur: 'd4' }, sureOku(sureYap(PTS), P1 + 32 * H), 100), /süren 3\. dalga kadar sürdü/);
   assert.doesNotMatch(m.govde, /\bal\b|\bsat\b|long aç|gir\b/i);
   // yeniden başlatma: defter ve belge diskten okunur; stepDoc taşı budamaz
   const [belge, defter] = JSON.parse(JSON.stringify([b.belge, b.defter])); assert.ok(defter['BTC|1H|1'].includes('sure'));
@@ -83,7 +84,8 @@ test('süre: ekran metni', () => {
   assert.equal(sureOrani(sureOku(sureYap(PTS), P1 + 31.9 * H)), '31 / 32 saat'); assert.equal(sureOrani({ itki: 108 * H, gecen: 50 * H }), '2 / 4,5 gün'); assert.equal(sureOrani({ itki: 45 * 60e3, gecen: 60e3 }), '1 / 45 dk');
   assert.equal(sureYazi(18 * H, Math.ceil), '18 saat'); assert.equal(sureYazi(30e3, Math.ceil), '1 dk'); assert.equal(sureYazi(80 * H), '3,3 gün'); assert.equal(sureKalan({ itki: 104 * H, kalan: 65 * H }), '2,8 gün'); assert.equal(sureKalan({ itki: 104 * H, kalan: 20 * H }), '20 saat'); assert.equal(sureKalan({ itki: 32 * H, kalan: 30 * H }), '30 saat');
   const v = (x = {}) => ({ sure: { ...kartSuresi({ pts: PTS }, { fiyat: 100, hoca: { hal: 'bekle' } }, P1 + 14 * H), ...x } });
-  assert.match(sureBlok(v()), /Düzeltme 14 \/ 32 saat.*18 saat kaldı.*width: 43\.8%.*Dolma anı/); assert.match(sureBlok(v({ erken: 'bolge' })), /Fiyat bölgeye süre dolmadan geldi/); assert.match(sureBlok(v({ doldu: true })), /Süre tamam/);
+  assert.match(sureBlok(v()), /Düzeltme 14 \/ 32 saat.*18 saat kaldı.*width: 43\.8%.*Dolma anı/); assert.match(sureBlok(v({ erken: 'bolge' })), /Fiyat bölgeye süre dolmadan geldi/); assert.match(sureBlok(v({ doldu: true })), /class="sr doldu".*Süre tamam/);
+  for (const uzun of [false, true]) for (const [erken, m] of [['bolge', /Süre sonradan doldu, fiyat erken gelmişti/], ['giris', /Süre sonradan doldu, işleme erken girilmişti/]]) { const h = sureBlok(v({ doldu: true, erken }), { uzun }); assert.match(h, m); assert.doesNotMatch(h, /Süre tamam|kadar sürdü|süre dolmadan| doldu">/); }   // tek cümle, yeşil değil
   assert.equal(kartSuresi({ pts: PTS }, { fiyat: 100, hoca: { hal: 'hizli' } }).erken, 'bolge'); assert.match(sureBlok({ sure: kartSuresi({ pts: PTS }, { fiyat: 111 }) }), /sayımı geçersiz/);
   assert.equal(kayitSuresi(kayit({ status: 'active', activeAt: T0 }), { acik: true, fiyat: 100 }, T0).erken, 'giris'); assert.equal(kayitSuresi(kayit(), { acik: true, fiyat: 97.2, yer: 'bolgede' }, T0).erken, 'bolge'); assert.equal(kayitSuresi(kayit(), { acik: false }), null);
 });

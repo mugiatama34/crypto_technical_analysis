@@ -25,9 +25,9 @@ const f = (p, o) => sayi(p, o.hane);
 
 const iz = (o) => { if (o.bos) return ''; const { sag, k } = cetvelYeri(o), x = sag ? `calc(var(--o) + (96% - var(--o)) * ${k.toFixed(3)})` : `calc(var(--o) * ${k.toFixed(3)})`, ic = o.yer === 'bolgede';
   return `<span class="iz" aria-hidden="true"><i></i><i class="r"></i>${o.yer === 'uzak' ? `<em class="gid" style="width:calc((96% - var(--o)) * ${k.toFixed(3)})"></em>` : ''}<em class="st"></em><em class="bl"></em>${o.bitti ? '' : `<em class="no ${ic ? 'icte' : ''}" style="left:${x}"></em>`}</span>`; };
-const izAlt = (o) => (o.bos ? '' : `<span class="al ${Math.max(f(o.stop, o).length, f(o.giris, o).length) > 8 ? 'uzun' : ''}"><span class="bi">${f(o.stop, o)}</span><span class="be">${f(o.giris, o)}</span><span class="uz ${o.yer === 'bolgede' ? 'ic' : ''}">${durumu(o)}</span></span>`);
+const izAlt = (o) => (o.bos ? '' : `<span class="al ${Math.max(f(o.biter, o).length, f(o.giris, o).length) > 8 ? 'uzun' : ''}"><span class="bi">${f(o.biter, o)}</span><span class="be">${f(o.giris, o)}</span><span class="uz ${o.yer === 'bolgede' ? 'ic' : ''}">${durumu(o)}</span></span>`);
 const YAD = { long: 'Long', short: 'Short' }, boy = (a) => (a.length > 9 ? 'u3' : a.length > 6 ? 'u2' : '');
-const sesli = (c) => { const o = c.o; return `${c.coin}, ${o.tf} ${YAD[o.yon]}. ${o.bos ? '' : `Beklenen yer ${f(o.giris, o)}, biter ${f(o.stop, o)}, fiyat ${o.yer === 'uzak' ? `${durumu(o)} uzakta` : durumu(o)}. `}${nedeni(o)}.${c.karsi.length ? ` ${c.karsi.join(', ')} ters yönde.` : ''}`; };
+const sesli = (c) => { const o = c.o; return `${c.coin}, ${o.tf} ${YAD[o.yon]}. ${o.bos ? '' : `Beklenen yer ${f(o.giris, o)}, biter ${f(o.biter, o)}, fiyat ${o.yer === 'uzak' ? `${durumu(o)} uzakta` : durumu(o)}. `}${nedeni(o)}.${c.karsi.length ? ` ${c.karsi.join(', ')} ters yönde.` : ''}`; };
 const sira = (c) => { const o = c.o, ters = o.yon === 'long' ? 'short' : 'long';
   return `<button type="button" class="sir" data-ac-coin="${esc(c.coin)}" data-tf="${o.tf}" aria-label="${esc(sesli(c))}"><span class="adk"><b class="${boy(adKisa(c.coin))}">${esc(adKisa(c.coin))}</b><small>${o.tf} ${okYon(o.yon)}</small>${c.karsi.length ? `<small>${c.karsi.join(', ')} ${okYon(ters)}</small>` : ''}</span><span class="izk">${iz(o)}${izAlt(o)}<span class="ned ${o.ust ? 'u' : ''}">${esc(nedeni(o))}</span></span></button>`; };
 const sayac = (l) => { const ic = l.filter((c) => c.o.yer === 'bolgede').length; return ic ? `${ic} / ${l.length} bölgede` : `${l.length} coin`; };
@@ -55,8 +55,8 @@ function cumle(o) {
   if (o.bos) return `<b>Plan yok.</b> ${esc(o.planYok)}`;
   const bas = { kart: 'Kurulumlar ekranında kartı var.', dalga3: o.guclu ? '3. dalga bekleniyor.' : 'Zayıf 3. dalga adayı.', abc: 'ABC düzeltmesi bitmiş görünüyor.', uc: 'Üç nokta var, henüz ayırt edilemez.', yok: 'Derslerdeki yapılardan biri görünmüyor, yalnız bölge çakışması var.' }[o.tur];
   const ek = o.kacti ? ' Fiyat bu yerden çok uzaklaştı.' : o.genis ? ` Stop ${yuzde(o.risk)} uzakta, takip kuralı en çok %5.` : !o.bitti && o.dar ? ` Stop ${yuzde(o.risk)} uzakta, dar.` : '';
-  if (o.bitti) return `<b>${bas}</b> ${{ stop: `Fiyat ${B} seviyesini geçti: bu okuma bitti.`, hedef: `Fiyat ${f(o.h1, o)} hedefini geçti.`, bozuk: 'Üçgen bozuldu.' }[o.yer]}`;
-  const son = `${B} ${kir(o)} biter.`;
+  if (o.bitti) return `<b>${bas}</b> ${{ stop: o.fiStop != null ? `Fiyat Fi'nin stopunu (${f(o.fiStop, o)}) geçti: bu okuma bitti.` : `Fiyat ${B} seviyesini geçti: bu okuma bitti.`, hedef: `Fiyat ${f(o.h1, o)} hedefini geçti.`, bozuk: 'Üçgen bozuldu.' }[o.yer]}`;
+  const son = o.fiStop != null ? `Stop ${B}, ${o.yon === 'short' ? 'son tepeye' : 'son dibe'} göre; kart Fi'nin stopunda (${f(o.fiStop, o)}) biter.` : `${B} ${kir(o)} biter.`;
   if (o.tur === 'uc') return `<b>${bas}</b> ${o.yer === 'bolgede' ? `Fiyat bakılacak aralıkta: ${iki}.` : o.yer === 'gecti' ? `Fiyat ${iki} aralığını geçti.` : `Fiyat ${iki} arasına ${inis(o)} bakılır.`} ${son}`;
   return `<b>${bas}</b> ${o.yer === 'bolgede' ? `Fiyat beklenen yerde: ${G}.` : o.yer === 'gecti' ? `Fiyat ${G} girişini geçti.` : `Fiyat ${G} seviyesine ${inis(o)} bakılır.`} ${son}${ek}`;
 }

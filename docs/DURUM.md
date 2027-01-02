@@ -697,3 +697,11 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
 ## 01.01.2027 — Ölçüm: stop son tepenin biraz altına (kullanıcı sordu, geçmedi ama zararsız)
 - Aynı dolar riskiyle fark ≈ 0 (2021–2023 +0,010R, 2024–2026 +0,013R; iki aralık da sıfırı içeriyor). Stop olanların %7'si kurtuluyor. Ayrıntı `docs/arastirma/on-kayit-tepe-stop.md`. Test `tests/tepe-stop.test.js`.
 - Fi'nin stopu değişmedi. **Açık (kullanıcı kararı):** Fi'de ikinci stop seçeneği, adet kendiliğinden küçülür.
+
+## 02.01.2027 — Fi: stop yeri seçeneği ve 4. dalga okuması (kullanıcı istedi)
+- **Stop yeri:** Fib kartında "Fi'nin stopu" (varsayılan) ya da "Son tepenin altı" / "Son dibin üstü" (P0 − 0,1 ATR, `src/scan/tepestop.js`). Adet, R, kaldıraç sınırı, paylaşım ve takip kaydı (`stopYeri`) ona uyar.
+  Kartın ömrü hep Fi'nin stopuna bağlı. Takipteki işlemin stopu değişmez.
+- **4. dalga kartı** (`tur: 'd4'`, `src/scan/dalga4.js`): 2→3'ün 0,382'si; bildirimsiz, listenin en sonunda. Fib kartında "4. dalga da olabilir" notu (`k.d4`). Son 10 günde 1H + 4H'de günde yaklaşık 5 yeni yapı.
+  Kör okumada kartların %72'si makul; yaklaşık üçte birinde 0 hareketin başı olmayabilir, kart bunu "Tartışmalı" diye yazar.
+- **Ölçüm geçmedi:** `docs/arastirma/on-kayit-dalga4-yavas.md` (yavaş gelenler 2021–2023 +0,04R, 2024–2026 −0,30R; "4. dalga" demek dönüşün yerini ayırmıyor). Bu yüzden yalnız gösterim.
+- Test: `tests/dalga4.test.js`, `tests/stop-yeri.test.js`, `tests/dalga4-yavas.test.js`.

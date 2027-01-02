@@ -29,18 +29,20 @@ export const uzaklik = (k) => Math.abs(k.fiyat / k.giris - 1) * 100;
 export function yer(k, esik = 0.35) {
   const d = yonu(k.yon);
   if (![k.fiyat, k.giris, k.stop].every(Number.isFinite)) return 'uzak';
-  if (d * (k.fiyat - k.stop) <= 0) return 'stop';
+  if (d * (k.fiyat - (k.fiStop ?? k.stop)) <= 0) return 'stop';   // kartın ömrü Fi'nin stopuna bağlı: sunucu da o görülünce listeden düşürür
   if (k.bozuldu || (Number.isFinite(k.ucgenC) && d * (k.fiyat - k.ucgenC) < 0)) return 'bozuk';
   if (Number.isFinite(k.h1) && d * (k.fiyat - k.h1) >= 0) return 'hedef';
   const [a, b] = k.bolge || [k.giris, k.giris];
   if ((k.fiyat >= Math.min(a, b) && k.fiyat <= Math.max(a, b)) || (k.atr > 0 && Math.abs(k.fiyat - k.giris) / k.atr <= esik)) return 'bolgede';
   return d * (k.fiyat - k.giris) < 0 ? 'gecti' : 'uzak';
 }
+/** Son tepe stopu seçiliyken fiyat Fi'nin stopunu geçti ama seçili stopa varmadı: kurulum bitti, ekrandaki stop görülmedi. */
+export const yalnizFi = (k) => k.fiStop != null && yer(k) === 'stop' && yonu(k.yon) * (k.fiyat - k.stop) > 0;
 export const stopUzak = (k) => Math.abs(k.fiyat / k.stop - 1) * 100;
 /** Fiyatın yerinin metni: "Girişe %1,5" · "Fiyat bölgede" · "Giriş geçildi, stopa %0,4" · "Stop geçildi" · "Hedef 1 geçildi". */
 export function konum(k) {
   if (!Number.isFinite(k.fiyat) || !Number.isFinite(k.giris)) return '–';
-  return { stop: 'Stop geçildi', bozuk: 'Üçgen bozuldu', hedef: 'Hedef 1 geçildi', bolgede: 'Fiyat bölgede', gecti: `Giriş geçildi, stopa ${yuzde(stopUzak(k))}`, uzak: `Girişe ${yuzde(uzaklik(k))}` }[yer(k)];
+  return { stop: yalnizFi(k) ? "Fi'nin stopu geçildi" : 'Stop geçildi', bozuk: 'Üçgen bozuldu', hedef: 'Hedef 1 geçildi', bolgede: 'Fiyat bölgede', gecti: `Giriş geçildi, stopa ${yuzde(stopUzak(k))}`, uzak: `Girişe ${yuzde(uzaklik(k))}` }[yer(k)];
 }
 export const TAZE_MUM = 3, DAR_STOP = 1;                                // girişe bundan çok mum önce değdiyse eski; stop bundan (%) yakınsa dar
 const stopPay = (k) => Math.round((Math.abs(k.giris - k.stop) / k.giris) * 1000) / 10;
@@ -52,7 +54,7 @@ export const eskidi = (k) => (k.degme?.n ?? 0) >= TAZE_MUM;
 export function uyarilar(k, ayni = []) {
   const o = [], p = k.giris > 0 && k.stop > 0 ? stopPay(k) : null, ters = ayni.filter((x) => x.yon !== k.yon);
   if (eskidi(k)) o.push({ id: 'degme', kisa: `Taze değil, ilk değme ${zaman(k.degme.t)}`, bil: `girişe ${k.degme.n} mum önce değdi`, uzun: `Fiyat girişe ilk kez ${zaman(k.degme.t)} mumunda değdi, ${k.degme.n} mum önce: kurulum taze değil. Ölçümler yalnız ilk değmede girişi denedi, sonradan girmeyi değil.` });
-  if (p != null && p < DAR_STOP) o.push({ id: 'dar', kisa: `Stop ${yuzde(p)}, dar`, bil: `stop dar (${yuzde(p)})`, uzun: `Stop ${yuzde(p)} uzakta, dar. Kurulum ölçümlerinde %${DAR_STOP}'den dar stop alınmadı; gidiş dönüş komisyon riskin yaklaşık ${yuzde(komisyon(100) / p * 100, 0)} kadarını yer.` });
+  if (p != null && p < DAR_STOP) o.push({ id: 'dar', kisa: `Stop ${yuzde(p)}, dar`, bil: `stop dar (${yuzde(p)})`, uzun: k.tur === 'd4' ? `Stop ${yuzde(p)} uzakta, %1'den yakın; masraf riskin büyük parçası (gidiş dönüş komisyon yaklaşık ${yuzde(komisyon(100) / p * 100, 0)}). Ölçüme %1'den dar stop alınmadı.` : `Stop ${yuzde(p)} uzakta, dar. Kurulum ölçümlerinde %${DAR_STOP}'den dar stop alınmadı; gidiş dönüş komisyon riskin yaklaşık ${yuzde(komisyon(100) / p * 100, 0)} kadarını yer.` });
   if (k.onde?.length && k.giris > 0) { const y = k.yon === 'long' ? 'tepe' : 'dip', f = k.onde.map((p) => sayi(p, k.hane)).join(' ve '), r = Math.abs(k.onde[0] - k.giris) / Math.abs(k.giris - k.stop); o.push({ id: 'onde', kisa: `Hedeften önce ${y}: ${f}`, bil: `hedeften önce ${y} var`, uzun: `Hedef 1'den önce kırılmamış ${y} var: ${f}. ${k.onde.length > 1 ? 'Yakın olanı girişten' : 'Girişten'} ${sayi(r, 1)}R uzakta. Fiyat oradan dönebilir.` }); }
   if (ters.length) o.push({ id: 'ters', kisa: `${[...new Set(ters.map((x) => x.tf))].join(', ')}'de ${ters[0].yon === 'long' ? 'Long' : 'Short'} kart var`, bil: `${ters[0].tf}'de ters yönde kart var`, uzun: `${[...new Set(ters.map((x) => x.tf))].join(', ')} grafiğinde ${ters[0].yon === 'long' ? 'Long' : 'Short'} kart var: aynı coin, ters yön. Hangi dilime göre işlem yaptığına girmeden karar ver.` });
   return o;
@@ -60,15 +62,18 @@ export function uyarilar(k, ayni = []) {
 const YAKIN = 5;                                                     // girişe % uzaklık; yalnız gösterim sırası
 /**
  * Açılış sırası: takibe alınabilen ve yakın olanlar önce, kalanlar "Uzak, yalnız izle". oncekiYakin: şu an yakın gösterilen kimlikler
- * (sınırdaki kart her fiyatta yer değiştirmesin diye onlara yarım puan pay verilir). → { yakin, uzak }
+ * (sınırdaki kart her fiyatta yer değiştirmesin diye onlara yarım puan pay verilir). → { yakin, uzak, son: 4. dalga kartları, listenin en sonu }
  */
 export function grupla(l, oncekiYakin = new Set()) {
   const s = [...l].sort((a, b) => uzaklik(a) - uzaklik(b)), y = (k) => !k.engel && !['stop', 'bozuk', 'hedef'].includes(yer(k)) && uzaklik(k) <= YAKIN + (oncekiYakin.has(k.id) ? 0.5 : 0);
   // Hocanın "hızlı geldi, alma" dediği ve girişine çoktan değmiş kartlar yakınların sonuna iner; kart gizlenmez.
-  // X'ten giriş ve üçgen, ölçümde kesişimden kötü çıktığı için onların da arkasında.
+  // X'ten giriş ve üçgen, ölçümde kazandırmadığı için onların da arkasında; 4. dalga uzak kartların da arkasında, yakın olan önce.
   const hizli = (k) => (k.tur ? 2 + +eskidi(k) : +(k.hoca?.hal === 'hizli' || eskidi(k)));
-  return { yakin: s.filter(y).sort((a, b) => hizli(a) - hizli(b)), uzak: s.filter((k) => !y(k)) };
+  const d4 = (k) => k.tur === 'd4', oteki = s.filter((k) => !d4(k)), dizili = (l) => l.sort((a, b) => hizli(a) - hizli(b));
+  return { yakin: dizili(oteki.filter(y)), uzak: oteki.filter((k) => !y(k)), son: [...dizili(s.filter((k) => d4(k) && y(k))), ...s.filter((k) => d4(k) && !y(k))] };
 }
+/** Fib dışı kartın kısa tür adı; Fib'de boş. Takip kaydında tür kaydın içindedir. */
+export const turAdi = (k) => ({ x: 'X', e: 'Üçgen', d4: '4. dalga' }[k.tur ?? k.ham?.tur] || '');
 /** Geri dönünce hangi kart: aynı kimlik; listeden düştüyse en yakın sıra. */
 export const donusSirasi = (kimlikler, id, sira) => { const i = kimlikler.indexOf(id); return i >= 0 ? i : Math.max(0, Math.min(sira || 0, kimlikler.length - 1)); };
 /** Kart ve listede uzun borsa çarpanı kısalır: 1000000BABYDOGE → 1M BABYDOGE. Ayrıntıda tam ad durur. */

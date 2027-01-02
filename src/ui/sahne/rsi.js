@@ -27,7 +27,7 @@ export function rsiGorunumu(v, k = null, satir = null, simdi = Date.now()) {
   if (mum.length < 45) return null;
   const son = mum.length - 1, d = v.yon === 'short' ? -1 : 1, I = (t) => mum.findLastIndex((m) => m.time <= t); kapali ??= mum[son].time + (TIMEFRAMES[v.tf]?.ms || 0) > simdi ? son - 1 : son;
   let r = null;
-  if (k?.pts?.length >= 4) {
+  if (k?.pts?.length >= 4 && k.tur !== 'd4') {                          // 4. dalganın noktaları 3'te biter; düzeltmenin son iki dibi genel okumayla bulunur
     const p = k.pts.map((q) => ({ i: I(q.time), price: q.price })), e = k.tur === 'e', once = p[e ? 4 : 2], donus = p.at(-1).i;
     if (p[0].i >= 0 && donus < kapali) r = { ...rsiOku({ mum, d, once, bas: p[1].i - 3, donus, kapali }), once };
   } else r = rsiGenel({ mum, d, atr: v.atr > 0 ? v.atr : ort(mum), kapali });

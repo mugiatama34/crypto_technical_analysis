@@ -23,7 +23,9 @@ function katmanCiz(kat, { x, y, icinde, mw, ust, taban, hane }) {
     for (const c of K.cizgi) on += `<path class="kcz ${c.tur}" stroke="${K.renk}" d="M${c.p.map((q) => `${f1(X(q.t))} ${f1(y(q.f))}`).join('L')}"/>`;
     for (const q of K.nokta) on += `<circle cx="${f1(X(q.t))}" cy="${f1(y(q.f))}" r="3.5" fill="${K.renk}" stroke="#0c0817" stroke-width="1.5"/>`;
   }
-  const seviyeYaz = (ana) => { for (const [K, s] of kat.flatMap((K) => K.seviye.map((s) => [K, s])).sort((a, b) => b[1].f - a[1].f)) { const Y = y(s.f); if (s.ana === ana && s.ad && Y >= ust - 6 && Y <= taban + 6) yaz(ana ? `${s.ad} · ${sayi(s.f, hane)}` : s.ad, mw - 2, Y - 4, K.renk, { son: true, kaymalar: ana ? [0, -20, 16, -36] : [0] }); } };
+  const seviyeYaz = (ana) => { for (const [K, s] of kat.flatMap((K) => K.seviye.map((s) => [K, s])).sort((a, b) => b[1].f - a[1].f)) { const Y = y(s.f); if (!!(s.ana || s.fiyat) !== ana || !s.ad || Y < ust - 6 || Y > taban + 6) continue;
+    const ad = ana ? `${s.ad} · ${sayi(s.f, hane)}` : s.ad, a = s.sol ? x(icinde(s.t)) - 6 : 0, sol = a - ad.length * 7.6 - 6 > 2;   // sol: ad çizginin başında, sağdaki hedef yazısından uzak
+    yaz(ad, sol ? a : mw - 2, sol ? Y + 5 : s.alt ? Y + 15 : Y - 4, K.renk, { son: true, kaymalar: ana ? [0, -20, 16, -36] : [0] }); } };
   seviyeYaz(true);                                                     // ölçünün kendisi önce yer alır: çizginin üstü, doluysa altı
   for (const K of kat) for (const q of K.nokta) if (q.ad) yaz(q.ad, x(icinde(q.t)), y(q.f) + (q.ust ? -8 : 19), K.renk, { yon: q.ust ? -1 : 1 });
   seviyeYaz(false);

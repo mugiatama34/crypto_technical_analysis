@@ -11,6 +11,8 @@ import { buildPlan } from '../../../bot/plan.js';
 import { clustersOf } from '../../../bot/fibalert.js';
 import { scenarioSignal } from '../../scan/scenario.js';
 import { satirOf, hepsiAlt, kurulumSirala, ayir, ayniYapi, FI_KURAL } from '../../scan/setups.js';
+import { stopSec, tepeSecenegi } from '../../scan/tepestop.js';
+import { d4Canli } from '../../scan/dalga4.js';
 import { icIceBagla, icCanli, gizliTarayici } from '../../scan/icice.js';
 import { GEVSEK } from '../../scan/gevsek.js';
 import { yapiOku } from '../../scan/yapi.js';
@@ -28,7 +30,7 @@ import { fixtureProvider } from '../../data/fixture.js';
 import { loadSettings, saveSettings, effectiveDetectors } from '../settings.js';
 import { fillChance } from '../../scan/fillchance.js?v=1';
 import { katmanlarOf, kurulumSinyali } from './cizim.js?v=1';
-import { haneOf, yer, konum, uzaklik, kurulumBul, rKat, cevir, neden, hataMetni, sinirGecti } from './bicim.js?v=1';
+import { sayi, haneOf, yer, yalnizFi, konum, uzaklik, kurulumBul, rKat, cevir, neden, hataMetni, sinirGecti } from './bicim.js?v=1';
 
 export const FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
 const saglayici = FIXTURE ? fixtureProvider : okxProvider;
@@ -146,26 +148,34 @@ const gizliT = gizliTarayici((instId, tf, n) => saglayici.candles(instId, tf, n)
 // ------------------------------------------------------------------ görünümler (ekranın kullandığı ortak biçim)
 const erkenOf = (p) => { const e = p.early != null ? p : watchEarlyOf(p); if (e.early == null) return {}; const x = { ...p, ...e }; return { erken: e.early, erkenR: watchEarlyR(x), pay: e.earlyPortion, uc: watchThree(x) ? e.midPortion : null }; };
 const bozulan = new Set();   // canlı fiyatla C'yi geçtiği görülen üçgenler: fiyat dönse de sonraki taramaya kadar bozuk kalır
+/** Kurulum, bu cihazda seçili stop yeriyle; v.ham da seçili stoplu kurulumdur, aşağıdaki her şey (plan, kontrol listesi, takip) ondan okur. */
 export function gorunumK(k) {
-  const v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, ...(k.tur === 'e' ? { ucgenC: k.sig.invalidation } : {}), degme: k.degme, es: k.es, ham: k };
+  k = stopSec(k, D.ayar.stopYeri);
+  const t = tepeSecenegi(k.asil || k), v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, ...(k.tur === 'e' ? { ucgenC: k.sig.invalidation } : {}), degme: k.degme, es: k.es, ham: k, ...(k.fiStop != null ? { stopYeri: k.stopYeri, fiStop: k.fiStop } : {}), ...(t ? { stopSec: t.stop ? { fi: k.fiStop ?? k.stop, tepe: +t.stop.toPrecision(6) } : t } : {}) };
   if (!k.engel) Object.assign(v, erkenOf({ d: k.yon === 'long' ? 1 : -1, tf: k.tf, entry: k.giris, stop: k.stop, tp1: k.h1, tp2: k.h2 }));
   // Son mum hâlâ açıksa fiyatla birlikte yürür
   const s = v.mum?.at(-1), ms = TIMEFRAMES[k.tf]?.ms;
   if (s && v.fiyatAt > (D.kur.bitti || 0) && v.fiyatAt < s[0] + ms) v.mum = [...v.mum.slice(0, -1), [s[0], s[1], Math.max(s[2], v.fiyat), Math.min(s[3], v.fiyat), v.fiyat]];
   const iz = `${k.key}|${D.kur.bitti}`; v.fib = k.sig; if (bozulan.has(iz)) v.bozuldu = true; bitir(v); if (v.yer === 'bozuk') bozulan.add(iz);
   if (['bolgede', 'gecti', 'stop'].includes(v.yer)) v.hoca = hocaCanli(k.hoca, k.pts, v.fiyatAt || Date.now());
+  if (k.tur === 'd4') v.hoca = d4Canli(k, v.fiyat, v.fiyatAt || Date.now());
   if (v.yer === 'bozuk' && k.hoca?.madde) { const madde = k.hoca.madde.map((m) => (m.id === 'rsi' ? { id: m.id, ad: m.ad, ok: null, metin: 'Üçgen bozuldu; RSI artık bu giriş için onay sayılmaz.' } : m)); v.hoca = { ...k.hoca, madde, n: madde.filter((m) => !m.sart && m.ok === true).length }; }
   if (sinirGecti(v, v.hoca?.sinir)) v.hoca = cDegil(v.hoca);
   v.sure = kartSuresi(k, v);
-  if (k.ic) v.ic = icCanli(k, v.fiyat);
+  if (k.ic) v.ic = icCanli(k, v.fiyat).map(icStop);
   if (k.donus && !['stop', 'bozuk'].includes(v.yer)) v.donus = donusCanli(k.donus, v.fiyat, ['bolgede', 'gecti'].includes(v.yer));
   return v;
 }
+/** İç içe bağdaki öteki kurulumun stopu kendi kartındakiyle aynı yazılır; kartı olmayanınki Fi'nin stopudur. */
+const icStop = (x) => {
+  if (D.ayar.stopYeri !== 'tepe') return x; const k = x.kart && D.kur.liste.find((y) => y.key === x.key); if (!k) return { ...x, stopAd: "Fi'nin stopu" };
+  const s = stopSec(k, 'tepe'); return s.stopYeri ? { ...x, stop: s.stop, stopAd: `Stop (${k.yon === 'short' ? 'son tepe' : 'son dip'})` } : x;
+};
 /** R'ler yuvarlanmamış seviyelerden; fiyatın yeri tek işlevden. */
 const bitir = (v) => { if (v.giris != null) { v.rr1 = rKat(v, v.h1); v.rr2 = rKat(v, v.h2); } v.yer = yer(v); return v; };
 export function gorunumW(w) {
   const acik = isOpen(w), c = acik ? canli(w.instId, w.lastPrice, w.updatedAt) : { fiyat: w.lastPrice, fiyatAt: w.updatedAt }, m = D.cache.get(`${w.instId}|${w.tf}`);
-  const v = bitir({ tip: 't', id: w.id, coin: w.coin, tf: w.tf, instId: w.instId, yon: w.direction, hane: haneBul(w.coin, w.entry), ...c, atr: w.manual ? 0 : w.atr, giris: w.entry, stop: w.stop, h1: w.tp1, h2: w.tp2, ...(w.early != null ? erkenOf(w) : {}),
+  const v = bitir({ tip: 't', id: w.id, coin: w.coin, tf: w.tf, instId: w.instId, yon: w.direction, hane: haneBul(w.coin, w.entry), ...c, atr: w.manual ? 0 : w.atr, giris: w.entry, stop: w.stop, ...(w.stopYeri ? { stopYeri: w.stopYeri } : {}), h1: w.tp1, h2: w.tp2, ...(w.early != null ? erkenOf(w) : {}),
     bolge: w.zone, mum: m && kisaMum(m), girdi: w.activeAt, kapandi: acik ? null : w.closedAt, acik, bekliyor: w.status === 'waiting' || w.status === 'confirming', R: watchR({ ...w, lastPrice: c.fiyat }), durum: cevir(watchStatusText(w)).replace(' — tamam', ' görüldü').replace(/^Bekliyor$/, 'Giriş bekliyor'), ham: w });
   v.sure = kayitSuresi(w, v); return v;
 }
@@ -195,6 +205,10 @@ export const kurulumOf = (id) => [...D.kur.liste, ...(D.kur.uzakStop || [])].fin
 export const takiptekiler = () => D.watch.filter(isOpen);
 /** Bu kurulum zaten takipte mi: aynı coin, dilim, yön ve (yarım ATR içinde) aynı giriş. Elle eklenen işlemler sayılmaz. */
 export const takipte = (v) => D.watch.find((w) => ayniIs(w, v));
+/** Takipteki kaydın stopu ekranda seçili olandan farklıysa o stop, değilse null. */
+export const takipStop = (v) => { const w = v.tip === 'k' && takipte(v); return w && sayi(w.stop, v.hane) !== sayi(v.stop, v.hane) ? w.stop : null; };
+/** Listedeki geçerli 4. dalga kartlarından aynı yönde olanların sayısı. */
+export const ayniYonD4 = (v) => D.kur.liste.filter((k) => k.tur === 'd4' && k.yon === v.yon && !k.engel).map(gorunumK).filter((k) => !['stop', 'bozuk', 'hedef'].includes(k.yer)).length;
 const ayniIs = (w, v) => { const g = v.giris ?? planOf(v)?.entry; return !w.manual && w.coin === v.coin && (w.tf === v.tf || v.es?.some((e) => e.tf === w.tf)) && w.direction === (v.yon ?? v.direction) && isOpen(w) && (g == null || Math.abs(w.entry - g) <= 0.5 * (v.atr || w.atr)); };
 /** Girilmiş açık takip kaydının dönüş teyidi: kart listeden düşse de girişten beri alt dilimde sayılır. Yalnız gösterim; kayda yazılmaz. */
 export async function takipDonusu(w) {
@@ -203,7 +217,7 @@ export async function takipDonusu(w) {
   return donusOku({ alt: await altCek(w.tf, bas, (d, n) => altMum(w.instId, d, n)), tf: w.tf, bas, d: w.direction === 'long' ? 1 : -1, atr: w.atr });
 }
 /** Girişi bekleyen takip kaydının listedeki güncel kurulumu: okuması girene kadar değişir. */
-export const guncelKurulum = (w) => { const k = ['waiting', 'confirming'].includes(w.status) && D.kur.liste.find((x) => !!x.tur === !!w.tur && ayniIs(w, x)); return k ? gorunumK(k) : null; };
+export const guncelKurulum = (w) => { const k = ['waiting', 'confirming'].includes(w.status) && D.kur.liste.find((x) => (x.tur || '') === (w.tur || '') && ayniIs(w, x)); return k ? gorunumK(k) : null; };
 export { isOpen };
 
 /** Kurulumun mumlu satırı (gelişmiş grafik, check list, paylaşım): çizimli sinyal aynı mumlardan yeniden kurulur. */
@@ -312,7 +326,7 @@ function seviyeGecildi() {
 export async function takibeAl(satir, cizim = [], hoca = null, k = null) {
   const var_ = takipte(satir); if (var_) return { var: var_ };
   const w = makeWatch(satir); if (w.error) return { error: neden(w.error) };
-  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; Object.assign(w, sureEkle(w, k, w.addedAt)); }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
+  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; else w.stopYeri = k.stopYeri || 'fi'; if (k.d4) w.d4 = k.d4; Object.assign(w, sureEkle(w, k, w.addedAt)); }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
   if (hoca) w.hoca = hoca;                                          // eklendiği andaki hoca kontrolü
   if (cizim.length) w.cizim = cizim;                                // kaydın ayrıntısında çizimler kalsın
   takipDegistir((l) => [w, ...l]);
@@ -322,8 +336,9 @@ export async function takibeAl(satir, cizim = [], hoca = null, k = null) {
 export const kurulumuTakibeAl = async (id) => {
   const k = D.kur.liste.find((x) => x.key === id); if (!k) return { error: 'kurulum artık listede yok' };
   if (Date.now() - (D.fiyat.get(k.instId)?.at || 0) > 30e3) await Promise.race([fiyatTazele([k.instId]), new Promise((r) => setTimeout(r, 2500))]);
+  const v = gorunumK(k); if (v.yer === 'stop') return { error: yalnizFi(v) ? "Fiyat Fi'nin stopunu geçti, kurulum bitti" : 'Fiyat stopun ötesinde' };
   const mum = k.mum.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
-  return takibeAl(satirOf({ ...k, fiyat: gorunumK(k).fiyat }), k.pts?.length >= 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : [], gorunumK(k).hoca, k);
+  return takibeAl(satirOf({ ...v.ham, fiyat: v.fiyat }), k.pts?.length >= 4 ? katmanlarOf([kurulumSinyali(k)], { mum, atr: k.atr, hane: haneBul(k.coin, k.giris, k.hane) }) : [], v.hoca, v.ham);
 };
 export const takiptenCikar = (id) => takipDegistir((l) => l.filter((w) => w.id !== id));
 export const kapananlariSil = () => takipDegistir((l) => l.filter(isOpen));

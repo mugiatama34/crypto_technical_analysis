@@ -9,7 +9,7 @@ export function sureMetni(w, o, fiyat) {
   const f = w.filledAt ?? w.activeAt, b = o.buyuk;
   const yer = f != null ? `İşleme süre ${f < o.dolma ? 'dolmadan' : 'dolduktan sonra'} girildi, işlem açık` : w.status === 'confirming' ? 'Giriş teyidi bekleniyor'
     : konum({ yon: w.direction, fiyat, giris: w.entry, stop: w.stop, h1: w.tp1, bolge: w.zone, atr: w.manual ? 0 : w.atr }).replace(/^Girişe (.*)$/, 'Girişe $1 var').replace(/^Fiyat bölgede$/, 'Fiyat bölgede, giriş dolmadı');
-  return `Düzeltme süresi doldu: ${sureYazi(o.itki)} süren itki kadar sürdü. ${yer}.${b && !b.doldu ? ` Büyük itkiye göre süre ${sureKalan(b)} sonra dolar.` : ''}`;
+  return `Düzeltme süresi doldu: ${sureYazi(o.itki)} süren ${w.tur === 'd4' ? '3. dalga' : 'itki'} kadar sürdü. ${yer}.${b && !b.doldu ? ` Büyük itkiye göre süre ${sureKalan(b)} sonra dolar.` : ''}`;
 }
 /** → { defter, notlar }: gidenler deftere yazılmış hâliyle. mumlar: grup anahtarı → mumlar (yoksa sonraki turda bakılır). */
 export function sureAdimi(items, defter, mumlar, now) {

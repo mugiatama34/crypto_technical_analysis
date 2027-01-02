@@ -93,8 +93,8 @@ export function hocaCanli(h, pts, simdi) {
 }
 /** Geliş hızının adı; küçük ve büyük itki farklı söylüyorsa bunu söyler. */
 export const gelisAdi = (h) => (h.hal === 'yavas' && h.buyuk && !h.buyuk.yavas ? 'Yavaş geliş?' : { yavas: 'Yavaş geliş', hizli: 'Hızlı geliş', bekle: 'Henüz erken' }[h.hal]);
-/** [uyan, uymayan, belli olmayan] madde sayısı. Kurulumun var olma şartı olan maddeler (sart) sayılmaz. */
-export const hocaSay = (h) => [true, false, null].map((o) => h.madde.filter((x) => !x.sart && (x.ok ?? null) === o).length);
+/** [uyan, uymayan, belli olmayan] madde sayısı. Kurulumun var olma şartı olan maddeler (sart) sayılmaz; tartışmalı olan belli olmayana girer. */
+export const hocaSay = (h) => [true, false, null].map((o) => h.madde.filter((x) => (!x.sart || x.tartismali) && (x.ok ?? null) === o).length);
 /**
  * mum: kapanmış + canlı mumlar; pts: [P0, P1, A, B] ({ i, price }); giris: bölge ortası; atr; k: kurulumu bulan ZigZag eşiği.
  * say(a, b): bacağın alt dilimdeki sayımı (altdilim.js) → { cls, tf, pivots } | null; verilmezse kendi diliminde yarı eşikle

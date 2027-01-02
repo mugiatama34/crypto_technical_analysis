@@ -13,10 +13,11 @@ export const COK_UZAK = 10;
 
 /** r: tarama satırı; plan: buildPlan sonucu ya da null; kart: aynı coin, dilim ve yöndeki kurulum görünümü ya da null; yapi: yapiOku sonucu; fiyat: canlı fiyat. */
 export function oku(r, { plan = null, planYok = '', kart = null, yapi = null, fiyat = r.price, say = null } = {}) {
-  const k = kart ? { tur: 'kart', guclu: true, giris: kart.giris, stop: kart.stop, h1: kart.h1, h2: kart.h2, bolge: kart.bolge, say, kart, nokta: kart.ham?.pts?.length === 4 ? kart.ham.pts.map((q, i) => ({ t: q.time, f: q.price, ad: kart.tur ? '' : ['0', '1', 'A', 'B'][i] })) : null } : yapi
+  const k = kart ? { tur: 'kart', guclu: true, giris: kart.giris, stop: kart.stop, ...(kart.fiStop != null ? { fiStop: kart.fiStop } : {}), h1: kart.h1, h2: kart.h2, bolge: kart.bolge, say, kart, nokta: kart.ham?.pts?.length === 4 ? kart.ham.pts.map((q, i) => ({ t: q.time, f: q.price, ad: kart.tur ? '' : ['0', '1', 'A', 'B'][i] })) : null } : yapi
     || (plan ? { tur: 'yok', giris: plan.entry, stop: plan.stop, h1: plan.tp1, h2: plan.tp2, bolge: plan.zone } : { tur: 'yok' });
   const o = { ...k, r, coin: r.coin, tf: r.tf, yon: kart?.yon || r.direction, tersPuan: !!kart && kart.yon !== r.direction, atr: r.atr, fiyat, plan, planYok, ust: !!k.guclu, sinyal: r.best.signals.length, cesit: new Set(r.best.signals.map((s) => s.group)).size, puan: r.score, karsi: r.clusters.find((c) => c.direction !== r.direction)?.score ?? 0 };
   if (![o.giris, o.stop].every(Number.isFinite)) return { ...o, bos: true, yer: 'yok', uz: Infinity };
+  o.biter = o.fiStop ?? o.stop;   // okumanın bittiği yer: son tepe stopu seçiliyken de Fi'nin stopu
   o.risk = Math.abs(o.giris - o.stop) / o.giris * 100; o.genis = o.risk > EN_COK_RISK; o.dar = o.risk < DAR_STOP; if (o.genis) o.ust = false;   // stopu takip kuralını aşan yapı üst gruba girmez
   o.yer = kart?.yer === 'bozuk' ? 'bozuk' : yer(o); o.bitti = BITEN.includes(o.yer); o.uz = o.yer === 'uzak' ? uzaklik(o) : 0;
   o.kacti = o.ust && o.yer === 'uzak' && (o.uz > COK_UZAK || (o.tur === 'abc' && (o.fiyat - o.giris) / (o.h1 - o.giris) > 0.5)); if (o.kacti) o.ust = false;
@@ -58,4 +59,4 @@ export function baglam(okumalar, esik = 60) {
 /** Sayıya gelen iyelik eki: 30'u, 4'ü. */
 export const eki = (n) => { const b = n % 10; return n === 0 ? "'ı" : b ? ['', "'i", "'si", "'ü", "'ü", "'i", "'sı", "'si", "'i", "'u"][b] : { 1: "'u", 2: "'si", 3: "'u", 4: "'ı", 5: "'si", 6: "'ı", 7: "'i", 8: "'i", 9: "'ı" }[Math.floor(n / 10) % 10] || "'ü"; };
 /** Cetvelde noktanın yeri: { sag, k }. Sağda k: beklenen yerden uzaklık (karekök ölçek, %10'da 1); solda k: biten yere kalan pay (1 = beklenen yer). */
-export const cetvelYeri = (o) => (o.yer === 'uzak' ? { sag: true, k: Math.sqrt(Math.min(o.uz, 10) / 10) } : { sag: false, k: o.yer === 'gecti' ? Math.max(0.08, 1 - Math.abs(o.fiyat - o.giris) / Math.abs(o.stop - o.giris)) : 1 });
+export const cetvelYeri = (o) => (o.yer === 'uzak' ? { sag: true, k: Math.sqrt(Math.min(o.uz, 10) / 10) } : { sag: false, k: o.yer === 'gecti' ? Math.max(0.08, 1 - Math.abs(o.fiyat - o.giris) / Math.abs((o.biter ?? o.stop) - o.giris)) : 1 });

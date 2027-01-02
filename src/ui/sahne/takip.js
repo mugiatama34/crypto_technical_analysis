@@ -1,24 +1,26 @@
 // Takip: dolan kartlar (stopta boş, son hedefte dolu), kapananlar ve liste işlemleri.
 import { D, gorunumW, isOpen, takipYenile, takipEsitle, kapananlariSil, elleEkle, elleOku, coinFiyati, gorunumK, iceAktar, esitHata } from './durum.js?v=1';
-import { sayi, haneOf, R, yuzde, konum, stopUzak, renk, doluluk, zaman, adBoy, adKisa, kurulumHali } from './bicim.js?v=1';
+import { sayi, haneOf, R, yuzde, konum, stopUzak, renk, doluluk, zaman, adBoy, adKisa, kurulumHali, turAdi } from './bicim.js?v=1';
 import { esc } from '../format.js';
 import { sureBlok } from './sure.js?v=1';
+import { stopEki } from './stopyeri.js?v=1';
 import { nedenAlinamaz } from './acilis.js?v=1';
 import { WATCH_TAGS, num } from '../../watch/watch.js?v=12';
 import { mountCloudForm } from '../../sync/cloud-ui.js';
 import { $, $$, S, yon, haber, satir, yaprakAc, yaprakKapat, onayla } from './ortak.js?v=1';
 
 const adres = (k) => `#ayrinti/t/${encodeURIComponent(k.id)}`, kisa = (k) => esc(k.durum.replace(/ \(.*\)/, '')), etiket = (k) => (k.ham.label ? `<span>${esc(k.ham.label)}</span>` : '');
-/** Bekleyen kaydın sağ yanı: girişe uzaklık ve giriş fiyatı; konum() ile aynı ölçüt. */
-const bekleyen = (k) => [k.yer === 'bolgede' ? 'Bölgede' : k.yer === 'gecti' ? `Stopa ${yuzde(stopUzak(k))}` : konum(k), `${k.ham.status === 'waiting' ? '' : `${kisa(k)} · `}giriş ${sayi(k.giris, k.hane)}${k.yer === 'gecti' ? ' geçildi' : ''}`];
+const tur = (k) => (turAdi(k) ? `<span class="tr">${turAdi(k)}</span>` : '');
+/** Bekleyen kaydın sağ yanı: girişe uzaklık, giriş ve stop fiyatı; konum() ile aynı ölçüt. */
+const bekleyen = (k) => [k.yer === 'bolgede' ? 'Bölgede' : k.yer === 'gecti' ? `Stopa ${yuzde(stopUzak(k))}` : konum(k), `${k.ham.status === 'waiting' ? '' : `${kisa(k)} · `}<span>giriş ${sayi(k.giris, k.hane)}${k.yer === 'gecti' ? ' geçildi' : ''}</span> <span>stop ${sayi(k.stop, k.hane)}${stopEki(k) && `, ${stopEki(k)}`}</span>`];
 /** Çizgi adı çizginin yanında: girişin adı solda, hedefinki sağda; kenara ya da birbirine değecekse yer değiştirir. */
 const cizgi = (x, ad, sol, ek = '') => `<i class="cen${ek}" style="left:${Math.min(x, 97).toFixed(1)}%">${ad ? `<em class="${sol ? 'sol' : ''}">${ad}</em>` : ''}</i>`;
-function dol(k) {
+export function dol(k) {
   const o = doluluk(k), y = (p) => doluluk(k, p) * 100, g = y(k.giris), h = y(k.h1), kay = o != null && !k.bekliyor, solG = g > 16, solH = h > 76, [b, alt] = k.bekliyor ? bekleyen(k) : [k.R == null ? '–' : R(k.R), kisa(k)];
   return `<a class="dol${k.sure ? ' sreli' : ''}" data-id="${esc(k.id)}" href="${adres(k)}" style="--uc:${(k.R ?? 0) < 0 ? '#ff5c70' : '#3ddc97'}">${kay ? `<i class="su" style="width:${(o * 100).toFixed(1)}%"></i>` : ''}${cizgi(g, 'giriş', solG)}${cizgi(h, solH && h - g < 22 ? '' : k.h2 === k.h1 ? 'hedef' : 'hedef 1', solH)}${k.erken ? cizgi(y(k.erken), '', 0, ' er') : ''}
-  <span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${etiket(k)}</small></span><span class="s"><b class="${k.bekliyor ? 'bk' : renk(k.R)}">${b}</b><small>${alt}</small></span>${sureBlok(k)}</a>`;
+  <span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${tur(k)}${etiket(k)}</small></span><span class="s${k.bekliyor ? ' gen' : ''}"><b class="${k.bekliyor ? 'bk' : renk(k.R)}">${b}</b><small>${alt}</small></span>${sureBlok(k)}</a>`;
 }
-const kapanan = (k) => `<a class="kapali" href="${adres(k)}"><span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${etiket(k)}</small></span><span class="s"><b class="${renk(k.R)}">${k.R == null ? '–' : R(k.R)}</b><small>${kisa(k)}</small></span></a>`;
+const kapanan = (k) => `<a class="kapali" href="${adres(k)}"><span><b class="${adBoy(adKisa(k.coin))}">${esc(adKisa(k.coin))}</b><small>${k.tf} ${yon(k.yon)}${tur(k)}${etiket(k)}</small></span><span class="s"><b class="${renk(k.R)}">${k.R == null ? '–' : R(k.R)}</b><small>${kisa(k)}</small></span></a>`;
 let kapAcik = false;
 
 export function takip(git) {

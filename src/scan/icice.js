@@ -10,8 +10,10 @@ export const ICICE = { teyitAtr: 1, bolgeAtr: 0.5 };
 export const DILIM = ['1D', '4H', '1H', '15m'];
 const ms = (tf) => TIMEFRAMES[tf]?.ms || 0;
 
+/** Girişin ölçüldüğü itki: 4. dalgada 2→3, ötekilerde ilk iki nokta. */
+const itki = (k) => (k.tur === 'd4' ? k.pts.slice(2) : k.pts);
 /** İki dilim aynı itkiyi mi sayıyor: başı ve ucu aynı yerde (fiyat 0,25 büyük-ATR, zaman bir büyük mum içinde). A ya da B'nin yarım saat kayması onu ikinci bir sayım yapmaz. */
-export const ayniItki = (ust, alt) => [0, 1].every((i) => { const a = ust.pts[i], b = alt.pts[i]; return a && b && Math.abs(a.price - b.price) <= 0.25 * ust.atr && Math.abs(a.time - b.time) <= ms(ust.tf); });
+export const ayniItki = (ust, alt) => [0, 1].every((i) => { const a = itki(ust)[i], b = itki(alt)[i]; return a && b && Math.abs(a.price - b.price) <= 0.25 * ust.atr && Math.abs(a.time - b.time) <= ms(ust.tf); });
 /** ust: büyük dilimdeki kurulum, alt: küçük dilimdeki. → 'teyit' | 'bolge' | null */
 export function bagTuru(ust, alt, o = ICICE) {
   if (ust.coin !== alt.coin || ust.yon !== alt.yon || !(ms(alt.tf) < ms(ust.tf)) || !(ust.atr > 0) || !ust.pts?.length || !alt.pts?.length || ayniYapi(ust, alt) || ayniItki(ust, alt)) return null;

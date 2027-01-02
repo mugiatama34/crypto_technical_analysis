@@ -121,3 +121,6 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
   aynı dolar riski, eşli fark: kanal −0,042R (%97,5 −0,171 … +0,091, n 276), itki başı +0,020R (−0,041 … +0,088, n 899). Hedef 1'e varma %30 → %40 / %37 çıkıyor ama kazanç küçüldüğü için R değişmiyor. Başka tampon denenmez.
 - **Stop son tepenin / dibin hemen önüne (01.01.2027, `docs/arastirma/on-kayit-tepe-stop.md`, `tepe-stop.json`, betik `backtest/lab/tepe-stop.mjs`):** P0 − 0,1 ATR. Geçmedi: 2021–2023 (n 2.462) +0,010R
   (−0,019 … +0,040), 2024–2026 (n 993) +0,013R (−0,026 … +0,051). Stop olanların %93'ü yine stop oluyor, %7'si hedefe dönüyor. Zararı da yok: aynı dolar riskiyle iki yerleşim ayırt edilemiyor.
+- **4. dalga, yavaş geliş şartıyla (01.01.2027, `docs/arastirma/on-kayit-dalga4-yavas.md`, `dalga4-yavas.json`, betik `backtest/lab/dalga4-yavas.mjs`):** 0,382'den giriş, 1H + 4H. Geçmedi: 2021–2023 +0,017R PF 1,02 n 504 hedge'li +0,013 ·
+  +0,067R PF 1,09 n 497 hedge'li −0,046; 2024–2026 −0,298R PF 0,65 n 366. "Bu 4. dalga" etiketi dönüş yerini ayırmıyor: 3'ün ucunu 0,618'den önce aşma %40,8 ↔ %39,8, fark +1,0 puan (−1,6 … +3,6).
+  Onaydan önce 0,382'ye değmiş bacaklar katılınca fark +5 puan görünür; büyük kısmı fiyatın başlangıç yerinden, uzaklık düzeltilince (koşudan sonra bakıldı) +1,5 (−0,7 … +3,8). Başka eşik denenmez.
