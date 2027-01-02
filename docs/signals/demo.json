@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798850426855,
+ "updatedAt": 1798851331132,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10567,14 +10567,41 @@
      "qty": 633.28,
      "price": 35.259,
      "type": "Limit",
-     "status": "New",
-     "cumExecQty": 0,
-     "avgPrice": null,
-     "updatedAt": 1798844097979
+     "status": "Filled",
+     "cumExecQty": 633.28,
+     "avgPrice": 35.259,
+     "updatedAt": 1798851231263
+    },
+    "T1": {
+     "link": "bd-5ecaa2273c057fbc-T1",
+     "at": 1798851331132,
+     "qty": 316.64,
+     "price": 35.682,
+     "type": "Limit"
+    },
+    "T2": {
+     "link": "bd-5ecaa2273c057fbc-T2",
+     "at": 1798851331132,
+     "qty": 158.32,
+     "price": 37.519,
+     "type": "Limit"
+    },
+    "T3": {
+     "link": "bd-5ecaa2273c057fbc-T3",
+     "at": 1798851331132,
+     "qty": 158.32,
+     "price": 40.249,
+     "type": "Limit"
     }
    },
    "stops": [],
-   "deviations": [],
+   "deviations": [
+    {
+     "kind": "borsa_doldu_kagit_bekliyor",
+     "at": 1798851331132,
+     "paper": "waiting"
+    }
+   ],
    "symbol": "VVVUSDT",
    "mult": 1,
    "inst": {
@@ -10582,7 +10609,7 @@
     "qtyStep": "0.01",
     "minQty": 0.01
    },
-   "phase": "pending",
+   "phase": "open",
    "lv": {
     "d": 1,
     "entry": 35.259,
@@ -10598,7 +10625,31 @@
    "riskUsd": 954.353,
    "riskTarget": 954.36,
    "leverage": 15,
-   "lastAtCreate": 36.871
+   "lastAtCreate": 36.871,
+   "fill": {
+    "price": 35.259,
+    "qty": 633.28,
+    "at": 1798851231263,
+    "paperStatus": "waiting"
+   },
+   "legs": [
+    {
+     "tag": "T1",
+     "price": 35.682,
+     "qty": 316.64
+    },
+    {
+     "tag": "T2",
+     "price": 37.519,
+     "qty": 158.32
+    },
+    {
+     "tag": "T3",
+     "price": 40.249,
+     "qty": 158.32
+    }
+   ],
+   "legFails": {}
   }
  },
  "insts": {
@@ -11406,13 +11457,6 @@
   }
  },
  "events": [
-  {
-   "at": 1794985848733,
-   "id": "BNB|4H|short|57|1794985248485",
-   "symbol": "BNBUSDT",
-   "ev": "atlandı",
-   "why": "aynı sembolde açık demo işi var"
-  },
   {
    "at": 1795012833524,
    "id": "BNB|4H|short|55|1794937535397",
@@ -13962,6 +14006,15 @@
    "entry": 35.259,
    "stop": 33.752,
    "lev": 15
+  },
+  {
+   "at": 1798851331132,
+   "id": "VVV|4H|long|24|1798843529066",
+   "symbol": "VVVUSDT",
+   "ev": "dolum",
+   "price": 35.259,
+   "qty": 633.28,
+   "paper": "waiting"
   }
  ],
  "lastError": null
