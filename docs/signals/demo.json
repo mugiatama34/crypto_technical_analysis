@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798851331132,
+ "updatedAt": 1798852236355,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10577,24 +10577,42 @@
      "at": 1798851331132,
      "qty": 316.64,
      "price": 35.682,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "Filled",
+     "cumExecQty": 316.64,
+     "avgPrice": 35.682,
+     "updatedAt": 1798851899033
     },
     "T2": {
      "link": "bd-5ecaa2273c057fbc-T2",
      "at": 1798851331132,
      "qty": 158.32,
      "price": 37.519,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1798851332599
     },
     "T3": {
      "link": "bd-5ecaa2273c057fbc-T3",
      "at": 1798851331132,
      "qty": 158.32,
      "price": 40.249,
-     "type": "Limit"
+     "type": "Limit",
+     "status": "New",
+     "cumExecQty": 0,
+     "avgPrice": null,
+     "updatedAt": 1798851332782
     }
    },
-   "stops": [],
+   "stops": [
+    {
+     "price": 35.259,
+     "at": 1798852236355,
+     "why": "erken hedef doldu → stop girişe"
+    }
+   ],
    "deviations": [
     {
      "kind": "borsa_doldu_kagit_bekliyor",
@@ -10649,7 +10667,8 @@
      "qty": 158.32
     }
    ],
-   "legFails": {}
+   "legFails": {},
+   "stopLevel": 35.259
   }
  },
  "insts": {
@@ -11457,14 +11476,6 @@
   }
  },
  "events": [
-  {
-   "at": 1795012833524,
-   "id": "BNB|4H|short|55|1794937535397",
-   "symbol": "BNBUSDT",
-   "ev": "stop",
-   "price": 593.28,
-   "why": "erken hedef doldu → stop girişe"
-  },
   {
    "at": 1795014644911,
    "id": "ETH|4H|short|42|1794976239017",
@@ -14015,6 +14026,14 @@
    "price": 35.259,
    "qty": 633.28,
    "paper": "waiting"
+  },
+  {
+   "at": 1798852236355,
+   "id": "VVV|4H|long|24|1798843529066",
+   "symbol": "VVVUSDT",
+   "ev": "stop",
+   "price": 35.259,
+   "why": "erken hedef doldu → stop girişe"
   }
  ],
  "lastError": null
