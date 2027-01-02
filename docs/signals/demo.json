@@ -1,7 +1,7 @@
 {
  "version": 1,
  "startedAt": 1794944414684,
- "updatedAt": 1798897448267,
+ "updatedAt": 1798898387452,
  "jobs": {
   "TAO|4H|short|32|1794859247420": {
    "id": "TAO|4H|short|32|1794859247420",
@@ -10553,12 +10553,12 @@
    "sentAt": 1798843529066,
    "createdAt": 1798844096575,
    "paper": {
-    "status": "early",
+    "status": "be",
     "entry": 35.259,
     "filledAt": 1798862400000,
     "confirmedAt": null,
-    "closedAt": null,
-    "R": null
+    "closedAt": 1798897529072,
+    "R": 0.14039952216617985
    },
    "orders": {
     "E": {
@@ -10684,7 +10684,8 @@
     "exchangeAt": 1798851231263,
     "paperAt": 1798862400000,
     "minutes": 186
-   }
+   },
+   "paperDone": true
   }
  },
  "insts": {
