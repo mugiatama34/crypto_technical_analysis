@@ -705,3 +705,6 @@ Yalnız okuma; giriş kuralı, bot, sıralama ve ölçülmüş `hocaKontrol` tan
   Kör okumada kartların %72'si makul; yaklaşık üçte birinde 0 hareketin başı olmayabilir, kart bunu "Tartışmalı" diye yazar.
 - **Ölçüm geçmedi:** `docs/arastirma/on-kayit-dalga4-yavas.md` (yavaş gelenler 2021–2023 +0,04R, 2024–2026 −0,30R; "4. dalga" demek dönüşün yerini ayırmıyor). Bu yüzden yalnız gösterim.
 - Test: `tests/dalga4.test.js`, `tests/stop-yeri.test.js`, `tests/dalga4-yavas.test.js`.
+
+## 02.01.2027 (2) — Ölçüm: 0,618 × −0,236 kesişimi (kullanıcı sordu, geçmedi)
+- Ders 1'in çakışması 9.322 işlemde iki dönemde de eksi; kart olmaz. Ayrıntı `docs/arastirma/on-kayit-kesisim-236.md`.

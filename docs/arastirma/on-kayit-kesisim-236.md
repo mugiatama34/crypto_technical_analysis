@@ -25,3 +25,14 @@ Aynı dört noktada kesişim aranmadan 0,618'den giriş (çakışmanın katkıs�
 
 ## Bilinen sınırlar
 15m ölçülmez. Yalnız bugüne kadar yaşayan coinler. Hocanın baktığı dalgayı makine ayırmaz.
+
+## Sonuç (02.01.2027; `docs/backtest/kesisim-236.json`; betik `backtest/lab/kesisim-236.mjs`)
+| Dönem | n | Ort. R / PF | Hedge'li R |
+|---|---|---|---|
+| 2021–2023 ilk 2/3 | 3.422 | −0,031 / 0,96 | −0,042 |
+| 2021–2023 son 1/3 | 3.266 | −0,065 / 0,91 | −0,027 |
+| 2024–2026 | 2.634 | −0,077 / 0,89 | −0,084 |
+
+- **Geçmedi.** Çakışmanın katkısı da görülmedi: aynı şekilde kesişim tutmayan 0,618 girişleriyle fark +0,021R (%95 −0,037 … +0,080) ve −0,041R (−0,125 … +0,043).
+- Bilgi: hızlı gelenler iki dönemde de daha kötü (−0,155 / −0,130R), ama yavaş gelenler de kazandırmıyor (−0,011 / −0,056R). 4H iki dönemde ters işaretli (+0,068 / −0,078R).
+- Sağlama: aynı tarama 1,272 ile çalıştırılınca `clusterSetups` listesini verir (`tests/kesisim-236.test.js`).

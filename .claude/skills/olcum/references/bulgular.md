@@ -124,3 +124,5 @@ günlük `docs/DURUM-arsiv.md`. Bu metin 17.11.2026'da `CLAUDE.md`'den buraya ta
 - **4. dalga, yavaş geliş şartıyla (01.01.2027, `docs/arastirma/on-kayit-dalga4-yavas.md`, `dalga4-yavas.json`, betik `backtest/lab/dalga4-yavas.mjs`):** 0,382'den giriş, 1H + 4H. Geçmedi: 2021–2023 +0,017R PF 1,02 n 504 hedge'li +0,013 ·
   +0,067R PF 1,09 n 497 hedge'li −0,046; 2024–2026 −0,298R PF 0,65 n 366. "Bu 4. dalga" etiketi dönüş yerini ayırmıyor: 3'ün ucunu 0,618'den önce aşma %40,8 ↔ %39,8, fark +1,0 puan (−1,6 … +3,6).
   Onaydan önce 0,382'ye değmiş bacaklar katılınca fark +5 puan görünür; büyük kısmı fiyatın başlangıç yerinden, uzaklık düzeltilince (koşudan sonra bakıldı) +1,5 (−0,7 … +3,8). Başka eşik denenmez.
+- **0,618 × ilk bacağın −0,236'sı (02.01.2027, `docs/arastirma/on-kayit-kesisim-236.md`, `kesisim-236.json`, betik `backtest/lab/kesisim-236.mjs`):** geçmedi. 2021–2023 −0,031 / −0,065R (n 3.422 / 3.266), 2024–2026 −0,077R
+  (n 2.634). Çakışma, çakışmasız 0,618 girişinden ayırt edilemiyor (+0,021 / −0,041R; iki aralık da sıfırı içeriyor).
