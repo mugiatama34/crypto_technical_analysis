@@ -1,0 +1,27 @@
+# Ön kayıt — 0,618 × −0,236 kesişimi (02.01.2027)
+
+**Durum: kullanıcı onayladı (02.01.2027: "Kesinlikle hazırla").** Tanım ve eşikler orkestratörün. Bu dosya commit edildiğinde sonuç hesaplanmamıştı; tanım değişmez.
+
+## Nereden çıktı
+Ders 1, çakışma bölümü: itkinin 0,618'i ile düzeltmedeki ilk bacağın (P1→A) −0,236'sı aynı yerdeyse orada dönüş beklenir. Fi bunu kart şartı olarak kullanmıyor; Hoca kontrolü de
+−0,236'yı P1→A'dan değil A–B'den hesaplıyordu. Görülmüş veri yok.
+
+## Soru ve beklenti
+Bu kesişimden giriş kazandırıyor mu? Beklenti: hayır (0,618 × 1,272 iki dönemde de kazandırmadı).
+
+## Veri
+Asıl sınav Bybit 2021–2023, 122 coin; yön kontrolü OKX 2024–2026, 49 coin; 1H + 4H. Bu veriler başka Fib sorularını gördü, bu kesişimi görmedi.
+
+## Kurulum
+- Pencere ve dönüşler `clusterSetups` ile aynı (ZigZag 2, 3, 4 ATR; oluşan son dönüş dahil; itki ≥ 3 ATR; B, A'nın %38,2–100'ünü geri alır; fiyat bölgeye değmemiş).
+- Kesişim: itkinin 0,618'i ile A − 0,236 × (P1−A) arası ≤ 0,5 ATR, log ölçek. Giriş ikisinin ortası.
+- Stop 0,886 + 0,2 ATR, hedef 1 = P1, hedef 2 = itkinin −0,236'sı, stop ≥ %1, hedef 1'de RR ≥ 1,7; yarım + başa baş; bekleme, maliyet, dolum sırası öbür Fi ölçümleriyle aynı. Coin × dilim başına tek açık işlem.
+
+## Geçme ölçütü (tek birincil test)
+2021–2023'ün ilk 2/3'ünde ve son 1/3'ünde ort. R > 0, PF > 1,1, hedge'li R > 0 ve 2024–2026'da ort. R > 0 → **geçti (aday)**. Dilim başına n < 100 → **sonuçsuz**. Diğer → **geçmedi**.
+
+## Bilgi satırları (karar vermez)
+Aynı dört noktada kesişim aranmadan 0,618'den giriş (çakışmanın katkısı) · yavaş ↔ hızlı geliş · B %50–78,6 (dersteki gibi 0,618 dolayı) · 1,272 de tutanlar · 1H ↔ 4H · long ↔ short.
+
+## Bilinen sınırlar
+15m ölçülmez. Yalnız bugüne kadar yaşayan coinler. Hocanın baktığı dalgayı makine ayırmaz.
