@@ -47,6 +47,12 @@ export function konum(k) {
 export const TAZE_MUM = 3, DAR_STOP = 1;                                // girişe bundan çok mum önce değdiyse eski; stop bundan (%) yakınsa dar
 const stopPay = (k) => Math.round((Math.abs(k.giris - k.stop) / k.giris) * 1000) / 10;
 export const eskidi = (k) => (k.degme?.n ?? 0) >= TAZE_MUM;
+/** İğne farkı (src/scan/igne.js): kurulumun noktası Binance'te başka yerde. → { kisa, bil, uzun } */
+export function igneMetni(k) {
+  const x = k.igne, f = (p) => sayi(p, k.hane ?? 4), ad = (k.tur === 'd4' ? ['0', '1', '2', '3'].map((x) => `${x} noktası`) : k.tur ? [] : ['İtki başı', 'İtki ucu', 'A', 'B']), n = x.nokta.map((q) => `${ad[q.i] ?? `${q.i + 1}. nokta`}: Bybit ${f(q.bizde)}, Binance ${f(q.onda)}`).join(' · ');
+  const son = !x.kural ? '' : x.giris ? ` Binance'e göre giriş ${f(x.giris)}.` : ' Binance\'in noktalarıyla bu kurulum oluşmuyor.';
+  return { kisa: `İğne farkı${x.giris ? `: Binance'e göre giriş ${f(x.giris)}` : x.kural ? ": Binance'te kurulum yok" : ''}`, bil: `iğne farkı${x.giris ? `, Binance'e göre giriş ${f(x.giris)}` : ''}`, uzun: `İğne farkı. ${n}.${son} Kartın sayıları Bybit'e göredir.` };
+}
 /**
  * İşleme girmeden bilinmesi gerekenler: ilk değme eskidi, stop dar, aynı coinde ters yönlü kart. ayni: aynı coinin öteki kartları.
  * → [{ id, kisa (kart), bil (bildirim; saat yazmaz, sunucunun saat dilimi başka), uzun (ayrıntı) }]
@@ -56,6 +62,7 @@ export function uyarilar(k, ayni = []) {
   if (eskidi(k)) o.push({ id: 'degme', kisa: `Taze değil, ilk değme ${zaman(k.degme.t)}`, bil: `girişe ${k.degme.n} mum önce değdi`, uzun: `Fiyat girişe ilk kez ${zaman(k.degme.t)} mumunda değdi, ${k.degme.n} mum önce: kurulum taze değil. Ölçümler yalnız ilk değmede girişi denedi, sonradan girmeyi değil.` });
   if (p != null && p < DAR_STOP) o.push({ id: 'dar', kisa: `Stop ${yuzde(p)}, dar`, bil: `stop dar (${yuzde(p)})`, uzun: k.tur === 'd4' ? `Stop ${yuzde(p)} uzakta, %1'den yakın; masraf riskin büyük parçası (gidiş dönüş komisyon yaklaşık ${yuzde(komisyon(100) / p * 100, 0)}). Ölçüme %1'den dar stop alınmadı.` : `Stop ${yuzde(p)} uzakta, dar. Kurulum ölçümlerinde %${DAR_STOP}'den dar stop alınmadı; gidiş dönüş komisyon riskin yaklaşık ${yuzde(komisyon(100) / p * 100, 0)} kadarını yer.` });
   if (k.onde?.length && k.giris > 0) { const y = k.yon === 'long' ? 'tepe' : 'dip', f = k.onde.map((p) => sayi(p, k.hane)).join(' ve '), r = Math.abs(k.onde[0] - k.giris) / Math.abs(k.giris - k.stop); o.push({ id: 'onde', kisa: `Hedeften önce ${y}: ${f}`, bil: `hedeften önce ${y} var`, uzun: `Hedef 1'den önce kırılmamış ${y} var: ${f}. ${k.onde.length > 1 ? 'Yakın olanı girişten' : 'Girişten'} ${sayi(r, 1)}R uzakta. Fiyat oradan dönebilir.` }); }
+  if (k.igne) o.push({ id: 'igne', ...igneMetni(k) });
   if (ters.length) o.push({ id: 'ters', kisa: `${[...new Set(ters.map((x) => x.tf))].join(', ')}'de ${ters[0].yon === 'long' ? 'Long' : 'Short'} kart var`, bil: `${ters[0].tf}'de ters yönde kart var`, uzun: `${[...new Set(ters.map((x) => x.tf))].join(', ')} grafiğinde ${ters[0].yon === 'long' ? 'Long' : 'Short'} kart var: aynı coin, ters yön. Hangi dilime göre işlem yaptığına girmeden karar ver.` });
   return o;
 }

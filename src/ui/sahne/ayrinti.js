@@ -1,7 +1,7 @@
 // Ayrıntı: fiyat, saydam pozisyon alanlı grafik, seviyeler; altında açılan ölçüler, check list ve sinyaller. Gelişmiş grafik üç noktada.
 // tür: 'k' açılış kurulumu · 't' takip kaydı · 's' tarama sonucu.
 import { D, gorunumK, gorunumW, gorunumR, kurulumuTakibeAl, takibeAl, takiptenCikar, notYaz, ayrintiMumu, mumDizi, kurulumYukle, kontrolListesi, kontrolYaz, altMum, kurulumSatiri, katmanlar, ayarla, planOf, sozlesmeOf, coindeki, guncelKurulum, takipDonusu, kurulumOf, takipte, ayniYonD4 } from './durum.js?v=1';
-import { sayi, R, imzali, yuzde, konum, paylar, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, adKisa, hataMetni, uyarilar, eskidi, sinirGecti, engelMetni } from './bicim.js?v=1';
+import { sayi, R, imzali, yuzde, konum, paylar, renk, zaman, kurulumHali, cevir, notOku, eskiMi, adBoy, adKisa, hataMetni, uyarilar, igneMetni, eskidi, sinirGecti, engelMetni } from './bicim.js?v=1';
 import { grafik } from './grafik.js?v=1';
 import { katmanlarOf, kanalKatmani, kanalYeri, kurulumSinyali, saklanacak, talimat, halMetni } from './cizim.js?v=1';
 import { altCek } from '../../scan/altdilim.js';
@@ -148,7 +148,7 @@ export function ayrinti(git, tip, id) {
     return bolum('Kontrol listesi', `${kl.n} / ${kl.of}`, `<p class="metin alt0">12 aylık ölçümde madde sayısı iyi ile kötüyü ayırt etmedi.${kl.known < kl.of ? ` ${kl.of - kl.known} madde verisiz.` : ''}</p>${maddeler(kl.items, v)}`, 'kl');
   };
   /** Girmeden bilinmesi gerekenler: ilk değme eskidi, stop dar. Takip kaydında yazılmaz, karar verilmiştir. */
-  const dikkat = () => { const l = t ? [] : uyarilar(v, tip === 'k' ? coindeki(v) : []), n = tip === 'k' && v.tur === 'd4' ? ayniYonD4(v) : 0; if (n > 3) l.push({ uzun: `Şu an aynı yönde ${n} tane 4. dalga kartı var; hepsini almak tek büyük bahistir.` }); return l.length ? `<ul class="dikkat" aria-label="Dikkat">${l.map((x) => `<li>${esc(x.uzun)}</li>`).join('')}</ul>` : ''; };
+  const dikkat = () => { const l = t ? (v.acik && v.ham.igne ? [igneMetni({ hane: v.hane, tur: v.ham.tur, igne: v.ham.igne })] : []) : uyarilar(v, tip === 'k' ? coindeki(v) : []), n = tip === 'k' && v.tur === 'd4' ? ayniYonD4(v) : 0; if (n > 3) l.push({ uzun: `Şu an aynı yönde ${n} tane 4. dalga kartı var; hepsini almak tek büyük bahistir.` }); return l.length ? `<ul class="dikkat" aria-label="Dikkat">${l.map((x) => `<li>${esc(x.uzun)}</li>`).join('')}</ul>` : ''; };
   /** Aynı dört noktanın öteki okumaları (tek kartta birleşti) ve aynı coinin öteki kartları. */
   const ayniCoin = () => { if (tip !== 'k') return '';
     const f = (p) => sayi(p, v.hane), denk = (k) => { const h = k.yon !== v.yon && [[v.h1, 1], [v.h2, 2]].find(([p]) => Math.abs(p / k.giris - 1) < 0.004); return h ? `, bu kartın hedef ${h[1]}'${h[1] === 1 ? 'i' : 'si'}yle aynı yer` : ''; }, es = (v.es || []).map((e) => `<div class="sat durgun sar"><span>${e.tur && !v.tur ? `Aynı noktalar ${{ x: "X'ten giriş", d4: '4. dalga' }[e.tur] || 'üçgen'} de sayılabilir${e.tf !== v.tf ? ` (${e.tf})` : ''}` : `Aynı yapı ${e.tf} grafiğinde de var`}<small>Ayrı işlem değil, bu kartın sayıları geçerli. Öteki okumada giriş ${f(e.giris)}, ${v.stopYeri === 'tepe' && !e.tur ? "Fi'nin stopu" : 'stop'} ${f(e.stop)}${eskidi(e) ? `, ilk değme ${zaman(e.degme.t)}` : ''}</small></span></div>`).join('');

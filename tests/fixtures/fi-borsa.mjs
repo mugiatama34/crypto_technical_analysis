@@ -16,7 +16,7 @@ export function mumlar(tf) {
 if (process.env.FI_BORSA) {
   const asil = Date.now, kay = SON + 30e3 - asil(), TF = { 15: '15m', 60: '1H', 240: '4H', D: '1D' }, bozuk = process.env.FI_BOZUK; Date.now = () => asil() + kay;
   globalThis.fetch = async (u) => {
-    u = new URL(u); if (u.hostname !== 'api.bybit.com') { console.log('PUSH'); return new Response('', { status: 201 }); }
+    u = new URL(u); if (u.hostname === 'fapi.binance.com') return new Response('', { status: 451 }); if (u.hostname !== 'api.bybit.com') { console.log('PUSH'); return new Response('', { status: 201 }); }
     const yol = u.pathname.split('/').pop(), q = u.searchParams, ok = (result) => new Response(JSON.stringify({ retCode: 0, result, time: Date.now() }));
     if (yol === 'instruments-info') return ok({ list: [{ symbol: 'AUSDT', quoteCoin: 'USDT', contractType: 'LinearPerpetual', status: 'Trading', symbolType: '', priceFilter: { tickSize: '0.01' } }] });
     if (yol === 'tickers') return ok({ list: [{ symbol: 'AUSDT', lastPrice: '106.51', turnover24h: '1', price24hPcnt: '0' }] });

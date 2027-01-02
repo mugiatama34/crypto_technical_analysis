@@ -6,6 +6,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, appendFileSync, renameSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { igneBakici } from './igne.mjs';
 import { yolla, vapidUret, abonelikTemizle } from './push.mjs';
 import { AYAR0, ayarTemizle, belgeBirlestir, seviyeGecildi, takipAdimi, ilkMumGerek, ilkEkle, takipBildirimi, ozetle, bildirilenler, taranacaklar, hocaSatiri, bildirilecekler, tekBildirim } from './cekirdek.mjs';
 import { TIMEFRAMES } from '../src/data/okx.js';
@@ -94,6 +95,7 @@ const altli = (s, sure = 5000) => hepsiAlt(s, async (d, n) => { const r = await 
 // İç içe sayımlar: açık olmayan dilimler (1D, 15m) yalnız kartı olan coinlerde, yalnız bağ için bakılır. `gizli` listeye, bildirime ve hoca kaydına girmez.
 const icice = gizliTarayici((instId, tf, n) => getCandles(instId, TIMEFRAMES[tf], n));
 const bagli = () => icIceBagla(kurulumlar, gizli, kurulumSirala(kurulumlar));
+const igne = igneBakici();
 const arada = new Map();                                                 // tarama sürerken bolgeyeBak'ın yenilediği satırlar
 async function tara() {
   if (taramaSuruyor || !ayar.tarama) return;
@@ -115,6 +117,7 @@ async function tara() {
     for (const [a, l] of arada) { const [c, tf] = a.split('|'); yeni.splice(0, yeni.length, ...yeni.filter((k) => k.coin !== c || k.tf !== tf), ...l); }
     // Stopu uzak olanlar ayrı listede: bildirime ve hoca kaydına girmez
     ({ kartlar: kurulumlar, uzakStop } = ayir(yeni.map((k) => ({ ...k, hane: m?.get(`${k.coin}USDT`)?.hane ?? null })))); gizli = gz;
+    await igne.bak(kurulumlar); kurulumlar = igne.ekle(kurulumlar);   // Binance'te aynı yerde mi; en çok 4 sn bekletir
     const alarmlar = tekBildirim(bildirilecekler(adaylar, kurulumlar, tarama).filter((a) => a.stage === 'zone' || !tarama.fibAlerts[a.key]?.stages?.includes('zone')), kurulumlar, tarama);
     hocaKaydet(kurulumlar, now);
     yaz('tarama.json', tarama);
@@ -130,7 +133,7 @@ async function bolgeyeBak(b) {                                          // canl�
   sonBakis.set(b.key, Date.now());
   try {
     const s = await satir(b, b.tf);
-    const hepsi = (await altli(s)).map((x) => ({ ...x, hane: [...kurulumlar, ...uzakStop].find((y) => y.coin === x.coin)?.hane ?? null })), { kartlar: k, uzakStop: u } = ayir(hepsi), gz = k.length ? await icice.ara(k, ayar.tfs, 2000) : [];
+    const hepsi = igne.ekle((await altli(s)).map((x) => ({ ...x, hane: [...kurulumlar, ...uzakStop].find((y) => y.coin === x.coin)?.hane ?? null }))), { kartlar: k, uzakStop: u } = ayir(hepsi), gz = k.length ? await icice.ara(k, ayar.tfs, 2000) : [];
     if (gz.length) gizli = [...gizli.filter((x) => x.coin !== b.coin), ...gz];
     arada.set(`${b.coin}|${b.tf}`, hepsi); uzakStop = [...uzakStop.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...u]; kurulumlar = [...kurulumlar.filter((x) => x.coin !== b.coin || x.tf !== b.tf), ...k]; hocaKaydet(k, Date.now());
     const adaylar = fibAlerts([s], tarama, Date.now(), { tfs: [b.tf], fib: FI_KURAL.fib }), alarmlar = tekBildirim(bildirilecekler(adaylar, k, tarama), kurulumlar, tarama);

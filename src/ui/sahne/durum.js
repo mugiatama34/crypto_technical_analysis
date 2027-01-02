@@ -151,7 +151,7 @@ const bozulan = new Set();   // canlı fiyatla C'yi geçtiği görülen üçgenl
 /** Kurulum, bu cihazda seçili stop yeriyle; v.ham da seçili stoplu kurulumdur, aşağıdaki her şey (plan, kontrol listesi, takip) ondan okur. */
 export function gorunumK(k) {
   k = stopSec(k, D.ayar.stopYeri);
-  const t = tepeSecenegi(k.asil || k), v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, ...(k.tur === 'e' ? { ucgenC: k.sig.invalidation } : {}), degme: k.degme, es: k.es, ham: k, ...(k.fiStop != null ? { stopYeri: k.stopYeri, fiStop: k.fiStop } : {}), ...(t ? { stopSec: t.stop ? { fi: k.fiStop ?? k.stop, tepe: +t.stop.toPrecision(6) } : t } : {}) };
+  const t = tepeSecenegi(k.asil || k), v = { tip: 'k', id: k.key, coin: k.coin, tf: k.tf, instId: k.instId, yon: k.yon, hane: haneBul(k.coin, k.giris, k.hane), ...canli(k.instId, k.fiyat, D.kur.bitti), atr: k.atr, giris: k.giris, stop: k.stop, h1: k.h1, h2: k.h2, bolge: k.sig.zone, mum: k.mum, pts: k.pts, engel: k.engel, not: k.sig.note, puan: k.puan, hoca: k.hoca, tur: k.tur, igne: k.igne, ...(k.tur === 'e' ? { ucgenC: k.sig.invalidation } : {}), degme: k.degme, es: k.es, ham: k, ...(k.fiStop != null ? { stopYeri: k.stopYeri, fiStop: k.fiStop } : {}), ...(t ? { stopSec: t.stop ? { fi: k.fiStop ?? k.stop, tepe: +t.stop.toPrecision(6) } : t } : {}) };
   if (!k.engel) Object.assign(v, erkenOf({ d: k.yon === 'long' ? 1 : -1, tf: k.tf, entry: k.giris, stop: k.stop, tp1: k.h1, tp2: k.h2 }));
   // Son mum hâlâ açıksa fiyatla birlikte yürür
   const s = v.mum?.at(-1), ms = TIMEFRAMES[k.tf]?.ms;
@@ -326,7 +326,7 @@ function seviyeGecildi() {
 export async function takibeAl(satir, cizim = [], hoca = null, k = null) {
   const var_ = takipte(satir); if (var_) return { var: var_ };
   const w = makeWatch(satir); if (w.error) return { error: neden(w.error) };
-  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; else w.stopYeri = k.stopYeri || 'fi'; if (k.d4) w.d4 = k.d4; Object.assign(w, sureEkle(w, k, w.addedAt)); }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
+  if (k) { w.pts = k.pts; if (k.tur) w.tur = k.tur; else w.stopYeri = k.stopYeri || 'fi'; if (k.d4) w.d4 = k.d4; if (k.igne) w.igne = k.igne; Object.assign(w, sureEkle(w, k, w.addedAt)); }              // RSI paneli kurulumdaki noktalarla okumaya devam etsin
   if (hoca) w.hoca = hoca;                                          // eklendiği andaki hoca kontrolü
   if (cizim.length) w.cizim = cizim;                                // kaydın ayrıntısında çizimler kalsın
   takipDegistir((l) => [w, ...l]);
